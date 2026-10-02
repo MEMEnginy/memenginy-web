@@ -20,7 +20,7 @@ enum Route {
 const FAVICON: Asset = asset!("/assets/favicon.ico");
 const MAIN_CSS: Asset = asset!("/assets/styles/main.scss");
 const HERO_IMG: Asset = asset!("/assets/banner-preparat-per-la-memenginy-uab-web-marc-2026.png");
-const TAILWIND_CSS: Asset = asset!("/assets/styles/tailwind.css");
+const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 const NUNITO: Asset = asset!("/assets/fonts/Nunito.ttf");
 const NUNITO_ITALIC: Asset = asset!("/assets/fonts/Nunito-Italic.ttf");
 
