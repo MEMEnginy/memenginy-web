@@ -1,0 +1,35 @@
+@import "./meme-de-idcorp.scss";
+
+// Set --navbar-height on :root to match your navbar, e.g.
+//   :root { --navbar-height: 4rem; }
+// Without it the hero fills the whole viewport.
+$navbar-height: var(--navbar-height, 48px);
+
+.hero {
+  // Full-bleed: break out of any centered/padded parent container
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+
+  // Fill the screen below the navbar, no further
+  height: calc(100vh - #{$navbar-height});
+  height: calc(100dvh - #{$navbar-height});
+
+  // Darker on the left, where the text sits
+  &__overlay {
+    background: linear-gradient(
+      to right,
+      rgba(15, 23, 42, 0.85) 0%,
+      rgba(15, 23, 42, 0.55) 50%,
+      rgba(15, 23, 42, 0.2) 100%
+    );
+  }
+}
+
+.hero_enroll {
+  background-color: $lila-electric;
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: color-mix(in srgb, $lila-electric, black 30%);
+  }
+}

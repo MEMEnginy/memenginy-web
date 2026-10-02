@@ -1,0 +1,13 @@
+/* App-wide styling */
+@import "./meme-de-idcorp.scss";
+@import "./navbar.scss";
+
+body {
+    background-color: $bg;
+    color: $fg;
+    font-family: $font, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#header {
+    max-width: 1200px;
+}
