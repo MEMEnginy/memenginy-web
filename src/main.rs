@@ -136,10 +136,18 @@ fn ImportFont(
     href: Asset,
     #[props(default = false)] preload: bool,
     #[props(default = "woff2")] ty: &'static str,
+    #[props(default = ("woff2", "font/woff2"))] font: (&'static str, &'static str),
 ) -> Element {
+    let (ty, mime) = font;
     rsx! {
         if preload {
-            document::Link { rel: "preload", r#as: "font", r#type: "font/{ty}", href }
+            document::Link {
+                rel: "preload",
+                r#as: "font",
+                r#type: mime,
+                crossorigin: "anonymous",
+                href
+            }
         }
         document::Style {
             r#"
