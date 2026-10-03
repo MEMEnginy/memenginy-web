@@ -21,8 +21,8 @@ const FAVICON: Asset = asset!("/assets/favicon.ico");
 const MAIN_CSS: Asset = asset!("/assets/styles/main.scss");
 const HERO_IMG: Asset = asset!("/assets/banner-preparat-per-la-memenginy-uab-web-marc-2026.png");
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
-const NUNITO: Asset = asset!("/assets/fonts/Nunito.ttf");
-const NUNITO_ITALIC: Asset = asset!("/assets/fonts/Nunito-Italic.ttf");
+const NUNITO: Asset = asset!("/assets/fonts/Nunito.woff2");
+const NUNITO_ITALIC: Asset = asset!("/assets/fonts/Nunito-Italic.woff2");
 
 fn main() {
     dioxus::launch(App);
@@ -31,10 +31,11 @@ fn main() {
 #[component]
 fn App() -> Element {
     rsx! {
-        ImportFont { name: "Nunito", href: NUNITO }
+        ImportFont { name: "Nunito", href: NUNITO, preload: true }
         ImportFont { name: "Nunito Italic", href: NUNITO_ITALIC }
         document::Link { rel: "icon", href: FAVICON }
-        document::Link { rel: "stylesheet", href: MAIN_CSS } document::Link { rel: "stylesheet", href: TAILWIND_CSS }
+        document::Link { rel: "stylesheet", href: MAIN_CSS }
+        document::Link { rel: "stylesheet", href: TAILWIND_CSS }
         Router::<Route> {}
     }
 }
@@ -130,13 +131,21 @@ fn Echo() -> Element {
 }
 
 #[component]
-fn ImportFont(name: &'static str, href: Asset) -> Element {
+fn ImportFont(
+    name: &'static str,
+    href: Asset,
+    #[props(default = false)] preload: bool,
+    #[props(default = "woff2")] ty: &'static str,
+) -> Element {
     rsx! {
+        if preload {
+            document::Link { rel: "preload", r#as: "font", r#type: "font/{ty}", href }
+        }
         document::Style {
             r#"
                 @font-face {{
                     font-family: "{name}";
-                    src: url("{href}");
+                    src: url("{href}") format("{ty}");
                     font-display: swap;
                 }}
             "#
