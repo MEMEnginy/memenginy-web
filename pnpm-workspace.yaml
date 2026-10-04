@@ -1,0 +1,17 @@
+# pnpm 11+ settings — moved out of package.json (the "pnpm" key was deprecated).
+# See https://pnpm.io/settings
+
+# Native postinstall builds allowed only for these packages (deny-by-default policy).
+# Typical legitimate builds: sharp, esbuild, swc-core, unrs-resolver, playwright, prisma engines.
+# When pnpm reports ERR_PNPM_IGNORED_BUILDS, evaluate caso a caso ANTES de allowlist.
+#
+# Replace these with the actual deps your project needs. If none, delete the section.
+allowBuilds:
+  sharp: true            # Next.js Image Optimization
+  unrs-resolver: true    # resolver Rust de Next.js 16
+
+# Overrides for transitive deps (force-patch CVEs without waiting for upstream).
+# Mateix override que enginyeria-web (postcss dins de Next bundleja una versió
+# vulnerable a XSS via </style> — GHSA-qx2v-qp2m-jg93).
+overrides:
+  postcss@<8.5.10: '>=8.5.10'

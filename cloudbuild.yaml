@@ -1,0 +1,48 @@
+# Build + desplegament de staging a Cloud Run (memenginy-442315/europe-west1),
+# mateix projecte on ja viuen `do-enginyeria`/`uab-the-hack`/`launch-program`.
+# NOMÉS per a proves — el desplegament final és cdmon (CLAUDE.md § Key Commands).
+#
+#   gcloud builds submit --config cloudbuild.yaml \
+#     --substitutions=_NODE_AUTH_TOKEN=$GITHUB_TOKEN_ENGINYERIAUAB .
+substitutions:
+  _REGION: europe-west1
+  _SERVICE: memenginy-web-staging
+  _TAG: latest
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: E2_HIGHCPU_8
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    id: build
+    args:
+      - build
+      - '--build-arg'
+      - 'NODE_AUTH_TOKEN=${_NODE_AUTH_TOKEN}'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/${_SERVICE}:${_TAG}'
+      - '.'
+
+  - name: gcr.io/cloud-builders/docker
+    id: push
+    args:
+      - push
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/${_SERVICE}:${_TAG}'
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    id: deploy
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - '${_SERVICE}'
+      - '--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/${_SERVICE}:${_TAG}'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--min-instances=0'
+      - '--max-instances=2'
+
+images:
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/${_SERVICE}'

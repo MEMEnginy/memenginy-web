@@ -1,0 +1,117 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Compensa el Navbar sticky perquè la secció no quedi tapada en fer scroll a una àncora. */
+section[id],
+div[id] {
+  scroll-margin-top: 84px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Hover subtil a les targetes de galeria — l'única animació que queda (01/09/2026,
+   Albert: "no quiero forzar animaciones, fade-ins/fade-outs"). Discreta, no bloqueja
+   contingut (a diferència del fade-in per scroll que es va treure: amb JS lent o
+   sense JS, el contingut quedava a opacity:0 per sempre — verificat amb captura). */
+.meme-gallery-item {
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.meme-gallery-item img {
+  transition: transform 0.5s ease-out;
+}
+
+.meme-gallery-item:hover img {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meme-gallery-item img {
+    transition: none;
+  }
+}
+
+/* ---- Scrollytelling: zoom lligat DIRECTAMENT a la posició de scroll -------
+   (`/preview-scrolly`, 01/09/2026). Cada foto/vídeo creix mentre la seva
+   secció travessa el viewport — sensació d'avançar cap a l'escena, no un
+   simple tall d'una a l'altra. Diferent del fade-in que es va treure: aquí
+   l'estat és sempre una funció de `scroll()`, mai un booleà "encara no ha
+   disparat" — a `scroll:0` ja es veu a l'escala inicial (1.0), mai a
+   opacity:0. Motor natiu (`animation-timeline: view()`, sense JS ni
+   dependències): on el navegador no ho suporta (`@supports` fallback),
+   simplement es queda estàtica a escala 1 — mai trencada, mai invisible. */
+@supports (animation-timeline: view()) {
+  .meme-moment-media {
+    animation: meme-moment-zoom linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+@keyframes meme-moment-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meme-moment-media {
+    animation: none;
+  }
+}
+
+/* ── Taulell split-flap (`SplitFlapBoard`, variant `editorial` de /lab) ──────
+   Cel·la monoespaiada amb una cara superior lleugerament més clara, com les
+   làmines del taulell físic. El gir es dispara en remuntar la cel·la (canvi de
+   `key` en React), no amb estat d'animació a mà. */
+.meme-flap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1.35;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #34343a 0%, #34343a 49.5%, #1c1c20 50.5%, #1c1c20 100%);
+  color: #f2f2f2;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: clamp(9px, 1.35vw, 20px);
+  line-height: 1;
+  animation: meme-flap-in 320ms ease-out both;
+  transform-origin: center top;
+}
+
+@keyframes meme-flap-in {
+  0% {
+    transform: rotateX(-88deg);
+    opacity: 0.35;
+  }
+  100% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meme-flap {
+    animation: none;
+  }
+}

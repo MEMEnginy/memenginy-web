@@ -1,0 +1,57 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Secrets
+credentials/
+secrets/
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+
+# Build
+dist/
+build/
+.next/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Coverage
+coverage/
+htmlcov/
+.coverage
+
+# Claude Code local (tooling, not project code — no versionar)
+.claude/settings.local.json
+.claude/state/
+.claude/skills/
+claude-progress.txt
+
+# Logs
+logs/
+*.log
+
+# Browser automation
+automation/output/
+automation/.auth/
+output/
+playwright-report/
+test-results/
+.playwright/
+tsconfig.tsbuildinfo
