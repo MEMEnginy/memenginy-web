@@ -190,15 +190,15 @@ $content-offset: 0.5rem;
 // ---------------------------------------------------------------------------
 // Floating site header (wraps the navbar)
 // ---------------------------------------------------------------------------
-// Scroll state comes from <html data-nav-top / data-nav-hidden>, set in main.rs.
+// Scroll state comes from <html data-nav-top / data-nav-hidden>, set by assets/scripts/navbar-scroll.js.
 $header-height: 3.5rem; // logo 2rem + item padding 1rem + navbar padding 0.5rem
 
 :root {
   --navbar-height: #{$header-height};
 }
 
-// Default state = "at the top of the page": transparent, no blur. The scroll
-// script in main.rs only runs after the wasm has loaded, so until it sets
+// Default state = "at the top of the page": transparent, no blur. Until the scroll
+// script has run and set
 // <html data-nav-top="false"> we must already look like the top state, or the
 // tinted bar flashes on page load.
 .site-header {

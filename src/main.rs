@@ -82,36 +82,6 @@ fn AppLayout() -> Element {
     // hero; elsewhere we reserve space for it so content isn't covered.
     let is_home = matches!(use_route::<Route>(), Route::Home {});
 
-    // Track scroll direction and write it to `<html data-nav-top / data-nav-hidden>`.
-    // The CSS in navbar.scss reacts to those attributes, so scrolling never
-    // triggers a Dioxus re-render. Runs client-side only.
-    // HACK: this is horrible.
-    use_effect(|| {
-        document::eval(
-            r#"
-            if (!window.__navScrollInit) {
-                window.__navScrollInit = true;
-                const root = document.documentElement;
-                let last = Math.max(window.scrollY, 0);
-                const update = () => {
-                    const y = Math.max(window.scrollY, 0);
-                    root.dataset.navTop = String(y < 8);
-                    if (y < 8) {
-                        root.dataset.navHidden = "false";
-                        last = y;
-                    } else if (Math.abs(y - last) > 6) {
-                        // Hide when scrolling down (past the first bit), show when scrolling up.
-                        root.dataset.navHidden = String(y > last && y > 80);
-                        last = y;
-                    }
-                };
-                window.addEventListener("scroll", update, { passive: true });
-                update();
-            }
-            "#,
-        );
-    });
-
     rsx! {
         header { class: if is_home { "site-header site-header--hero" } else { "site-header" },
         Navbar { aria_label: "Navegació principal",
