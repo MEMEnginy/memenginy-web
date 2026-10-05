@@ -4,9 +4,12 @@ use dioxus_primitives::navbar::{
     self, NavbarContentProps, NavbarItemProps, NavbarNavProps, NavbarProps, NavbarTriggerProps,
 };
 
+const NAVBAR_SCSS: Asset = asset!("/assets/styles/navbar.scss");
+
 #[component]
 pub fn Navbar(props: NavbarProps) -> Element {
     rsx! {
+        document::Link { rel: "stylesheet", href: NAVBAR_SCSS }
         navbar::Navbar {
             class: "dx-navbar",
             disabled: props.disabled,
@@ -21,7 +24,7 @@ pub fn Navbar(props: NavbarProps) -> Element {
 pub fn NavbarNav(props: NavbarNavProps) -> Element {
     rsx! {
         navbar::NavbarNav {
-            class: "dx-navbar_nav",
+            class: "dx-navbar-nav",
             index: props.index,
             disabled: props.disabled,
             attributes: props.attributes,
@@ -36,7 +39,7 @@ pub fn NavbarTrigger(props: NavbarTriggerProps) -> Element {
         navbar::NavbarTrigger { class: "dx-navbar-trigger", attributes: props.attributes,
             {props.children}
             ChevronDown {
-                class: "dx-navbar_expand-icon",
+                class: "dx-navbar-expand-icon",
                 size: "20px",
                 stroke: "var(--secondary-color-4)",
             }
@@ -70,6 +73,8 @@ pub fn NavbarItem(props: NavbarItemProps) -> Element {
             attributes: props.attributes,
             on_select: props.on_select,
             onclick: props.onclick,
+            onclick_only: props.onclick_only,
+            rel: props.rel,
             onmounted: props.onmounted,
             {props.children}
         }

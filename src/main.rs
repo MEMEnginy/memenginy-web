@@ -4,21 +4,33 @@ mod components;
 mod views;
 
 use components::navbar::*;
-
-use crate::views::hero::Hero;
+use views::*;
 
 #[derive(Debug, Clone, Routable, PartialEq)]
 #[rustfmt::skip]
 enum Route {
     #[layout(AppLayout)]
-    #[route("/")]
-    Home {},
-    #[route("/blog/:id")]
-    Blog { id: i32 },
+        #[route("/")]
+        Home {},
+        #[route("/empreses")]
+        Empreses {},
+        #[route("/conferencies")]
+        Conferencies {},
+        #[route("/activitats")]
+        Activitats {},
+        #[route("/patrocini")]
+        Patrocini {},
+        #[route("/novetats")]
+        Novetats {},
+        #[route("/faqs")]
+        Faqs {},
+        #[route("/hub")]
+        Hub {}
 }
 
 const FAVICON: Asset = asset!("/assets/favicon.ico");
 const MAIN_CSS: Asset = asset!("/assets/styles/main.scss");
+const LOGO: Asset = asset!("/assets/logotype (gradient).png");
 const HERO_IMG: Asset = asset!("/assets/banner-preparat-per-la-memenginy-uab-web-marc-2026.png");
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 const NUNITO: Asset = asset!("/assets/fonts/Nunito.woff2");
@@ -48,85 +60,57 @@ fn Home() -> Element {
             title: "MEMEnginy27 tindrà lloc el proper 18 de març de 2027",
             image: HERO_IMG,
         }
-        Echo {}
     }
 }
 
-/// Blog page
-#[component]
-pub fn Blog(id: i32) -> Element {
-    rsx! {
-        div {
-            id: "blog",
-
-            // Content
-            h1 { "This is blog #{id}!" }
-            p { "In blog #{id}, we show how the Dioxus router works and how URL parameters can be passed as props to our route components." }
-
-            // Navigation links
-            Link {
-                to: Route::Blog { id: id - 1 },
-                "Previous"
-            }
-            span { " <---> " }
-            Link {
-                to: Route::Blog { id: id + 1 },
-                "Next"
-            }
-        }
-    }
-}
-
-/// Shared navbar component.
+/// Shared layout: the site navbar plus the routed page.
 #[component]
 fn AppLayout() -> Element {
-    let nav = navigator();
+    // (label, route) for every top-level page, in display order.
+    let pages = [
+        ("Inici", Route::Home {}),
+        ("Empreses", Route::Empreses {}),
+        ("Conferències", Route::Conferencies {}),
+        ("Activitats", Route::Activitats {}),
+        ("Patrocini", Route::Patrocini {}),
+        ("Novetats", Route::Novetats {}),
+        ("FAQs", Route::Faqs {}),
+        ("Hub", Route::Hub {}),
+    ];
 
     rsx! {
-        Navbar {
-            NavbarNav { index: 0_usize,
-                NavbarTrigger { "Pages" }
-                NavbarContent {
-                    NavbarItem {
-                        index: 0_usize,
-                        value: "home",
-                        on_select: move |_: String| { nav.push(Route::Home {}); },
-                        to: Route::Home {},
-                        "Home"
+        Navbar { aria_label: "Navegació principal",
+            // Top-level links go directly inside `Navbar`. `NavbarNav` +
+            // `NavbarContent` is only for dropdown menus and needs a
+            // `NavbarTrigger`; without one its content is never shown.
+            //
+            // `NavbarItem` already navigates via `to`, so no `on_select`
+            // handler is needed (pushing the route there navigates twice).
+            for (index , (label , route)) in pages.into_iter().enumerate() {
+                NavbarItem {
+                    key: "{label}",
+                    index,
+                    value: label,
+                    to: route.clone(),
+                    active_class: "active",
+                    // Always give the link an accessible name, since the
+                    // home link only shows an image.
+                    aria_label: label,
+                    if route == (Route::Home {}) {
+                        img {
+                            class: "dx-navbar-logo",
+                            src: LOGO,
+                            alt: "",
+                        }
+                    } else {
+                        {label}
                     }
                 }
             }
         }
 
-        // This is where the routed page (Home / Blog) renders
+        // This is where the routed page renders
         Outlet::<Route> {}
-    }
-}
-
-/// Echo component that demonstrates fullstack server functions.
-#[component]
-fn Echo() -> Element {
-    let mut response = use_signal(String::new);
-
-    rsx! {
-        div {
-            id: "echo",
-            h4 { "ServerFn Echo" }
-            input {
-                placeholder: "Type here to echo...",
-                oninput:  move |event| async move {
-                    let data = echo_server(event.value()).await.unwrap();
-                    response.set(data);
-                },
-            }
-
-            if !response().is_empty() {
-                p {
-                    "Server echoed: "
-                    i { "{response}" }
-                }
-            }
-        }
     }
 }
 
@@ -159,10 +143,4 @@ fn ImportFont(
             "#
         }
     }
-}
-
-/// Echo the user input on the server.
-#[post("/api/echo")]
-async fn echo_server(input: String) -> Result<String, ServerFnError> {
-    Ok(input)
 }
