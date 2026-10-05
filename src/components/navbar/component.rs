@@ -6,16 +6,64 @@ use dioxus_primitives::navbar::{
 
 const NAVBAR_SCSS: Asset = asset!("/assets/styles/navbar.scss");
 
+/// Whether the mobile (hamburger) menu is open. Provided by [`Navbar`] so that
+/// [`NavbarItem`] can close it after a link is chosen.
+#[derive(Clone, Copy)]
+struct MenuOpen(Signal<bool>);
+
 #[component]
 pub fn Navbar(props: NavbarProps) -> Element {
+    let mut open = use_signal(|| false);
+    use_context_provider(|| MenuOpen(open));
+
+    // Whether the links are collapsed is decided purely in CSS (media query in
+    // navbar.scss); `open` only matters below the breakpoint. The toggle button
+    // itself is `display: none` on wide screens.
+    let class = if open() {
+        "dx-navbar dx-navbar--open"
+    } else {
+        "dx-navbar"
+    };
+
     rsx! {
         document::Link { rel: "stylesheet", href: NAVBAR_SCSS }
         navbar::Navbar {
-            class: "dx-navbar",
+            class,
             disabled: props.disabled,
             roving_loop: props.roving_loop,
             attributes: props.attributes,
             {props.children}
+            button {
+                class: "dx-navbar-toggle",
+                r#type: "button",
+                "aria-label": if open() { "Tanca el menú" } else { "Obre el menú" },
+                "aria-expanded": open().to_string(),
+                onclick: move |_| open.toggle(),
+                onkeydown: move |e| {
+                    if e.key() == Key::Escape {
+                        open.set(false);
+                    }
+                },
+                svg {
+                    width: "24",
+                    height: "24",
+                    view_box: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    stroke_width: "2",
+                    stroke_linecap: "round",
+                    stroke_linejoin: "round",
+                    "aria-hidden": "true",
+                    if open() {
+                        path { d: "M18 6 6 18" }
+                        path { d: "m6 6 12 12" }
+                    } else {
+                        path { d: "M4 6h16" }
+                        path { d: "M4 12h16" }
+                        path { d: "M4 18h16" }
+                    }
+                }
+            }
         }
     }
 }
@@ -61,6 +109,16 @@ pub fn NavbarContent(props: NavbarContentProps) -> Element {
 
 #[component]
 pub fn NavbarItem(props: NavbarItemProps) -> Element {
+    // Collapse the mobile menu once a link has been chosen.
+    let menu = try_use_context::<MenuOpen>();
+    let close = move || {
+        if let Some(MenuOpen(mut open)) = menu {
+            open.set(false);
+        }
+    };
+    let on_select = props.on_select;
+    let onclick = props.onclick;
+
     rsx! {
         navbar::NavbarItem {
             class: "dx-navbar-item",
@@ -71,8 +129,16 @@ pub fn NavbarItem(props: NavbarItemProps) -> Element {
             to: props.to,
             active_class: props.active_class,
             attributes: props.attributes,
-            on_select: props.on_select,
-            onclick: props.onclick,
+            on_select: move |v| {
+                close();
+                on_select.call(v);
+            },
+            onclick: move |e| {
+                close();
+                if let Some(handler) = onclick {
+                    handler.call(e);
+                }
+            },
             onclick_only: props.onclick_only,
             rel: props.rel,
             onmounted: props.onmounted,

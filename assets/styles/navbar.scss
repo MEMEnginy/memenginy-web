@@ -48,7 +48,7 @@ $content-offset: 0.5rem;
   border: none;
   border-radius: $item-radius;
   background: none;
-  color: var(--secondary-color-4);
+  color: $text-fosc;
   cursor: pointer;
   transition: background-color 100ms ease-out;
 }
@@ -125,7 +125,7 @@ $content-offset: 0.5rem;
   display: block;
   padding: 8px 12px;
   border-radius: $item-radius;
-  color: var(--secondary-color-4);
+  color: $text-fosc;
   cursor: pointer;
   font-size: 14px;
   text-decoration: none;
@@ -138,15 +138,45 @@ $content-offset: 0.5rem;
 
   &.active {
     color: $lila-pissarra;
+    font-weight: 700;
   }
 }
 
-// Logo shown in place of the text for the home link
+// Logo shown in place of the text for the home link.
+// The link is a flex item, so without `flex: none` it shrinks on narrow
+// viewports / when zooming while the image keeps its fixed height, which
+// squashes the logo. Keep the intrinsic aspect ratio no matter what.
+.dx-navbar > .dx-navbar-item:has(.dx-navbar-logo) {
+  flex: none;
+}
+
 .dx-navbar-logo {
   display: block;
   width: auto;
+  max-width: none; // Tailwind's preflight sets max-width: 100% on images
   height: 2rem;
   margin: auto;
+  aspect-ratio: 600 / 130; // matches logotype (gradient).png
+  object-fit: contain;
+}
+
+// Hamburger button: only shown on small screens (see media query below).
+.dx-navbar-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: none;
+  border-radius: $item-radius;
+  margin-left: auto;
+  background: none;
+  color: $text-fosc;
+  cursor: pointer;
+  transition: background-color 100ms ease-out;
+
+  @include item-hover-focus;
 }
 
 .dx-navbar-expand-icon {
@@ -154,5 +184,121 @@ $content-offset: 0.5rem;
 
   .dx-navbar-nav[data-state="open"] & {
     rotate: 180deg;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Floating site header (wraps the navbar)
+// ---------------------------------------------------------------------------
+// Scroll state comes from <html data-nav-top / data-nav-hidden>, set in main.rs.
+$header-height: 3.5rem; // logo 2rem + item padding 1rem + navbar padding 0.5rem
+
+:root {
+  --navbar-height: #{$header-height};
+}
+
+// Default state = "at the top of the page": transparent, no blur. The scroll
+// script in main.rs only runs after the wasm has loaded, so until it sets
+// <html data-nav-top="false"> we must already look like the top state, or the
+// tinted bar flashes on page load.
+.site-header {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  right: 0;
+  left: 0;
+  background-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 250ms ease, box-shadow 250ms ease,
+    backdrop-filter 250ms ease, -webkit-backdrop-filter 250ms ease;
+}
+
+// Scrolled away from the top: tinted and blurred
+html[data-nav-top="false"] .site-header {
+  background-color: color-mix(in srgb, #fff, transparent 33%);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 4px 20px rgba(0, 0, 0, 0.06);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+// Scrolling down: slide out. Stay put while keyboard focus is inside.
+html[data-nav-hidden="true"] .site-header:not(:focus-within) {
+  transform: translateY(-100%);
+}
+
+// Over the dark hero image, use light text while the bar is transparent
+html:not([data-nav-top="false"]) .site-header--hero .dx-navbar > .dx-navbar-item,
+html:not([data-nav-top="false"]) .site-header--hero .dx-navbar-trigger {
+  color: #fff;
+}
+
+html:not([data-nav-top="false"]) .site-header--hero .dx-navbar-toggle {
+  color: #fff;
+}
+
+// Reserve room on pages without a hero
+.site-header-spacer {
+  height: var(--navbar-height);
+}
+
+// ---------------------------------------------------------------------------
+// Mobile: collapse the links behind a hamburger button
+// ---------------------------------------------------------------------------
+// Below this width the 8 links no longer fit in one row. Zooming in the browser
+// shrinks the viewport in CSS px, so this kicks in when zoomed too.
+$nav-breakpoint: 56rem;
+
+@media (max-width: $nav-breakpoint) {
+  .dx-navbar {
+    flex-wrap: wrap;
+    align-items: center;
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  // Logo stays on the first row, left; button on the right of the same row.
+  .dx-navbar > .dx-navbar-item:has(.dx-navbar-logo) {
+    order: -2;
+  }
+
+  .dx-navbar-toggle {
+    display: flex;
+    order: -1;
+  }
+
+  // Links collapsed until the menu is opened
+  .dx-navbar:not(.dx-navbar--open) > .dx-navbar-item:not(:has(.dx-navbar-logo)) {
+    display: none;
+  }
+
+  // Opened: links stack full-width under the logo row
+  .dx-navbar--open {
+    background-color: color-mix(in srgb, #fff, transparent 5%);
+  }
+
+  .dx-navbar--open > .dx-navbar-item:not(:has(.dx-navbar-logo)) {
+    flex: 0 0 100%;
+    justify-content: flex-start;
+    font-size: 16px;
+  }
+
+  // The bar may be transparent over the dark hero; the open panel is light,
+  // so force dark text there.
+  html:root .site-header .dx-navbar.dx-navbar--open > .dx-navbar-item,
+  html:root .site-header .dx-navbar.dx-navbar--open > .dx-navbar-toggle {
+    color: $text-fosc;
+
+    &.active {
+      color: $lila-pissarra;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
   }
 }

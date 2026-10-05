@@ -1,18 +1,13 @@
 @import "./meme-de-idcorp.scss";
 
-// Set --navbar-height on :root to match your navbar, e.g.
-//   :root { --navbar-height: 4rem; }
-// Without it the hero fills the whole viewport.
-$navbar-height: var(--navbar-height, 48px);
-
 .hero {
   // Full-bleed: break out of any centered/padded parent container
   width: 100vw;
   margin-inline: calc(50% - 50vw);
 
-  // Fill the screen below the navbar, no further
-  height: calc(100vh - #{$navbar-height});
-  height: calc(100dvh - #{$navbar-height});
+  // Fill the whole screen; the navbar floats on top of the hero
+  height: 100vh;
+  height: 100dvh;
 
   // Darker on the left, where the text sits
   &__overlay {
