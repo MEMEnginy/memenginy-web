@@ -14,8 +14,8 @@ pub fn Hero(
     /// Alt text for the image. Leave empty if it's purely decorative.
     #[props(default)]
     image_alt: String,
-    #[props(default = "Learn something that sticks".to_string())] title: String,
-    #[props(default = "Enroll now".to_string())] cta_label: String,
+    title: String,
+    #[props(default = "Apunta't ara!".to_string())] cta_label: String,
     #[props(default = "/enroll".to_string())] cta_href: String,
     on_enroll: Option<EventHandler<MouseEvent>>,
     /// Any element(s) shown between the title and the button.
@@ -28,26 +28,26 @@ pub fn Hero(
             img {
                 class: "absolute inset-0 h-full w-full object-cover object-bottom",
                 src: "{image}",
-                alt: "{image_alt}",
+                alt: &image_alt,
                 "aria-hidden": if image_alt.is_empty() { "true" },
             }
             div { class: "hero__overlay absolute inset-0" }
 
             div { class: "relative z-10 w-full max-w-6xl px-6 py-8 text-left sm:px-12 lg:px-20",
                 h1 { class: "mb-4 max-w-5xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-7xl",
-                    "{title}"
+                    {title}
                 }
                 {children}
                 a {
                     class: "inline-block rounded-full px-9 py-3.5 text-lg font-bold hero_enroll",
-                    href: "{cta_href}",
+                    href: cta_href,
                     onclick: move |evt| {
                         if let Some(handler) = on_enroll {
                             evt.prevent_default();
                             handler.call(evt);
                         }
                     },
-                    "{cta_label}"
+                    {cta_label}
                 }
             }
         }
