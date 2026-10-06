@@ -9,6 +9,11 @@ edition = "2021"
 [dependencies]
 dioxus = { version = "0.7.1", features = ["router", "fullstack"] }
 dioxus-icons = { version = "0.1.0", default-features = false }
+gloo-timers = { version = "0.3", features = ["futures"] }
+# `js` makes `Timestamp::now()` work in the browser. `static` enables the
+# `tz::get!` macro, which embeds just the one time zone we need at compile time
+# (wasm has no system zoneinfo, and this avoids bundling the whole database).
+jiff = { version = "0.2", features = ["js", "static"] }
 dioxus-primitives = { git = "https://github.com/DioxusLabs/components", version = "0.0.1", default-features = false, features = ["router"] }
 
 [features]

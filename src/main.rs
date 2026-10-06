@@ -1,9 +1,17 @@
+use std::sync::LazyLock;
+
 use dioxus::prelude::*;
 
 mod components;
 mod views;
 
+use components::countdown::*;
 use components::navbar::*;
+use jiff::{
+    civil::{datetime, DateTime},
+    tz::{self, TimeZone},
+    Zoned,
+};
 use views::*;
 
 #[derive(Debug, Clone, Routable, PartialEq)]
@@ -36,6 +44,10 @@ const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 const NUNITO: Asset = asset!("/assets/fonts/Nunito.woff2");
 const NUNITO_ITALIC: Asset = asset!("/assets/fonts/Nunito-Italic.woff2");
 
+const EVENT_DATE: DateTime = datetime(2027, 3, 18, 9, 0, 0, 0);
+const EVENT_TZ: TimeZone = tz::get!("Europe/Madrid");
+static EVENT_START: LazyLock<Zoned> = LazyLock::new(|| EVENT_DATE.to_zoned(EVENT_TZ).unwrap());
+
 fn main() {
     dioxus::launch(App);
 }
@@ -59,6 +71,8 @@ fn Home() -> Element {
         Hero {
             title: "MEMEnginy27 tindrà lloc el proper 18 de març de 2027",
             image: HERO_IMG,
+            // Sits between the title and the button.
+            Countdown { target: &EVENT_START }
         }
     }
 }

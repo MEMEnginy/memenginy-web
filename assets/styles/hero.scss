@@ -9,6 +9,27 @@
   height: 100vh;
   height: 100dvh;
 
+  // Title, children and button are stacked with one shared gap, so the space
+  // above and below the countdown is identical by construction (flex items
+  // don't collapse margins).
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  // HACK: The title's line box has empty space below the glyphs. With Nunito
+  // at `leading-tight` (1.25) the baseline sits 0.296em above the line box's
+  // bottom edge, but descenders (p, y, g, ç) only reach 0.19em below the
+  // baseline, so ~0.11em of the box is blank under the lowest ink. Pull the
+  // countdown up by exactly that amount so the gap is measured from the visible
+  // text, giving the same spacing as countdown -> button. (`em` scales with the
+  // title's responsive font size.)
+  &__title {
+    margin-bottom: -0.11em;
+  }
+
   // Darker on the left, where the text sits
   &__overlay {
     background: linear-gradient(
@@ -23,6 +44,7 @@
 .hero_enroll {
   background-color: $lila-electric;
   transition: background-color 0.3s ease;
+  margin-top: 0.5rem; // don't ask.
 
   &:hover {
     background-color: color-mix(in srgb, $lila-electric, black 30%);

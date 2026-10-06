@@ -33,8 +33,8 @@ pub fn Hero(
             }
             div { class: "hero__overlay absolute inset-0" }
 
-            div { class: "relative z-10 w-full max-w-6xl px-6 py-8 text-left sm:px-12 lg:px-20",
-                h1 { class: "mb-4 max-w-5xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-7xl",
+            div { class: "hero__content relative z-10 w-full max-w-6xl px-6 py-8 text-left sm:px-12 lg:px-20",
+                h1 { class: "hero__title max-w-5xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-7xl",
                     {title}
                 }
                 {children}
