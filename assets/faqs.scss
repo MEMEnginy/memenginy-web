@@ -35,19 +35,6 @@ $vora: #e7e3ee;
   }
 }
 
-.faq-section {
-  margin-bottom: 2.5rem;
-
-  h2 {
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: $lila;
-    margin: 0 0 0.75rem;
-  }
-}
-
 // El component porta classes amb hash i `width: 15rem` inline,
 // així que ho ataquem per estructura des del nostre wrapper.
 .faq-accordion {
@@ -57,6 +44,20 @@ $vora: #e7e3ee;
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
+  }
+
+  // Títol de secció (dins de l'acordió, entre preguntes)
+  h2 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $lila;
+    margin: 1.9rem 0 0.15rem;
+
+    &:first-child {
+      margin-top: 0;
+    }
   }
 
   // Cada pregunta
@@ -137,4 +138,28 @@ $vora: #e7e3ee;
       }
     }
   }
+}
+
+
+// Animació pròpia: una sola propietat i una corba suau
+.faq-accordion button + div {
+  display: grid;
+
+  &[data-open="true"] {
+    animation: faq-open 250ms ease-out forwards;
+  }
+
+  &[data-open="false"] {
+    animation: faq-close 200ms ease-in forwards;
+  }
+}
+
+@keyframes faq-open {
+  from { grid-template-rows: 0fr; }
+  to   { grid-template-rows: 1fr; }
+}
+
+@keyframes faq-close {
+  from { grid-template-rows: 1fr; }
+  to   { grid-template-rows: 0fr; }
 }

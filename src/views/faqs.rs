@@ -1,42 +1,53 @@
 use dioxus::prelude::*;
 
 use crate::components::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};
-use crate::data::faqs::{FaqSection, Fragment, FAQS};
+use crate::data::faqs::{FaqPage, Fragment, Lang};
 
 const FAQS_STYLE: Asset = asset!("/assets/faqs.scss");
 
-/// Pàgina de FAQs. Per a una altra edició, crida `FaqList { sections: ALTRA_STATIC }`.
+/// Pàgina de FAQs en l'idioma per defecte (català).
 #[component]
 pub fn Faqs() -> Element {
     rsx! {
-        document::Stylesheet { href: FAQS_STYLE }
-        section { class: "faqs",
-            h1 { "Preguntas frecuentes" }
-            p { class: "faqs-intro",
-                "Si no encuentras lo que buscas, escríbenos a "
-                a { href: "mailto:soporte@memenginy.cat", "soporte@memenginy.cat" }
-                "."
-            }
-            FaqList { sections: FAQS }
-        }
+        FaqPageView { page: Lang::default().faqs() }
     }
 }
 
+/// Renderitza una pàgina de FAQs qualsevol: un altre idioma o una altra edició.
 #[component]
-pub fn FaqList(sections: &'static [FaqSection]) -> Element {
+pub fn FaqPageView(page: &'static FaqPage) -> Element {
+    // Un sol acordió per a totes les seccions, perquè obrir una pregunta tanqui l'anterior encara que sigui d'una altra secció. 
+    // Per això l'índex de cada pregunta és global: el desplaçament de la seva secció + la posició dins seu.
+    let offsets: Vec<usize> = page
+        .sections
+        .iter()
+        .scan(0, |acc, section| {
+            let offset = *acc;
+            *acc += section.faqs.len();
+            Some(offset)
+        })
+        .collect();
+
     rsx! {
-        for section in sections.iter() {
-            div { class: "faq-section", key: "{section.title}",
-                h2 { "{section.title}" }
-                div { class: "faq-accordion",
-                    Accordion { allow_multiple_open: true, collapsible: true,
+        document::Stylesheet { href: FAQS_STYLE }
+        section { class: "faqs",
+            h1 { "{page.title}" }
+            p { class: "faqs-intro",
+                for fragment in page.intro.iter().copied() {
+                    FaqFragment { fragment }
+                }
+            }
+            div { class: "faq-accordion",
+                Accordion { allow_multiple_open: false, collapsible: true,
+                    for (section, offset) in page.sections.iter().zip(offsets.iter().copied()) {
+                        h2 { key: "{section.title}", "{section.title}" }
                         for (i, faq) in section.faqs.iter().enumerate() {
-                            AccordionItem { index: i, key: "{faq.question}",
+                            AccordionItem { index: offset + i, key: "{faq.question}",
                                 AccordionTrigger { "{faq.question}" }
                                 AccordionContent {
                                     p {
-                                        for fragment in faq.answer.iter() {
-                                            FaqFragment { fragment: *fragment }
+                                        for fragment in faq.answer.iter().copied() {
+                                            FaqFragment { fragment }
                                         }
                                     }
                                 }
