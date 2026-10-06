@@ -28,7 +28,7 @@ pub fn Navbar(props: NavbarProps) -> Element {
 
     rsx! {
         document::Link { rel: "stylesheet", href: NAVBAR_SCSS }
-        // Sets `data-nav-top` / `data-nav-hidden` on <html> for the auto-hide CSS.
+        // Sets `data-nav-top` on <html> so the CSS can restyle the bar once scrolled.
         document::Script { src: NAVBAR_SCROLL_JS, defer: true }
         navbar::Navbar {
             class,
