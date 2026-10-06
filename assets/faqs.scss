@@ -1,0 +1,140 @@
+// No tinc el colorway exacte de la MEME, pero aquests son similars
+$magenta: #d41bf0;
+$lila: #9b3fe8;
+$blau: #3b82f6;
+$cian: #22c5f0;
+$text: #2b2b33;
+$text-suau: #5b5b66;
+$vora: #e7e3ee;
+
+.faqs {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+  color: $text;
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 800;
+    margin: 0 0 0.5rem;
+    background: linear-gradient(90deg, $magenta, $blau, $cian);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .faqs-intro {
+    color: $text-suau;
+    margin: 0 0 2.5rem;
+
+    a {
+      color: $lila;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  }
+}
+
+.faq-section {
+  margin-bottom: 2.5rem;
+
+  h2 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $lila;
+    margin: 0 0 0.75rem;
+  }
+}
+
+// El component porta classes amb hash i `width: 15rem` inline,
+// així que ho ataquem per estructura des del nostre wrapper.
+.faq-accordion {
+  // Arrel de l'acordió
+  > div {
+    width: 100% !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  // Cada pregunta
+  > div > div {
+    border: 1px solid $vora;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &:hover {
+      border-color: lighten($lila, 25%);
+    }
+
+    &[data-open="true"] {
+      border-color: $lila;
+      box-shadow: 0 4px 18px rgba($lila, 0.12);
+    }
+  }
+
+  // Botó de la pregunta
+  button {
+    all: unset;
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: $text;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $lila;
+      outline-offset: -2px;
+      border-radius: 12px;
+    }
+
+    svg {
+      flex-shrink: 0;
+      stroke: $lila;
+      transition: transform 0.25s ease;
+    }
+
+    &[aria-expanded="true"] {
+      color: $lila;
+
+      svg {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  // Resposta
+  button + div {
+    padding: 0 1.25rem 1.1rem;
+    color: $text-suau;
+    line-height: 1.65;
+
+    p {
+      margin: 0;
+    }
+
+    a {
+      color: $lila;
+      text-decoration: none;
+      border-bottom: 1px solid rgba($lila, 0.35);
+
+      &:hover {
+        border-bottom-color: $lila;
+      }
+
+      strong {
+        font-weight: 600;
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@ use std::sync::LazyLock;
 use dioxus::prelude::*;
 
 mod components;
+mod data;
 mod views;
 
 use components::countdown::*;
