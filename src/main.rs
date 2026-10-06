@@ -122,7 +122,7 @@ fn AppLayout() -> Element {
                             alt: "",
                         }
                     } else {
-                        {label}
+                        span { class: "dx-navbar-label", "data-label": label, {label} }
                     }
                 }
             }
@@ -163,6 +163,7 @@ fn ImportFont(
                     font-family: "{name}";
                     src: url("{href}") format("{ty}");
                     font-display: swap;
+                    font-weight: 200 1000;
                 }}
             "#
         }

@@ -142,6 +142,24 @@ $content-offset: 0.5rem;
   }
 }
 
+// Reserve the width of the bold variant so toggling `.active` doesn't
+// shift the neighbouring links.
+.dx-navbar-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+
+  &::after {
+    height: 0;
+    overflow: hidden;
+    content: attr(data-label);
+    font-weight: 700; // must match `.active`
+    pointer-events: none;
+    user-select: none;
+    visibility: hidden;
+  }
+}
+
 // Logo shown in place of the text for the home link.
 // The link is a flex item, so without `flex: none` it shrinks on narrow
 // viewports / when zooming while the image keeps its fixed height, which
