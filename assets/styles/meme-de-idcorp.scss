@@ -10,8 +10,17 @@ $text-clar: rgb(170, 170, 170);
 $gris: rgb(136, 136, 136);
 $text-fosc: rgb(102, 102, 102);
 $fosc: rgb(34, 34, 34);
-$angle-degradat-ge-2-a-1: 30;
-$angle-degradat-lt-2-a-1: 50;
+$angle-degradat-ge-2-a-1: 30deg;
+$angle-degradat-lt-2-a-1: 50deg;
 $bg: #fff;
 $fg: $text-fosc;
 $font: 'Nunito';
+
+@function degradat($aspect-ratio) {
+  @return linear-gradient(
+    if($aspect-ratio >= 2, $angle-degradat-ge-2-a-1, $angle-degradat-lt-2-a-1),
+    $morat,
+    $blau-dodger,
+    $aigua-marina
+  );
+}
