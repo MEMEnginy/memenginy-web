@@ -234,12 +234,16 @@ $header-height: 3.5rem; // logo 2rem + item padding 1rem + navbar padding 0.5rem
     backdrop-filter 250ms ease, -webkit-backdrop-filter 250ms ease;
 }
 
-// Scrolled away from the top: tinted and blurred
-html[data-nav-top="false"] .site-header {
-  background-color: color-mix(in srgb, #fff, transparent 33%);
+@mixin header-tinted {
+  background-color: color-mix(in srgb, #fff, transparent 30%);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 4px 20px rgba(0, 0, 0, 0.06);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
+}
+
+// Scrolled away from the top: tinted and blurred
+html[data-nav-top="false"] .site-header {
+  @include header-tinted;
 }
 
 // Over the dark hero image, use light text while the bar is transparent
@@ -375,9 +379,18 @@ $nav-breakpoint: 64rem;
     display: none;
   }
 
-  // Opened: links stack full-width under the logo row
-  .dx-navbar--open {
-    background-color: color-mix(in srgb, #fff, transparent 5%);
+  // Opened: links stack full-width under the logo row.
+  //
+  // The tint/blur/shadow come from the shared `.site-header` rule above (same
+  // look as the scrolled bar), and live on the *header*, not on `.dx-navbar--open`:
+  // `.site-header` always has a `backdrop-filter` (even `blur(0px)`), which makes
+  // it a "backdrop root", so a `backdrop-filter` on a descendant can't see the
+  // page behind it. `:has()` lets the header react to the menu state without JS.
+  // The open panel must never be transparent, even over the hero, so it uses
+  // the scrolled look regardless of scroll position.
+  html:root .site-header:has(.dx-navbar--open) {
+    @include header-tinted;
+    border-radius: 0px 0px 16px 16px;
   }
 
   .dx-navbar--open > .dx-navbar-item:not(:has(.dx-navbar-logo)) {
