@@ -1,0 +1,13 @@
+.hub-page {
+    display: flex;
+    height: calc(100vh - var(--navbar-height));
+    height: calc(100dvh - var(--navbar-height));
+}
+
+.hub-frame {
+    display: block;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: none;
+}
