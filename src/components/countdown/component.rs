@@ -78,7 +78,7 @@ pub fn Countdown(
     rsx! {
         document::Stylesheet { href: COUNTDOWN_SCSS }
 
-        div { class: "countdown", role: "timer", "aria-label": "{label}",
+        div { class: "countdown", role: "timer", "aria-label": label,
             match left() {
                 Some(t) => rsx! {
                     CountdownUnit { value: t.months, one: "Mes", many: "Mesos" }
@@ -88,7 +88,7 @@ pub fn Countdown(
                     CountdownUnit { value: t.seconds, one: "Segon", many: "Segons" }
                 },
                 None => rsx! {
-                    p { class: "countdown__done", "{finished_text}" }
+                    p { class: "countdown__done", {finished_text} }
                 },
             }
         }
@@ -101,7 +101,7 @@ fn CountdownUnit(value: i64, one: &'static str, many: &'static str) -> Element {
     rsx! {
         div { class: "countdown__unit",
             span { class: "countdown__value", "{value:02}" }
-            span { class: "countdown__label", "{label}" }
+            span { class: "countdown__label", {label} }
         }
     }
 }

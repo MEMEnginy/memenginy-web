@@ -63,10 +63,10 @@ pub fn FaqPageView(page: &'static FaqPage) -> Element {
 #[component]
 fn FaqFragment(fragment: Fragment) -> Element {
     match fragment {
-        Fragment::Text(text) => rsx! { "{text}" },
-        Fragment::Bold(text) => rsx! { strong { "{text}" } },
+        Fragment::Text(text) => rsx! { {text} },
+        Fragment::Bold(text) => rsx! { strong { {text} } },
         Fragment::Link { text, href } => rsx! {
-            a { href, target: "_blank", rel: "noopener noreferrer", strong { "{text}" } }
+            a { href, target: "_blank", rel: "noopener noreferrer", strong { {text} } }
         },
     }
 }
