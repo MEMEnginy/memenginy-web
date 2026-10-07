@@ -43,11 +43,17 @@ fn time_left(target: &Zoned) -> Option<TimeLeft> {
 ///
 /// `target` is a [`Zoned`] datetime, so every visitor sees the same countdown
 /// regardless of their own time zone. It is read once on mount.
+///
+/// With `compact` set, it switches to a single-line layout for tight spots
+/// such as the navbar: no boxes, and each label shrinks to its first letter
+/// and sits next to its number (`05M 12D 03H 22M 10S`). The full label is
+/// kept for screen readers.
 #[component]
 pub fn Countdown(
     target: &'static Zoned,
     #[props(default = "Temps restant".to_string())] label: String,
     #[props(default = "Ja hi som!".to_string())] finished_text: String,
+    #[props(default = false)] compact: bool,
 ) -> Element {
     // Computed during render too, so the server-rendered HTML already
     // contains a sensible value instead of zeros.
@@ -78,14 +84,19 @@ pub fn Countdown(
     rsx! {
         document::Stylesheet { href: COUNTDOWN_SCSS }
 
-        div { class: "countdown", role: "timer", "aria-label": label,
+        div {
+            // `.countdown:not(.countdown--compact)` is also how
+            // assets/scripts/countdown-visibility.js finds the "main" countdown.
+            class: if compact { "countdown countdown--compact" } else { "countdown" },
+            role: "timer",
+            "aria-label": label,
             match left() {
                 Some(t) => rsx! {
-                    CountdownUnit { value: t.months, one: "Mes", many: "Mesos" }
-                    CountdownUnit { value: t.days, one: "Dia", many: "Dies" }
-                    CountdownUnit { value: t.hours, one: "Hora", many: "Hores" }
-                    CountdownUnit { value: t.minutes, one: "Minut", many: "Minuts" }
-                    CountdownUnit { value: t.seconds, one: "Segon", many: "Segons" }
+                    CountdownUnit { value: t.months, one: "Mes", many: "Mesos", compact }
+                    CountdownUnit { value: t.days, one: "Dia", many: "Dies", compact }
+                    CountdownUnit { value: t.hours, one: "Hora", many: "Hores", compact }
+                    CountdownUnit { value: t.minutes, one: "Minut", many: "Minuts", compact }
+                    CountdownUnit { value: t.seconds, one: "Segon", many: "Segons", compact }
                 },
                 None => rsx! {
                     p { class: "countdown__done", {finished_text} }
@@ -96,8 +107,27 @@ pub fn Countdown(
 }
 
 #[component]
-fn CountdownUnit(value: i64, one: &'static str, many: &'static str) -> Element {
+fn CountdownUnit(
+    value: i64,
+    one: &'static str,
+    many: &'static str,
+    #[props(default = false)] compact: bool,
+) -> Element {
     let label = if value == 1 { one } else { many };
+
+    if compact {
+        // Only the initial is shown; the full word stays available to
+        // assistive tech via a visually hidden span.
+        let initial: String = label.chars().take(1).flat_map(char::to_uppercase).collect();
+        return rsx! {
+            div { class: "countdown__unit",
+                span { class: "countdown__value", "{value:02}" }
+                span { class: "countdown__label", "aria-hidden": "true", {initial} }
+                span { class: "countdown__sr", {label} }
+            }
+        };
+    }
+
     rsx! {
         div { class: "countdown__unit",
             span { class: "countdown__value", "{value:02}" }

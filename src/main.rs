@@ -127,6 +127,12 @@ fn AppLayout() -> Element {
                     }
                 }
             }
+            // Compact countdown on the right (before the hamburger on mobile).
+            // It's always rendered; CSS fades it in whenever the full-size
+            // countdown isn't on screen (other pages, or scrolled past the hero).
+            div { class: "dx-navbar-countdown",
+                Countdown { target: &EVENT_START, compact: true }
+            }
         }
         }
 

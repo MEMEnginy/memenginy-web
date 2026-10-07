@@ -48,7 +48,7 @@ $content-offset: 0.5rem;
   border: none;
   border-radius: $item-radius;
   background: none;
-  color: $text-fosc;
+  color: $fosc;
   cursor: pointer;
   transition: background-color 100ms ease-out;
 }
@@ -125,7 +125,7 @@ $content-offset: 0.5rem;
   display: block;
   padding: 8px 12px;
   border-radius: $item-radius;
-  color: $text-fosc;
+  color: $fosc;
   cursor: pointer;
   font-size: 14px;
   text-decoration: none;
@@ -190,7 +190,7 @@ $content-offset: 0.5rem;
   border-radius: $item-radius;
   margin-left: auto;
   background: none;
-  color: $text-fosc;
+  color: $fosc;
   cursor: pointer;
   transition: background-color 100ms ease-out;
 
@@ -258,11 +258,72 @@ html:not([data-nav-top="false"]) .site-header--hero .dx-navbar-toggle {
 }
 
 // ---------------------------------------------------------------------------
+// Compact countdown slot (right side of the bar, before the hamburger on mobile)
+// ---------------------------------------------------------------------------
+// Always in the layout so the bar never jumps; it just fades. Hidden state uses
+// `visibility` as well as `opacity` so the faded-out copy can't be read by
+// screen readers or reached by the pointer. `visibility` flips after the fade
+// when hiding and instantly when showing.
+$countdown-fade: 250ms;
+
+@mixin countdown-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.25rem);
+  transition: opacity $countdown-fade ease, transform $countdown-fade ease,
+    visibility 0s linear $countdown-fade;
+}
+
+@mixin countdown-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity $countdown-fade ease, transform $countdown-fade ease,
+    visibility 0s linear 0s;
+}
+
+.dx-navbar-countdown {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 12px;
+  margin-left: auto; // pushes it to the right edge
+  color: $text-fosc;
+  pointer-events: none;
+
+  @include countdown-hidden;
+}
+
+// Shown when the full-size countdown isn't on screen. <html data-countdown-in-view>
+// comes from assets/scripts/countdown-visibility.js and is absent on pages
+// without a full-size countdown.
+//
+// - Pages without the hero (no JS needed): shown unless a full-size countdown is in view.
+// - Home page: hidden until the script reports the hero countdown scrolled away,
+//   so there's no flash of a second countdown while the page loads.
+html:not([data-countdown-in-view="true"]) .site-header:not(.site-header--hero) .dx-navbar-countdown,
+html[data-countdown-in-view="false"] .dx-navbar-countdown {
+  pointer-events: auto;
+
+  @include countdown-shown;
+}
+
+// Over the dark hero image while the bar is still transparent
+html:not([data-nav-top="false"]) .site-header--hero .dx-navbar-countdown {
+  color: #fff;
+
+  .countdown__label {
+    color: $aigua-marina;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Mobile: collapse the links behind a hamburger button
 // ---------------------------------------------------------------------------
-// Below this width the 8 links no longer fit in one row. Zooming in the browser
-// shrinks the viewport in CSS px, so this kicks in when zoomed too.
-$nav-breakpoint: 56rem;
+// Below this width the 8 links plus the countdown no longer fit in one row.
+// Zooming in the browser shrinks the viewport in CSS px, so this kicks in when
+// zoomed too.
+$nav-breakpoint: 64rem;
 
 @media (max-width: $nav-breakpoint) {
   .dx-navbar {
@@ -280,6 +341,33 @@ $nav-breakpoint: 56rem;
   .dx-navbar-toggle {
     display: flex;
     order: -1;
+  }
+
+  // Countdown sits just before the hamburger (same order, earlier in the DOM).
+  // It takes the "push to the right" margin, so the toggle must not also take it.
+  .dx-navbar-countdown {
+    order: -1;
+    padding: 0 0.25rem;
+  }
+
+  .dx-navbar-countdown + .dx-navbar-toggle {
+    margin-left: 0;
+  }
+
+  // Very narrow phones: logo + countdown + hamburger don't all fit with five
+  // units, so drop the seconds and tighten the gaps rather than wrap the row.
+  @media (max-width: 26rem) {
+    .dx-navbar-countdown {
+      padding: 0;
+
+      .countdown--compact {
+        gap: 0.375rem;
+      }
+
+      .countdown__unit:last-child:not(:only-child) {
+        display: none;
+      }
+    }
   }
 
   // Links collapsed until the menu is opened
@@ -302,16 +390,26 @@ $nav-breakpoint: 56rem;
   // so force dark text there.
   html:root .site-header .dx-navbar.dx-navbar--open > .dx-navbar-item,
   html:root .site-header .dx-navbar.dx-navbar--open > .dx-navbar-toggle {
-    color: $text-fosc;
+    color: $fosc;
 
     &.active {
       color: $lila-pissarra;
     }
+  }
+
+  html:root .site-header .dx-navbar.dx-navbar--open > .dx-navbar-countdown .countdown__label {
+    color: $lila-pissarra;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .site-header {
     transition: none;
+  }
+
+  // Still toggles, just without the fade/slide. `!important` because the
+  // show/hide selectors above are more specific than anything sensible here.
+  .dx-navbar-countdown {
+    transition: none !important;
   }
 }
