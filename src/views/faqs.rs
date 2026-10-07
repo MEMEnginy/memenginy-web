@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use crate::components::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};
 use crate::data::faqs::{FaqPage, Fragment, Lang};
 
-const FAQS_STYLE: Asset = asset!("/assets/faqs.scss");
+const FAQS_STYLE: Asset = asset!("/assets/styles/faqs.scss");
 
 /// Pàgina de FAQs en l'idioma per defecte (català).
 #[component]
@@ -16,7 +16,7 @@ pub fn Faqs() -> Element {
 /// Renderitza una pàgina de FAQs qualsevol: un altre idioma o una altra edició.
 #[component]
 pub fn FaqPageView(page: &'static FaqPage) -> Element {
-    // Un sol acordió per a totes les seccions, perquè obrir una pregunta tanqui l'anterior encara que sigui d'una altra secció. 
+    // Un sol acordió per a totes les seccions, perquè obrir una pregunta tanqui l'anterior encara que sigui d'una altra secció.
     // Per això l'índex de cada pregunta és global: el desplaçament de la seva secció + la posició dins seu.
     let offsets: Vec<usize> = page
         .sections
