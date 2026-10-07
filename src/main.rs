@@ -95,7 +95,14 @@ fn AppLayout() -> Element {
 
     // The navbar floats over the page. On the home page it sits on top of the
     // hero; elsewhere we reserve space for it so content isn't covered.
-    let is_home = matches!(use_route::<Route>(), Route::Home {});
+    let route = use_route::<Route>();
+    let is_home = matches!(route, Route::Home {});
+    let on_hub = matches!(route, Route::Hub {});
+
+    // Lazily mounts the Hub iframe the first time `/hub` is visited (see
+    // `views::hub`).
+    let hub_loaded = use_signal(|| false);
+    use_context_provider(|| HubLoaded(hub_loaded));
 
     rsx! {
         header { class: if is_home { "site-header site-header--hero" } else { "site-header" },
@@ -142,6 +149,10 @@ fn AppLayout() -> Element {
 
         // This is where the routed page renders
         Outlet::<Route> {}
+
+        // The Hub iframe lives here, outside the `Outlet`, so it survives
+        // navigation.
+        HubHost { visible: on_hub }
     }
 }
 
