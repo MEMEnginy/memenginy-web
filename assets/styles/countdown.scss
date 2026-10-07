@@ -100,17 +100,23 @@
 // matter where it sits in the file.
 // ---------------------------------------------------------------------------
 .countdown--compact {
+  // Everything inside is sized in `em`, so the whole line (digits, labels and
+  // gaps) scales together when this single value changes. Hosts can override
+  // `--countdown-size` (the navbar does, to fit the space it has).
+  --countdown-size: 1.25rem;
+
   display: flex;
   flex-wrap: nowrap;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: 0.4em;
   width: auto;
   max-width: none;
+  font-size: var(--countdown-size);
 
   .countdown__unit {
     flex-direction: row;
     align-items: baseline;
-    gap: 0.1rem;
+    gap: 0.08em;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -121,13 +127,15 @@
   }
 
   .countdown__value {
-    font-size: 0.875rem;
+    font-size: 1em;
     color: inherit;
   }
 
   .countdown__label {
     margin-top: 0;
-    font-size: 0.75rem;
+    margin-right: 0.1em;
+    // Labels are 80% of the number size, but never below 12px.
+    font-size: max(0.75rem, 0.8em);
     letter-spacing: 0;
     text-transform: none;
     color: $lila-pissarra;

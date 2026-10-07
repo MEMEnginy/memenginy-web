@@ -161,9 +161,11 @@ $content-offset: 0.5rem;
 }
 
 // Logo shown in place of the text for the home link.
-// The link is a flex item, so without `flex: none` it shrinks on narrow
-// viewports / when zooming while the image keeps its fixed height, which
-// squashes the logo. Keep the intrinsic aspect ratio no matter what.
+// Its height follows the viewport width (`--navbar-logo-height`, clamped between
+// 1.25rem and 2rem); the width always follows from the aspect ratio. The link is
+// a flex item, so without `flex: none` it would shrink on narrow viewports while
+// the image keeps its height, which squashes the logo. Only the height clamp
+// below may resize it.
 .dx-navbar > .dx-navbar-item:has(.dx-navbar-logo) {
   flex: none;
 }
@@ -172,7 +174,7 @@ $content-offset: 0.5rem;
   display: block;
   width: auto;
   max-width: none; // Tailwind's preflight sets max-width: 100% on images
-  height: 2rem;
+  height: var(--navbar-logo-height);
   margin: auto;
   aspect-ratio: 600 / 130; // matches logotype (gradient).png
   object-fit: contain;
@@ -210,10 +212,13 @@ $content-offset: 0.5rem;
 // ---------------------------------------------------------------------------
 // The header is always fixed to the top. Only its look changes with scroll:
 // <html data-nav-top="true|false">, set by assets/scripts/navbar-scroll.js.
-$header-height: 3.5rem; // logo 2rem + item padding 1rem + navbar padding 0.5rem
-
+// 6.25vw reaches the 1.25rem floor at 320px wide and the 2rem ceiling at 512px.
+// The bar's height is the taller of the logo link (logo + 1rem item padding) and
+// the hamburger (2.5rem, only shown on small screens), plus 0.5rem navbar padding.
+// `--navbar-height` feeds the spacer on pages without a hero.
 :root {
-  --navbar-height: #{$header-height};
+  --navbar-logo-height: clamp(1.4rem, 6.25vw, 2rem);
+  --navbar-height: calc(max(var(--navbar-logo-height) + 1rem, 2.5rem) + 0.5rem);
 }
 
 // Default state = "at the top of the page": transparent, no blur. Until the scroll
@@ -331,47 +336,81 @@ $nav-breakpoint: 64rem;
 
 @media (max-width: $nav-breakpoint) {
   .dx-navbar {
-    flex-wrap: wrap;
+    flex-wrap: wrap; // only matters when open: links stack on rows under the first
     align-items: center;
     max-height: 100dvh;
+    overflow-x: hidden;
     overflow-y: auto;
   }
 
+  // Closed: the bar is exactly one row (logo, countdown, hamburger), never more.
+  .dx-navbar:not(.dx-navbar--open) {
+    flex-wrap: nowrap;
+  }
+
   // Logo stays on the first row, left; button on the right of the same row.
+  // Neither is squeezed by flex: the logo resizes only through its height clamp
+  // (keeping its aspect ratio), and the countdown is what gives way.
   .dx-navbar > .dx-navbar-item:has(.dx-navbar-logo) {
     order: -2;
   }
 
   .dx-navbar-toggle {
     display: flex;
+    flex: none;
     order: -1;
   }
 
-  // Countdown sits just before the hamburger (same order, earlier in the DOM).
-  // It takes the "push to the right" margin, so the toggle must not also take it.
+  // Countdown slot: sits between the logo and the hamburger and takes all the
+  // space they leave free. `flex-basis: 0` + `min-width: 0` make its width
+  // independent of its content, so it can never push the other two around, and
+  // it stays in the layout (invisible) when the countdown is hidden, so the
+  // hamburger keeps its place on the right.
+  //
+  // Two pure-CSS tricks make the countdown adapt to that space:
+  //
+  // 1. Scaling: the slot is a size container, and the countdown's font size is
+  //    derived from the slot width (`cqw`), clamped between its minimum and its
+  //    normal size. The `12` is the countdown's natural width in em (digits,
+  //    labels and gaps, measured from Nunito), rounded up to be on the safe side.
+  //
+  // 2. Hiding: the slot is exactly one line tall and clips its overflow, and a
+  //    zero-width `::before` fills the first flex line. If the countdown can't
+  //    fit on that line even at its minimum size, flex-wrap pushes it onto a
+  //    second line, which is clipped away. No media query has to guess how wide
+  //    the countdown is.
+  $countdown-row: 2rem;
+
   .dx-navbar-countdown {
-    order: -1;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    justify-content: flex-end;
+    height: $countdown-row;
+    min-width: 0;
     padding: 0 0.25rem;
+    margin-left: 0;
+    container-type: inline-size;
+    order: -1;
+    overflow: hidden;
+
+    &::before {
+      width: 0;
+      height: $countdown-row;
+      flex: none;
+      content: "";
+    }
+
+    .countdown--compact {
+      --countdown-size: clamp(0.875rem, calc(100cqw / 12), 1.25rem);
+
+      flex: none;
+    }
   }
 
   .dx-navbar-countdown + .dx-navbar-toggle {
     margin-left: 0;
-  }
-
-  // Very narrow phones: logo + countdown + hamburger don't all fit with five
-  // units, so drop the seconds and tighten the gaps rather than wrap the row.
-  @media (max-width: 26rem) {
-    .dx-navbar-countdown {
-      padding: 0;
-
-      .countdown--compact {
-        gap: 0.375rem;
-      }
-
-      .countdown__unit:last-child:not(:only-child) {
-        display: none;
-      }
-    }
   }
 
   // Links collapsed until the menu is opened
