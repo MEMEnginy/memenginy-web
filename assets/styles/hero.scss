@@ -30,6 +30,12 @@
     margin-bottom: -0.11em;
   }
 
+  // Extra breathing room above the CTA button. (Layout only: the button's own
+  // look lives in `link-button.scss`.)
+  &__content > .link-button {
+    margin-top: 0.5rem; // don't ask.
+  }
+
   // Darker on the left, where the text sits
   &__overlay {
     background: linear-gradient(
@@ -38,15 +44,5 @@
       rgba(15, 23, 42, 0.55) 50%,
       rgba(15, 23, 42, 0.2) 100%
     );
-  }
-}
-
-.hero_enroll {
-  background-color: $lila-electric;
-  transition: background-color 0.3s ease;
-  margin-top: 0.5rem; // don't ask.
-
-  &:hover {
-    background-color: color-mix(in srgb, $lila-electric, black 30%);
   }
 }

@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
 
+use crate::components::link_button::LinkButton;
+
 /// Full-viewport hero: background image fitted to the bottom of the screen,
 /// a dark overlay for legibility, and a title above supporting text and an
 /// Enroll button.
@@ -16,8 +18,9 @@ pub fn Hero(
     image_alt: String,
     title: String,
     #[props(default = "Apunta't ara!".to_string())] cta_label: String,
-    #[props(default = "/enroll".to_string())] cta_href: String,
-    on_enroll: Option<EventHandler<MouseEvent>>,
+    /// Destination of the CTA: a string `href` or a Dioxus route.
+    #[props(into, default = "/enroll".into())]
+    cta_to: NavigationTarget,
     /// Any element(s) shown between the title and the button.
     children: Element,
 ) -> Element {
@@ -38,17 +41,7 @@ pub fn Hero(
                     {title}
                 }
                 {children}
-                a {
-                    class: "inline-block rounded-full px-9 py-3.5 text-lg font-bold hero_enroll",
-                    href: cta_href,
-                    onclick: move |evt| {
-                        if let Some(handler) = on_enroll {
-                            evt.prevent_default();
-                            handler.call(evt);
-                        }
-                    },
-                    {cta_label}
-                }
+                LinkButton { to: cta_to, {cta_label} }
             }
         }
     }

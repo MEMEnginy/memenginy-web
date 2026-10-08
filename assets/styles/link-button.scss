@@ -1,0 +1,10 @@
+@import "./meme-de-idcorp.scss";
+
+.link-button {
+  background-color: $lila-electric;
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: color-mix(in srgb, $lila-electric, black 30%);
+  }
+}
