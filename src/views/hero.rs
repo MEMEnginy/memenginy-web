@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::link_button::LinkButton;
+use crate::components::link_button::{LinkButton, LinkButtonColor};
 
 /// Full-viewport hero: background image fitted to the bottom of the screen,
 /// a dark overlay for legibility, and a title above supporting text and an
@@ -8,6 +8,12 @@ use crate::components::link_button::LinkButton;
 ///
 /// Place `hero.css` and `hero.jpg` in your project's `assets/` folder.
 const HERO_SCSS: Asset = asset!("/assets/styles/hero.scss");
+
+#[derive(Clone, PartialEq, Eq)]
+pub struct Cta {
+    pub label: &'static str,
+    pub to: NavigationTarget,
+}
 
 #[component]
 pub fn Hero(
@@ -17,10 +23,8 @@ pub fn Hero(
     #[props(default)]
     image_alt: String,
     title: String,
-    #[props(default = "Apunta't ara!".to_string())] cta_label: String,
-    /// Destination of the CTA: a string `href` or a Dioxus route.
-    #[props(into)]
-    cta_to: NavigationTarget,
+    cta1: Option<Cta>,
+    cta2: Option<Cta>,
     /// Any element(s) shown between the title and the button.
     children: Element,
 ) -> Element {
@@ -41,7 +45,18 @@ pub fn Hero(
                     {title}
                 }
                 {children}
-                LinkButton { to: cta_to, {cta_label} }
+                if cta1.is_some() || cta2.is_some() {
+                    // Stacked on mobile, side by side from `sm` up.
+                    div { class: "hero__ctas flex flex-col items-start gap-4 sm:flex-row sm:items-center",
+                        if let Some(Cta { label, to }) = cta1 {
+                            LinkButton { to, {label} }
+                        }
+
+                        if let Some(Cta { label, to }) = cta2 {
+                            LinkButton { to, color: LinkButtonColor::Secondari, {label} }
+                        }
+                    }
+                }
             }
         }
     }

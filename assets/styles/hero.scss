@@ -30,9 +30,9 @@
     margin-bottom: -0.11em;
   }
 
-  // Extra breathing room above the CTA button. (Layout only: the button's own
+  // Extra breathing room above the CTA buttons. (Layout only: the buttons' own
   // look lives in `link-button.scss`.)
-  &__content > .link-button {
+  &__ctas {
     margin-top: 0.5rem; // don't ask.
   }
 
