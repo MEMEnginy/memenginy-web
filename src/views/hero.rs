@@ -19,7 +19,7 @@ pub fn Hero(
     title: String,
     #[props(default = "Apunta't ara!".to_string())] cta_label: String,
     /// Destination of the CTA: a string `href` or a Dioxus route.
-    #[props(into, default = "/enroll".into())]
+    #[props(into)]
     cta_to: NavigationTarget,
     /// Any element(s) shown between the title and the button.
     children: Element,

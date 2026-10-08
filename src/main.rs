@@ -74,6 +74,7 @@ fn Home() -> Element {
         Hero {
             title: "MEMEnginy27 tindrà lloc el proper 18 de març de 2027",
             image: HERO_IMG,
+            cta_to: Route::Hub {},
             // Sits between the title and the button.
             Countdown { target: &EVENT_START }
         }
