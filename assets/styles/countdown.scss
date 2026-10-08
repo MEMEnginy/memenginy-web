@@ -1,31 +1,42 @@
 @import "./meme-de-idcorp.scss";
 
-// Mobile-first. Five equal columns that always share the available width
-// (`minmax(0, 1fr)` lets them shrink below their content), so the row never
-// wraps into 4+1 and never overflows, even on a 320px screen.
 .countdown {
+  --countdown-box: clamp(5.5rem, 22vw, 7rem);
+  --countdown-gap: clamp(0.5rem, 2vw, 0.75rem);
+
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.375rem;
+  grid-template-columns: repeat(
+    6,
+    minmax(0, calc((var(--countdown-box) - var(--countdown-gap)) / 2))
+  );
+  justify-content: center;
+  gap: var(--countdown-gap);
   width: 100%;
-  max-width: 34rem;
   margin: 0; // spacing is owned by the container (see `.hero__content`)
 
   &__unit {
+    grid-column: span 2;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
     min-width: 0;
-    padding: 0.6rem 0.15rem 0.5rem;
+    padding: 0.25rem;
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 0.75rem;
     background: rgba(15, 23, 42, 0.33);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
+
+    // Start the second row one column in, so it is centered under the first.
+    &:nth-child(4) {
+      grid-column: 2 / span 2;
+    }
   }
 
   &__value {
-    font-size: 1.5rem;
+    font-size: calc(var(--countdown-box) * 0.48);
     font-weight: 800;
     line-height: 1;
     // Fixed-width digits so the boxes don't jiggle every second
@@ -34,13 +45,15 @@
   }
 
   &__label {
-    margin-top: 0.3rem;
+    margin-top: 0.35em;
     max-width: 100%;
-    font-size: 0.65rem;
+    // 12px at an 88px box, growing proportionally
+    font-size: max(0.75rem, calc(var(--countdown-box) * 0.136));
     font-weight: 700;
     line-height: 1.1;
     white-space: nowrap;
     color: $aigua-marina;
+    text-transform: uppercase;
   }
 
   &__done {
@@ -48,16 +61,26 @@
     margin: 0;
     font-size: 1.5rem;
     font-weight: 800;
+    text-align: center;
     color: #fff;
   }
 }
 
+// One row of five, left-aligned with the hero text.
 @media (min-width: 30rem) {
   .countdown {
-    gap: 0.6rem;
+    --countdown-box: 5rem;
+    --countdown-gap: 0.6rem;
+
+    grid-template-columns: repeat(5, minmax(0, var(--countdown-box)));
+    justify-content: start;
+
+    &__unit,
+    &__unit:nth-child(4) {
+      grid-column: auto;
+    }
 
     &__unit {
-      padding: 0.8rem 0.35rem 0.65rem;
       border-radius: 1rem;
     }
 
@@ -68,18 +91,18 @@
     &__label {
       font-size: 0.7rem;
       letter-spacing: 0.06em;
-      text-transform: uppercase;
+    }
+
+    &__done {
+      text-align: left;
     }
   }
 }
 
 @media (min-width: 48rem) {
   .countdown {
-    gap: 0.9rem;
-
-    &__unit {
-      padding: 1rem 0.5rem 0.8rem;
-    }
+    --countdown-box: 6rem;
+    --countdown-gap: 0.9rem;
 
     &__value {
       font-size: 2.75rem;
@@ -108,6 +131,7 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: baseline;
+  justify-content: flex-start;
   gap: 0.4em;
   width: auto;
   max-width: none;
@@ -116,6 +140,8 @@
   .countdown__unit {
     flex-direction: row;
     align-items: baseline;
+    justify-content: flex-start;
+    aspect-ratio: auto;
     gap: 0.08em;
     padding: 0;
     border: 0;
@@ -143,6 +169,7 @@
 
   .countdown__done {
     font-size: 0.875rem;
+    text-align: inherit;
     white-space: nowrap;
     color: inherit;
   }
