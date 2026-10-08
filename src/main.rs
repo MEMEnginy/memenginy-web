@@ -27,6 +27,8 @@ enum Route {
         Conferencies {},
         #[route("/activitats")]
         Activitats {},
+        #[route("/lescola")]
+        LEscola {},
         #[route("/patrocini")]
         Patrocini {},
         #[route("/novetats")]
@@ -87,6 +89,7 @@ fn AppLayout() -> Element {
         ("Empreses", Route::Empreses {}),
         ("Conferències", Route::Conferencies {}),
         ("Activitats", Route::Activitats {}),
+        ("L’Escola", Route::LEscola {}),
         ("Patrocini", Route::Patrocini {}),
         ("Novetats", Route::Novetats {}),
         ("FAQs", Route::Faqs {}),
