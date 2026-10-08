@@ -1,0 +1,169 @@
+@import "./meme-de-idcorp.scss";
+
+h1 .title {
+    color: "#ffffff";
+    //font-family: Nunito;
+    font-weight: 700;
+    margin: 0;
+    background: 0 0;
+    border: 0;
+    outline: 0;
+}
+
+// Css de faqs.scss
+.faqs {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+  color: $fosc;
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 800;
+    margin: 0 0 0.5rem;
+    background: degradat(2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .faqs-intro {
+    color: $text-fosc;
+    margin: 0 0 2.5rem;
+
+    a {
+      color: $lila-pissarra;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  }
+}
+
+// El component porta classes amb hash i `width: 15rem` inline,
+// així que ho ataquem per estructura des del nostre wrapper.
+.faq-accordion {
+  // Arrel de l'acordió
+  > div {
+    width: 100% !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  // Títol de secció (dins de l'acordió, entre preguntes)
+  h2 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $lila-pissarra;
+    margin: 1.9rem 0 0.15rem;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  // Cada pregunta
+  > div > div {
+    border: 1px solid $clar;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &:hover {
+      border-color: lighten($lila-pissarra, 25%);
+    }
+
+    &[data-open="true"] {
+      border-color: $lila-pissarra;
+      box-shadow: 0 4px 18px rgba($lila-pissarra, 0.12);
+    }
+  }
+
+  // Botó de la pregunta
+  button {
+    all: unset;
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: $fosc;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $lila-pissarra;
+      outline-offset: -2px;
+      border-radius: 12px;
+    }
+
+    svg {
+      flex-shrink: 0;
+      stroke: $lila-pissarra;
+      transition: transform 0.25s ease;
+    }
+
+    &[aria-expanded="true"] {
+      color: $lila-pissarra;
+
+      svg {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  // Resposta
+  button + div {
+    padding: 0 1.25rem 1.1rem;
+    color: $text-fosc;
+    line-height: 1.65;
+
+    p {
+      margin: 0;
+    }
+
+    a {
+      color: $lila-pissarra;
+      text-decoration: none;
+      border-bottom: 1px solid rgba($lila-pissarra, 0.35);
+
+      &:hover {
+        border-bottom-color: $lila-pissarra;
+      }
+
+      strong {
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+
+// Animació pròpia: una sola propietat i una corba suau
+.faq-accordion button + div {
+  display: grid;
+
+  &[data-open="true"] {
+    animation: faq-open 250ms ease-out forwards;
+  }
+
+  &[data-open="false"] {
+    animation: faq-close 200ms ease-in forwards;
+  }
+}
+
+@keyframes faq-open {
+  from { grid-template-rows: 0fr; }
+  to   { grid-template-rows: 1fr; }
+}
+
+@keyframes faq-close {
+  from { grid-template-rows: 1fr; }
+  to   { grid-template-rows: 0fr; }
+}
