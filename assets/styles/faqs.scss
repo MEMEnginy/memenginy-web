@@ -61,6 +61,13 @@
     overflow: hidden;
     transition: border-color 0.2s, box-shadow 0.2s;
 
+    // El component porta `.dx-accordion-item:last-child { border-bottom: none }`,
+    // que té més especificitat que aquesta regla; el restaurem aquí.
+    // Va abans de :hover i [data-open] perquè aquests en conservin el color.
+    &:last-child {
+      border-bottom: 1px solid $clar;
+    }
+
     &:hover {
       border-color: lighten($lila-pissarra, 25%);
     }
