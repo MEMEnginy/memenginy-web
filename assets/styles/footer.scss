@@ -35,7 +35,7 @@ $notice-padding: 0.125rem 0.75rem;
   padding-block-end: calc(#{$footer-padding-block} + env(safe-area-inset-bottom, 0px));
   background-color: $footer-bg;
   color: $footer-fg;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   line-height: 1.4;
 
   // Mobile first: centred rows.
