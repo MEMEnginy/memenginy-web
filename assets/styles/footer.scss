@@ -1,0 +1,191 @@
+@use "./meme-de-idcorp" as *;
+
+$footer-bg: $blau-pissarra;
+$footer-fg: #fff;
+$footer-gap: 0.5rem;
+$footer-padding-block: 1.2rem;
+$footer-padding-inline: 1.5rem;
+$footer-max-width: 80rem;
+$footer-breakpoint: 64rem; // same as the navbar's collapse point
+$footer-separator-alpha: 0.55;
+$footer-underline-alpha: 0.6;
+
+$logo-height-mobile: 2rem;
+$logo-height-desktop: 2.5rem;
+$logos-gap-mobile: 1.25rem;
+$logos-gap-desktop: 2rem;
+
+$notice-padding: 0.125rem 0.75rem;
+
+// Centred flex row: items share a line when they fit, wrap when they don't.
+@mixin wrapping-row($row-gap, $column-gap) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $row-gap $column-gap;
+  margin: 0;
+}
+
+.site-footer {
+  box-sizing: border-box;
+  padding: $footer-padding-block $footer-padding-inline;
+  // Clears the home indicator on phones; dropped by browsers without `env()`.
+  // Desktop re-balances it below so the content stays vertically centred.
+  padding-block-end: calc(#{$footer-padding-block} + env(safe-area-inset-bottom, 0px));
+  background-color: $footer-bg;
+  color: $footer-fg;
+  font-size: 0.7rem;
+  line-height: 1.4;
+
+  // Mobile first: centred rows.
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $footer-gap;
+    max-width: $footer-max-width;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  // No box on mobile; its children become rows of `__inner`.
+  &__info {
+    display: contents;
+  }
+
+  // Mobile: the logos stack in a centred column. Each keeps its own aspect ratio
+  // (`width: auto` follows `height`) and is capped to the available width, so a
+  // logo can never stretch or squash. `object-fit: contain` only matters on very
+  // narrow screens, where it centres the scaled image inside its box.
+  &__logos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: $logos-gap-mobile;
+    margin: 0;
+    width: 100%;
+  }
+
+  &__logo {
+    display: block; // no inline baseline gap under the image
+    flex: 0 0 auto;
+    width: auto;
+    height: $logo-height-mobile;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  &__copy {
+    @include wrapping-row(0.25rem, 2rem);
+  }
+
+  // Each notice's inline-start border is its separator bar. Notices stretch so
+  // every wrapped row fills the list and starts at its edge; the list is shifted
+  // 1px inside an `overflow: hidden` wrapper, which clips the bar of each
+  // row-starting notice.
+  &__notices {
+    overflow: hidden;
+  }
+
+  &__notices-list {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    margin-inline-start: -1px;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__notice {
+    flex: 1 1 auto;
+    padding: $notice-padding;
+    border-inline-start: 1px solid rgba($footer-fg, $footer-separator-alpha);
+  }
+
+  &__link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgba($footer-fg, $footer-underline-alpha);
+    text-underline-offset: 0.2em;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration-color: currentcolor;
+    }
+
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: 0.2em;
+      border-radius: 2px;
+    }
+  }
+
+  // Desktop: logos left, copyright above notices on the right. Notices never
+  // wrap, so raise $footer-breakpoint if their text gets longer.
+  @media (min-width: $footer-breakpoint) {
+    // Equal block padding: the home-indicator inset is a phone-only concern.
+    & {
+      padding-block-end: $footer-padding-block;
+    }
+
+    &__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 2rem;
+      text-align: start;
+    }
+
+    &__info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-self: end;
+      gap: 0.75rem;
+    }
+
+    // Side by side at the start of the row, centred vertically against the
+    // info column; they wrap onto a second line only if they ever don't fit.
+    &__logos {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: center;
+      justify-content: flex-start;
+      align-self: center;
+      gap: $logos-gap-mobile $logos-gap-desktop;
+      width: auto;
+    }
+
+    &__logo {
+      height: $logo-height-desktop;
+    }
+
+    &__copy {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 0.25rem;
+    }
+
+    &__notices-list {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    &__notice {
+      flex: 0 0 auto;
+    }
+
+    // Flush with the text above; its bar is already clipped.
+    &__notice:first-child {
+      padding-inline-start: 0;
+    }
+  }
+}

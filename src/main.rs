@@ -7,6 +7,7 @@ mod data;
 mod views;
 
 use components::countdown::*;
+use components::footer::*;
 use components::navbar::*;
 use jiff::{
     civil::{datetime, DateTime},
@@ -46,10 +47,15 @@ const HERO_IMG: Asset = asset!("/assets/banner-preparat-per-la-memenginy-uab-web
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 const NUNITO: Asset = asset!("/assets/fonts/Nunito.woff2");
 const NUNITO_ITALIC: Asset = asset!("/assets/fonts/Nunito-Italic.woff2");
+const UAB_ESCOLA_LOGO: Asset = asset!("/assets/escola.svg");
+const CEEE_LOGO: Asset = asset!("/assets/ceee.svg");
 
 const EVENT_DATE: DateTime = datetime(2027, 3, 18, 9, 0, 0, 0);
 const EVENT_TZ: TimeZone = tz::get!("Europe/Madrid");
 static EVENT_START: LazyLock<Zoned> = LazyLock::new(|| EVENT_DATE.to_zoned(EVENT_TZ).unwrap());
+
+const UAB_LABEL: &str = "Universitat Autònoma de Barcelona";
+const CEEE_LABEL: &str = "Consell d'Estudiants de l'Escola d'Enginyeria";
 
 fn main() {
     dioxus::launch(App);
@@ -154,6 +160,22 @@ fn AppLayout() -> Element {
 
         // This is where the routed page renders
         Outlet::<Route> {}
+
+        if !on_hub {
+            Footer {
+                logo1: Logo { src: UAB_ESCOLA_LOGO, alt: UAB_LABEL },
+                logo2: Logo { src: CEEE_LOGO, alt: CEEE_LABEL },
+                copy: "© 2026 {UAB_LABEL}",
+                legal: Notice {
+                    label: "Avís legal",
+                    to: "https://www.uab.cat/web/la-uab/itineraris/avis-legal-1345668257191.html".into()
+                    },
+                gdpr: Notice {
+                    label: "Protecció de dades",
+                    to: "https://www.uab.cat/web/la-uab/itineraris/proteccio-de-dades-1345668257177.html".into()
+                }
+            }
+        }
 
         // The Hub iframe lives here, outside the `Outlet`, so it survives
         // navigation.
