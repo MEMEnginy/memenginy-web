@@ -2,6 +2,7 @@
 
 $primari: $lila-electric;
 $secondari: $blau-dodger;
+$disabled: $text-fosc;
 
 .link-button-1 {
   background-color: $primari;
@@ -19,4 +20,10 @@ $secondari: $blau-dodger;
   &:hover {
     background-color: color-mix(in srgb, $secondari, black 30%);
   }
+}
+
+.link-button-disabled {
+  background-color: $disabled;
+  color: $gris;
+  cursor: not-allowed;
 }
