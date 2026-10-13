@@ -10,10 +10,9 @@ pub fn Novetats() -> Element {
         document::Stylesheet { href: NEWS_POST_STYLE }
         section { class: "news-list",
             h1 { class: "news-list__title", "Novetats" }
+            // Així no perdem tota la web mentre carrega la secció
             SuspenseBoundary {
-                fallback: |_| rsx! {
-                    p { class: "news-post__status-text", "Carregant…" }
-                },
+                fallback: |_| VNode::empty(),
                 PostGrid {}
             }
         }

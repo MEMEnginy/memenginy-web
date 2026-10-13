@@ -11,12 +11,9 @@ use crate::Route;
 pub fn NewsPost(slug: ReadSignal<String>) -> Element {
     rsx! {
         document::Stylesheet { href: NEWS_POST_STYLE }
+        // Així no perdem tota la web mentre carrega la secció
         SuspenseBoundary {
-            fallback: |_| rsx! {
-                section { class: "news-post news-post--status",
-                    p { class: "news-post__status-text", "Carregant…" }
-                }
-            },
+            fallback: |_| VNode::empty(),
             PostLoader { slug }
         }
     }
