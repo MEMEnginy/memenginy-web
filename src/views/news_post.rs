@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use dioxus::prelude::*;
 use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
@@ -86,8 +88,8 @@ fn BackLink() -> Element {
 }
 
 #[component]
-fn PostView(post: Post) -> Element {
-    let metadata = post.metadata;
+fn PostView(post: Arc<Post>) -> Element {
+    let metadata = &post.metadata;
     let date = metadata.date.as_ref().and_then(|raw| {
         let human = format_date(raw)?;
         Some((raw.to_owned(), human))
@@ -114,7 +116,7 @@ fn PostView(post: Post) -> Element {
                 }
                 h1 { class: "news-post__title", "{metadata.title}" }
                 div { class: "news-post__meta",
-                    if let Some(author) = metadata.author {
+                    if let Some(author) = &metadata.author {
                         span { class: "news-post__author",
                             if let Some(src) = &metadata.author_avatar {
                                 img {
@@ -126,7 +128,7 @@ fn PostView(post: Post) -> Element {
                                     referrerpolicy: "no-referrer",
                                 }
                             }
-                            {author}
+                            {author.clone()}
                         }
                     }
                     if let Some((iso, human)) = date {
@@ -199,8 +201,8 @@ fn category_label(slug: &str) -> String {
 }
 
 #[get("/api/news/:slug")]
-async fn render_post(slug: String) -> Result<Post, ServerFnError> {
-    server::fetch_post(&slug)
+async fn render_post(slug: String) -> Result<Arc<Post>, ServerFnError> {
+    server::get_post(&slug)
         .await
         .ok_or_else(|| ServerFnError::new("Error"))
 }
@@ -208,16 +210,28 @@ async fn render_post(slug: String) -> Result<Post, ServerFnError> {
 #[cfg(feature = "server")]
 mod server {
     use std::path::PathBuf;
+    use std::sync::{Arc, LazyLock};
+
+    use quick_cache::sync::Cache;
 
     use super::Post;
+
+    static POST_CACHE: LazyLock<Cache<String, Arc<Post>>> = LazyLock::new(|| Cache::new(64));
 
     /// Words per minute used for the reading-time estimate.
     const READING_SPEED: usize = 200;
     const CONTENT_DIR: &str = "content/news";
 
-    pub async fn fetch_post(slug: &str) -> Option<Post> {
+    pub async fn get_post(slug: &str) -> Option<Arc<Post>> {
+        POST_CACHE
+            .get_or_insert_async(slug, async { fetch_post(slug).await.ok_or(()) })
+            .await
+            .ok()
+    }
+
+    async fn fetch_post(slug: &str) -> Option<Arc<Post>> {
         let path = parse_post_path(slug)?;
-        parse_post(&tokio::fs::read_to_string(path).await.ok()?)
+        parse_post(&tokio::fs::read_to_string(path).await.ok()?).map(Arc::new)
     }
 
     /// Maps a slug to its markdown file, rejecting anything that could
