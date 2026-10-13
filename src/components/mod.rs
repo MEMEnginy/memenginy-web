@@ -4,3 +4,5 @@ pub mod countdown;
 pub mod footer;
 pub mod link_button;
 pub mod navbar;
+pub mod tabs;
+pub mod title;
