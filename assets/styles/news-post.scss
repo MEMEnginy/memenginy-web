@@ -5,6 +5,29 @@
 
 $post-width: 820px;
 $post-radius: 12px;
+$list-width: 1200px;
+$grid-gap: 1.5rem;
+
+// La imatge es veu sencera (`contain`) i la mateixa imatge, difuminada,
+// omple els costats, així serveix qualsevol proporció sense retallar.
+// L'element ha de tenir `--cover: url(...)` a l'estil inline.
+@mixin cover-backdrop {
+  position: relative;
+  overflow: hidden;
+  background: $clar;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--cover) center / cover no-repeat;
+    filter: blur(24px) saturate(1.2);
+    opacity: 0.55;
+    transform: scale(1.2);
+  }
+}
 
 .news-post {
   max-width: $post-width;
@@ -48,6 +71,12 @@ $post-radius: 12px;
     text-transform: uppercase;
   }
 
+  &__category--compact {
+    margin-bottom: 0.65rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.68rem;
+  }
+
   &__title {
     font-size: clamp(2rem, 5vw, 2.75rem);
     font-weight: 800;
@@ -76,6 +105,20 @@ $post-radius: 12px;
     }
   }
 
+  &__meta--compact {
+    gap: 0.25rem 0.6rem;
+    font-size: 0.85rem;
+
+    > * + *::before {
+      margin-right: 0.6rem;
+    }
+
+    .news-post__avatar {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+
   &__author {
     display: inline-flex;
     align-items: center;
@@ -95,27 +138,11 @@ $post-radius: 12px;
 
   // ── Portada i vídeo ───────────────────────────────────────
 
-  // La imatge es veu sencera (`contain`) i la mateixa imatge, difuminada,
-  // omple els costats, així serveix qualsevol proporció sense retallar.
   &__cover {
-    position: relative;
-    overflow: hidden;
+    @include cover-backdrop;
     margin: 0 0 2.25rem;
     border: 1px solid $clar;
     border-radius: $post-radius;
-    background: $clar;
-    isolation: isolate;
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: var(--cover) center / cover no-repeat;
-      filter: blur(24px) saturate(1.2);
-      opacity: 0.55;
-      transform: scale(1.2);
-    }
 
     img {
       display: block;
@@ -321,5 +348,147 @@ $post-radius: 12px;
   &__status-text {
     margin: 0;
     color: $text-fosc;
+  }
+}
+
+// ── Llista de novetats ──────────────────────────────────────
+
+.news-list {
+  box-sizing: border-box;
+  max-width: $list-width;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+  color: $fosc;
+
+  &__title {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 800;
+    margin: 0 0 2rem;
+    background: degradat(2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+// Tres columnes, dues en tauleta i una al mòbil. Amb `flex-basis` fix (i no
+// `flex-grow`), les targetes de l'última fila no s'estiren.
+.news-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $grid-gap;
+
+  > .news-card {
+    flex: 0 1 calc((100% - 2 * #{$grid-gap}) / 3);
+    min-width: 0;
+
+    @media (max-width: 960px) {
+      flex-basis: calc((100% - #{$grid-gap}) / 2);
+    }
+
+    @media (max-width: 600px) {
+      flex-basis: 100%;
+    }
+  }
+}
+
+// ── Targeta d'un article ────────────────────────────────────
+
+.news-card {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid $clar;
+  border-radius: $post-radius;
+  background: $bg;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+
+  &:hover,
+  &:has(a:focus-visible) {
+    border-color: rgba($lila-pissarra, 0.5);
+    box-shadow: 0 6px 22px rgba($lila-pissarra, 0.12);
+    transform: translateY(-2px);
+  }
+
+  &:has(a:focus-visible) {
+    outline: 2px solid $lila-pissarra;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover,
+    &:has(a:focus-visible) {
+      transform: none;
+    }
+  }
+
+  &__cover {
+    @include cover-backdrop;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    border-bottom: 1px solid $clar;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.1rem 1.25rem 1.25rem;
+  }
+
+  &__title {
+    margin: 0 0 0.6rem;
+    color: $fosc;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.3;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      outline: none;
+
+      // L'enllaç cobreix tota la targeta.
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+    }
+  }
+
+  &:hover &__title {
+    color: $lila-pissarra;
+  }
+
+  &__excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0 0 1.1rem;
+    color: $text-fosc;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  // Autor i data sempre a baix, encara que l'entradeta sigui curta.
+  .news-post__meta {
+    margin-top: auto;
   }
 }

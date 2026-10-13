@@ -1,0 +1,62 @@
+use dioxus::prelude::*;
+
+use super::{PostByline, PostCategory, NEWS_POST_STYLE};
+use crate::data::news_post::render_post;
+use crate::Route;
+
+/// Targeta d'un article per a la llista de novetats: portada, categoria,
+/// títol, entradeta, i autor i data.
+///
+/// Carrega les metadades amb `render_post`, que està a la memòria cau del
+/// servidor, així que no cal una funció de servidor només per a la targeta.
+/// Suspèn mentre carrega: s'ha de fer servir dins d'un `SuspenseBoundary`.
+#[component]
+pub fn PostPreview(slug: ReadSignal<String>) -> Element {
+    let post = use_server_future(move || render_post(slug()))?;
+
+    // Si un article no es pot carregar, no surt a la llista en lloc de deixar
+    // una targeta trencada.
+    let Some(Ok(post)) = post() else {
+        return VNode::empty();
+    };
+    let metadata = &post.metadata;
+
+    rsx! {
+        document::Stylesheet { href: NEWS_POST_STYLE }
+        article { class: "news-card",
+            if let Some(src) = &metadata.image {
+                // Mateix truc que la portada de l'article: la imatge sencera
+                // al mig i difuminada al fons, sense retallar-la.
+                figure {
+                    class: "news-card__cover",
+                    style: "--cover: url(\"{src}\")",
+                    img {
+                        src: src.clone(),
+                        alt: "",
+                        loading: "lazy",
+                        referrerpolicy: "no-referrer",
+                    }
+                }
+            }
+            div { class: "news-card__body",
+                if let Some(category) = &metadata.category {
+                    PostCategory { category: category.clone(), compact: true }
+                }
+                h2 { class: "news-card__title",
+                    // L'únic enllaç de la targeta; amb CSS s'estén per tota la
+                    // targeta, així s'hi pot clicar a qualsevol lloc.
+                    Link { to: Route::NewsPost { slug: slug() }, "{metadata.title}" }
+                }
+                if let Some(description) = &metadata.description {
+                    p { class: "news-card__excerpt", "{description}" }
+                }
+                PostByline {
+                    author: metadata.author.clone(),
+                    date: metadata.date,
+                    reading_minutes: post.reading_minutes,
+                    compact: true,
+                }
+            }
+        }
+    }
+}
