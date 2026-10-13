@@ -1,16 +1,20 @@
 ---
 title: "El programa de la MEMEnginy 2026 ja és públic: +30 activitats en 8 espais de l’Escola d’Enginyeria"
-slug: programa-memenginy-2026-30-activitats-8-espais-enginyeria-uab
-url: https://www.memenginy.cat/programa-memenginy-2026-30-activitats-8-espais-enginyeria-uab/
+slug: "programa-memenginy-2026-30-activitats-8-espais-enginyeria-uab"
+url: "https://www.memenginy.cat/programa-memenginy-2026-30-activitats-8-espais-enginyeria-uab/"
 date: 2026-03-16
-author: "MEMEnginy 2026"
-author_avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
-author_slug: enginyeriauab
-category: conferencias
-category_url: https://www.memenginy.cat/categoria/conferencias/
+author:
+  name: "MEMEnginy 2026"
+  slug: "enginyeriauab"
+  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+category: "conferencias"
 description: "La MEMEnginy 2026 ja té programa tancat. La 12a edició del congrés tecnològic de l'Escola d'Enginyeria de la UAB, que se celebrarà el 26 de març de 2026, comptarà amb +30 activitats distribuïdes en 8 espais del centre, des de les 8:30h del matí fins a les 22:00h. El programa complet ja es pot consultar a l'app MEMEnginy HUB."
-image: https://www.memenginy.cat/wp-content/uploads/2026/03/post-web-programa-memenginy-2026.jpg
-lang: ca
+image: "https://www.memenginy.cat/wp-content/uploads/2026/03/post-web-programa-memenginy-2026.jpg"
+lang: "ca"
+cta:
+  name: "ACCEDEIX AL PROGRAMA A MEMENGINY HUB"
+  href: "https://app.memenginy.cat"
+  enabled: false
 ---
 
 *Xerrades tècniques, workshops, entrevistes 1 a 1 i activitats interactives configuren la jornada del 26 de març. Consulta tot el programa a l’app MEMEnginy HUB.*
@@ -70,5 +74,3 @@ Totes les activitats, amb horaris, espais, descripcions i informació dels ponen
 ## MEMEnginy26, el proper 26 de març de 2026
 
 **La MEMEnginy és la fira de tecnologia i d’enginyeria de la Universitat Autònoma de Barcelona (UAB) organitzada pel Consell d’Estudiants amb el suport de l’Escola d’Enginyeria. Des de la seva primera edició el 2014, s’ha consolidat com una cita anual clau que ofereix als estudiants l’oportunitat de connectar amb empreses líders del sector tecnològic i de l’enginyeria, participar en tallers innovadors i accelerar la seva carrera professional.**
-
-[ACCEDEIX AL PROGRAMA A MEMENGINY HUB](https://app.memenginy.cat)

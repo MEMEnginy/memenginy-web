@@ -1,15 +1,20 @@
 ---
 title: "Descobreix la nova app de la MEMEnginy: MEMEnginy HUB"
-slug: descobreix-la-nova-app-de-la-memenginy-memenginy-hub
-url: https://www.memenginy.cat/descobreix-la-nova-app-de-la-memenginy-memenginy-hub/
+slug: "descobreix-la-nova-app-de-la-memenginy-memenginy-hub"
+url: "https://www.memenginy.cat/descobreix-la-nova-app-de-la-memenginy-memenginy-hub/"
 date: 2026-03-02
-author: "MEMEnginy 2026"
-author_slug: enginyeriauab
-category: hub
-category_url: https://www.memenginy.cat/categoria/hub/
+author:
+  name: "MEMEnginy 2026"
+  slug: "enginyeriauab"
+  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+category: "hub"
 description: "Un dels objectius de l'edició 2026 és connectar el món físic amb el digital a través del MEMEnginy HUB, la plataforma per connectar estudiants amb les empreses del sector tech i de l'enginyeria."
-image: https://www.memenginy.cat/wp-content/uploads/2026/03/post-linkedin-app-portal-estudiant-2.png
-lang: ca
+image: "https://www.memenginy.cat/wp-content/uploads/2026/03/post-linkedin-app-portal-estudiant-2.png"
+lang: "ca"
+cta:
+  name: "ACCEDEIX A L’APP MEMENGINY HUB"
+  href: "https://app.memenginy.cat"
+  enabled: false
 ---
 
 **La MEMEnginy 2026 fa un pas endavant en la connexió entre estudiants i empreses amb el llançament del MEMEnginy HUB, un nou portal digital que centralitza el procés d’inscripció i gestió de les Entrevistes 1 a 1 del speed-networking. Les inscripcions ja estan obertes i es tancaran el proper dimarts 10 de març.**
@@ -43,5 +48,3 @@ La fira se celebrarà el 26 de març de 2026. Els estudiants interessats ja pode
 ## MEMEnginy26, el proper 26 de març de 2026
 
 **La MEMEnginy és la fira de tecnologia i d’enginyeria de la Universitat Autònoma de Barcelona (UAB) organitzada pel Consell d’Estudiants amb el suport de l’Escola d’Enginyeria. Des de la seva primera edició el 2014, s’ha consolidat com una cita anual clau que ofereix als estudiants l’oportunitat de connectar amb empreses líders del sector tecnològic i de l’enginyeria, participar en tallers innovadors i accelerar la seva carrera professional.**
-
-[ACCEDEIX A L’APP MEMENGINY HUB](https://app.memenginy.cat)

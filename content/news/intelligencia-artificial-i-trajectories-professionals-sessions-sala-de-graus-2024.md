@@ -1,15 +1,20 @@
 ---
 title: "Intel·ligència Artificial i Trajectòries Professionals: Destacats de les sessions a la Sala de Graus"
-slug: intelligencia-artificial-i-trajectories-professionals-sessions-sala-de-graus-2024
-url: https://www.memenginy.cat/intelligencia-artificial-i-trajectories-professionals-sessions-sala-de-graus-2024/
+slug: "intelligencia-artificial-i-trajectories-professionals-sessions-sala-de-graus-2024"
+url: "https://www.memenginy.cat/intelligencia-artificial-i-trajectories-professionals-sessions-sala-de-graus-2024/"
 date: 2024-04-20
-author: "MEMEnginy 2026"
-author_slug: enginyeriauab
-category: conferencias
-category_url: https://www.memenginy.cat/categoria/conferencias/
+author:
+  name: "MEMEnginy 2026"
+  slug: "enginyeriauab"
+  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+category: "conferencias"
 description: "La Sala de Graus de l’Escola d’Enginyeria serà l’escenari de tres xerrades fascinants que combinen tecnologia avançada i desenvolupament professional durant la MEMEnginy 2024."
-image: https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy_228.jpg
-lang: ca
+image: "https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy_228.jpg"
+lang: "ca"
+cta:
+  name: "INSCRIPCIÓ SESSIONS SALA DE GRAUS"
+  href: "https://docs.google.com/forms/d/e/1FAIpQLSeu4BgQsVHgIoo62IIbmT7xERIHzEFnb8xs9IYc1GKgyo0mzA/viewform"
+  enabled: false
 ---
 
 **La Sala de Graus de l’Escola d’Enginyeria serà l’escenari de tres xerrades fascinants que combinen tecnologia avançada i desenvolupament professional durant la MEMEnginy 2024.**
@@ -23,5 +28,3 @@ Aquest és el programa de la SALA DE GRAUS de MEMEnginy 2024 en horari de matí:
 A la tarda hi hauran dos sessions més en format taller, consulta el detall al [**programa**](https://www.memenginy.cat/programa/conferencias/#sala-de-graus).
 
 **PARTICIPACIÓ I INSCRIPCIONS:** Les places per a cada una d’aquestes sessions són limitades a 80 persones, la qual cosa garanteix una experiència més propera i l’oportunitat d’interactuar directament amb els ponents. Aquestes xerrades són una oportunitat única per a estudiants i professionals interessats en les últimes tendències tecnològiques i en ampliar els seus horitzons professionals.
-
-[INSCRIPCIÓ SESSIONS SALA DE GRAUS](https://docs.google.com/forms/d/e/1FAIpQLSeu4BgQsVHgIoo62IIbmT7xERIHzEFnb8xs9IYc1GKgyo0mzA/viewform)

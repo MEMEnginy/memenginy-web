@@ -1,15 +1,20 @@
 ---
 title: "MEMEnginy24: Celebrant els 10 anys a la UAB"
-slug: celebrant-els-10-anys-memenginy-a-la-uab
-url: https://www.memenginy.cat/celebrant-els-10-anys-memenginy-a-la-uab/
+slug: "celebrant-els-10-anys-memenginy-a-la-uab"
+url: "https://www.memenginy.cat/celebrant-els-10-anys-memenginy-a-la-uab/"
 date: 2024-03-22
-author: "MEMEnginy 2026"
-author_slug: enginyeriauab
-category: memenginy
-category_url: https://www.memenginy.cat/categoria/memenginy/
+author:
+  name: "MEMEnginy 2026"
+  slug: "enginyeriauab"
+  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+category: "memenginy"
 description: "Arriba el desè aniversari de la MEMEnginy on es reuniran les empreses més top del sector tecnològic. Aquest esdeveniment posarà en contacte el món laboral amb els futurs professionals. T’esperem el pròxim 25 d’abril!"
-image: https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy_672-e1712333546205.jpg
-lang: ca
+image: "https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy_672-e1712333546205.jpg"
+lang: "ca"
+cta:
+  name: "INSCRIPCIÓ A LA JORNADA"
+  href: "https://docs.google.com/forms/d/e/1FAIpQLSfRkI_h-z0btSb83OOIsdZCFkZ6ahwiHjN2JtEp8xGVVzcY3g/viewform"
+  enabled: false
 ---
 
 **Arriba el desè aniversari de la MEMEnginy on es reuniran les empreses més top del sector tecnològic. Aquest esdeveniment posarà en contacte el món laboral amb els futurs professionals. T’esperem el pròxim 25 d’abril!**
@@ -23,5 +28,3 @@ Amb **més de 60 empreses participants**, incloent-hi **[NTT DATA](https://www.l
 El programa s’estructurarà en tres parts: **fira d’empreses, conferències i sessions de networking**, permetent als participants conèixer les últimes tendències i reptes del sector, establir connexions personals i explorar oportunitats professionals.
 
 La MEMEnginy 2024 servirà com a plataforma perquè els més de 2.500 estudiants de l’Escola d’Enginyeria comencin a connectar-se amb el món laboral i coneguin de prop les empreses del sector, creant noves oportunitats per al seu futur professional.
-
-[INSCRIPCIÓ A LA JORNADA](https://docs.google.com/forms/d/e/1FAIpQLSfRkI_h-z0btSb83OOIsdZCFkZ6ahwiHjN2JtEp8xGVVzcY3g/viewform)

@@ -1,15 +1,20 @@
 ---
 title: "Arriba la MEMEnginy a la UAB: punt de trobada entre el talent jove i les empreses del sector TIC i d’enginyeria"
-slug: arriba-memenginy-uab-punt-de-trobada-entre-talent-jove-i-empreses-sector-tic-i-enginyeria
-url: https://www.memenginy.cat/arriba-memenginy-uab-punt-de-trobada-entre-talent-jove-i-empreses-sector-tic-i-enginyeria/
+slug: "arriba-memenginy-uab-punt-de-trobada-entre-talent-jove-i-empreses-sector-tic-i-enginyeria"
+url: "https://www.memenginy.cat/arriba-memenginy-uab-punt-de-trobada-entre-talent-jove-i-empreses-sector-tic-i-enginyeria/"
 date: 2025-04-14
-author: "MEMEnginy 2026"
-author_slug: enginyeriauab
-category: memenginy
-category_url: https://www.memenginy.cat/categoria/memenginy/
+author:
+  name: "MEMEnginy 2026"
+  slug: "enginyeriauab"
+  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+category: "memenginy"
 description: "La MEMEnginy, organitzada pel Consell d'Estudiants d’Enginyeria amb el suport de la direcció de l'Escola d’Enginyeria i de la UAB, reunirà el 24 d’abril, prop de 80 empreses del sector TIC i d’enginyeria procedents principalment del Vallès, així com uns 1.500 estudiants."
-image: https://www.memenginy.cat/wp-content/uploads/2025/04/MEMEnginy-Edicio-2025.jpg
-lang: ca
+image: "https://www.memenginy.cat/wp-content/uploads/2025/04/MEMEnginy-Edicio-2025.jpg"
+lang: "ca"
+cta:
+  name: "REGISTRA’T PER ASSISTIR A MEMENGINY 2025"
+  href: "https://docs.google.com/forms/d/e/1FAIpQLSdc0pqdc5rNaY7hcEV6okyQj_o8UDOKRaJTRCqQMvBB67MRKw/viewform"
+  enabled: false
 ---
 
 **La [MEMEnginy](https://www.memenginy.cat/), organitzada pel Consell d’Estudiants d’Enginyeria amb el suport de la direcció de l’Escola d’Enginyeria i de la UAB, reunirà el 24 d’abril, prop de [80 empreses](https://www.memenginy.cat/edicions/v2025/empreses/) del sector TIC i d’enginyeria procedents principalment del Vallès, així com uns 1.500 estudiants.**
@@ -37,5 +42,3 @@ El que va començar com un petit esdeveniment amb només 4 empreses i 50 estudia
 ## MEMEnginy25, el proper 24 d’abril de 2025
 
 **La MEMEnginy és la fira de tecnologia i d’enginyeria de referència de la Universitat Autònoma de Barcelona (UAB) i del Vallès organitzada pel Consell d’Estudiants amb el suport de l’Escola d’Enginyeria. Des de la seva primera edició el 2014, s’ha consolidat com una cita anual clau que ofereix als estudiants l’oportunitat de connectar amb empreses líders del sector tecnològic i de l’enginyeria, participar en tallers innovadors i accelerar la seva carrera professional.**
-
-[REGISTRA’T PER ASSISTIR A MEMENGINY 2025](https://docs.google.com/forms/d/e/1FAIpQLSdc0pqdc5rNaY7hcEV6okyQj_o8UDOKRaJTRCqQMvBB67MRKw/viewform)

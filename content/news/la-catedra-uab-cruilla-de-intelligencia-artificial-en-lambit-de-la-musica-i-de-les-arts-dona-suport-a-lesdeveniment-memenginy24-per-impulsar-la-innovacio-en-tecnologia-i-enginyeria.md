@@ -1,20 +1,21 @@
 ---
 title: "La Càtedra UAB-Cruïlla de Intel·ligència Artificial en l’àmbit de la Música i de les Arts dona suport a l’esdeveniment #MEMEnginy24 per impulsar la innovació en tecnologia i enginyeria."
-slug: la-catedra-uab-cruilla-de-intelligencia-artificial-en-lambit-de-la-musica-i-de-les-arts-dona-suport-a-lesdeveniment-memenginy24-per-impulsar-la-innovacio-en-tecnologia-i-enginyeria
-url: https://www.memenginy.cat/la-catedra-uab-cruilla-de-intelligencia-artificial-en-lambit-de-la-musica-i-de-les-arts-dona-suport-a-lesdeveniment-memenginy24-per-impulsar-la-innovacio-en-tecnologia-i-enginyeria/
+slug: "la-catedra-uab-cruilla-de-intelligencia-artificial-en-lambit-de-la-musica-i-de-les-arts-dona-suport-a-lesdeveniment-memenginy24-per-impulsar-la-innovacio-en-tecnologia-i-enginyeria"
+url: "https://www.memenginy.cat/la-catedra-uab-cruilla-de-intelligencia-artificial-en-lambit-de-la-musica-i-de-les-arts-dona-suport-a-lesdeveniment-memenginy24-per-impulsar-la-innovacio-en-tecnologia-i-enginyeria/"
 date: 2024-04-24
-author: "MEMEnginy 2026"
-author_slug: enginyeriauab
-category: memenginy
-category_url: https://www.memenginy.cat/categoria/memenginy/
+author:
+  name: "MEMEnginy 2026"
+  slug: "enginyeriauab"
+  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+category: "memenginy"
 description: "Barcelona, 24 d'abril de 2024 – La Càtedra UAB-Cruïlla de la Universitat Autònoma de Barcelona (catedrauabcruilla.cvc.uab.cat), dona suport a l'esdeveniment MEMEnginy 2024, una iniciativa destacada que promou la innovació i la creativitat en els sectors de l'enginyeria i la tecnologia. Aquest esdeveniment es durà a terme el proper dijous 25 d'abril de 2024, a l'Escola d'Enginyeria."
-image: https://www.memenginy.cat/wp-content/uploads/2024/04/logo_catedra2.png
-lang: ca
+image: "https://www.memenginy.cat/wp-content/uploads/2024/04/logo_catedra2.png"
+lang: "ca"
 ---
 
 **Barcelona, 24 d’abril de 2024 – La Càtedra UAB-Cruïlla de la Universitat Autònoma de Barcelona ([catedrauabcruilla.cvc.uab.cat](http://catedrauabcruilla.cvc.uab.cat/)), dona suport a l’esdeveniment MEMEnginy 2024, una iniciativa destacada que promou la innovació i la creativitat en els sectors de l’enginyeria i la tecnologia. Aquest esdeveniment es durà a terme el proper dijous 25 d’abril de 2024, a l’Escola d’Enginyeria.**
 
-#MEMEnginy24, amb l’objectiu de connectar tot el talent jove de l’àmbit TIC i de les enginyeries de la UAB amb el món laboral, és una Fira que s’ha anat transformant a mesura que s’anaven transformant la tecnologia i el mercat laboral. En la desena edició els àmbits presents seran l’Internet of things (IoT), el green tech, la intel·ligència artificial o la gestió de dades, àmbits amb una demanda creixent de professionals. La participació de la Càtedra UAB-Cruïlla destaca el compromís amb la promoció de l’educació i la recerca en àrees que creuen els límits entre tecnologia, humanitats i ciències socials.
+\#MEMEnginy24, amb l’objectiu de connectar tot el talent jove de l’àmbit TIC i de les enginyeries de la UAB amb el món laboral, és una Fira que s’ha anat transformant a mesura que s’anaven transformant la tecnologia i el mercat laboral. En la desena edició els àmbits presents seran l’Internet of things (IoT), el green tech, la intel·ligència artificial o la gestió de dades, àmbits amb una demanda creixent de professionals. La participació de la Càtedra UAB-Cruïlla destaca el compromís amb la promoció de l’educació i la recerca en àrees que creuen els límits entre tecnologia, humanitats i ciències socials.
 
 > El Dr. Fernando Vilariño, director científic de la Càtedra UAB-Cruïlla, expressa: «#MEMEnginy24 és un component molt rellevant en el pla de treball de la Càtedra, ja que permetrà el contacte amb l’ecosistema d’empreses i facilitarà la posada en marxa d’accions d’innovació i col·laboració interdisciplinària, on la IA serà un ingredient clau. Aquest primer any d’activitat de la Càtedra és una oportunitat excel·lent perquè els estudiants coneguin els reptes de l’ecosistema d’empreses al voltant dels esdeveniments artístics. L’objectiu principal és traslladar el talent de l’Escola al sector perquè els estudiants puguin aplicar els seus coneixements en entorns reals a través de treballs de recerca i contractes laborals.».
 

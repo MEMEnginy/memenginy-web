@@ -1,16 +1,20 @@
 ---
 title: "La MEMEnginy 2026 reunirà 80 empreses, 1.500 participants i programarà 1.000 entrevistes ràpides de feina"
-slug: la-memenginy-2026-reunira-80-empreses-1-500-participants-i-programara-1-000-entrevistes-rapides-de-feina
-url: https://www.memenginy.cat/la-memenginy-2026-reunira-80-empreses-1-500-participants-i-programara-1-000-entrevistes-rapides-de-feina/
+slug: "la-memenginy-2026-reunira-80-empreses-1-500-participants-i-programara-1-000-entrevistes-rapides-de-feina"
+url: "https://www.memenginy.cat/la-memenginy-2026-reunira-80-empreses-1-500-participants-i-programara-1-000-entrevistes-rapides-de-feina/"
 date: 2026-03-26
-author: "MEMEnginy 2026"
-author_avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
-author_slug: enginyeriauab
-category: conferencias
-category_url: https://www.memenginy.cat/categoria/conferencias/
+author:
+  name: "MEMEnginy 2026"
+  slug: "enginyeriauab"
+  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+category: "conferencias"
 description: "L’Escola d’Enginyeria de la UAB acull el HP Inclusion - MEME Impulse, un programa per a la inclusió laboral d’estudiants neurodivergents."
-image: https://www.memenginy.cat/wp-content/uploads/2026/03/memenginy-2026.jpg
-lang: ca
+image: "https://www.memenginy.cat/wp-content/uploads/2026/03/memenginy-2026.jpg"
+lang: "ca"
+cta:
+  name: "REGISTRAT A LA MEMENGINY 2026"
+  href: "https://app.memenginy.cat"
+  enabled: false
 ---
 
 La 12a edició de [**MEMEnginy**](https://www.memenginy.cat/), la fira de tecnologia i d’enginyeria de la UAB organitzada pel **Consell d’Estudiants d’Enginyeria** amb el suport de la direcció de [l’**Escola d’Enginyeria**](https://www.uab.cat/ca/enginyeria), tornarà a convertir-se en el punt de trobada entre empreses i talent jove del Vallès. En aquesta edició s’han registrat més de **1.500 participants**, que podran interactuar amb prop de [**80 empreses**](https://www.memenginy.cat/edicions/v2026/empreses/), assistir a conferències especialitzades i participar en [**1.000 entrevistes ràpides de feina**](https://www.memenginy.cat/edicions/v2026/entrevistes/) programades al llarg de tota la jornada.
@@ -36,5 +40,3 @@ Durant la fira, els estudiants inscrits en el programa reben **acompanyament add
 - Ian Blanes, director de l’Escola d’Enginyeria
 - Gerard Garcia i Aimé Moral, coordinadors del MEMEnginy 2026
 - Sandra Ruiz Peralta, Dir. Gral. d’Economia i Societat Digitals de la Generalitat de Catalunya
-
-[REGISTRAT A LA MEMENGINY 2026](https://app.memenginy.cat)

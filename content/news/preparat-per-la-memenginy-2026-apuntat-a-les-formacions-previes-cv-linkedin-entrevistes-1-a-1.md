@@ -1,15 +1,20 @@
 ---
 title: "Prepara’t per la MEMEnginy 2026. Apunta’t a les formacions prèvies de CV, LinkedIn i Entrevistes 1 a 1"
-slug: preparat-per-la-memenginy-2026-apuntat-a-les-formacions-previes-cv-linkedin-entrevistes-1-a-1
-url: https://www.memenginy.cat/preparat-per-la-memenginy-2026-apuntat-a-les-formacions-previes-cv-linkedin-entrevistes-1-a-1/
+slug: "preparat-per-la-memenginy-2026-apuntat-a-les-formacions-previes-cv-linkedin-entrevistes-1-a-1"
+url: "https://www.memenginy.cat/preparat-per-la-memenginy-2026-apuntat-a-les-formacions-previes-cv-linkedin-entrevistes-1-a-1/"
 date: 2026-02-02
-author: "MEMEnginy 2026"
-author_slug: enginyeriauab
-category: formaciones
-category_url: https://www.memenginy.cat/categoria/formaciones/
+author:
+  name: "MEMEnginy 2026"
+  slug: "enginyeriauab"
+  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+category: "formaciones"
 description: "La nova edició de la MEMEnginy ja és aquí. Descobreix tot el que s’està preparant per la fira de tecnologia i enginyeria de la UAB."
-image: https://www.memenginy.cat/wp-content/uploads/2026/02/banner-preparat-per-la-memenginy-uab.jpg
-lang: ca
+image: "https://www.memenginy.cat/wp-content/uploads/2026/02/banner-preparat-per-la-memenginy-uab.jpg"
+lang: "ca"
+cta:
+  name: "REGISTRA’T PER ASSISTIR A LA MEMENGINY 2026"
+  href: "https://docs.google.com/forms/d/e/1FAIpQLScVqGEgaQsqzjmyiZj7finbTde3AeKOuUarObllLCUbwqxTlA/viewform"
+  enabled: false
 ---
 
 **La nova edició de la MEMEnginy ja és aquí. Descobreix tot el que s’està preparant per la fira de tecnologia i enginyeria de la UAB.**
@@ -46,5 +51,3 @@ Recorda: la cita és el **26 de març de 2026**. Una jornada per descobrir oport
 ## MEMEnginy26, el proper 26 de març de 2026
 
 **La MEMEnginy és la fira de tecnologia i d’enginyeria de la Universitat Autònoma de Barcelona (UAB) organitzada pel Consell d’Estudiants amb el suport de l’Escola d’Enginyeria. Des de la seva primera edició el 2014, s’ha consolidat com una cita anual clau que ofereix als estudiants l’oportunitat de connectar amb empreses líders del sector tecnològic i de l’enginyeria, participar en tallers innovadors i accelerar la seva carrera professional.**
-
-[REGISTRA’T PER ASSISTIR A LA MEMENGINY 2026](https://docs.google.com/forms/d/e/1FAIpQLScVqGEgaQsqzjmyiZj7finbTde3AeKOuUarObllLCUbwqxTlA/viewform)

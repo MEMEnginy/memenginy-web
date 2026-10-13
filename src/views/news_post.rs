@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 
+use crate::components::link_button::LinkButton;
 use crate::Route;
 
 const NEWS_POST_STYLE: Asset = asset!("/assets/styles/news-post.scss");
@@ -25,8 +26,7 @@ pub struct PostMetadata {
     pub title: String,
     /// ISO date (`2026-03-02`), exactly as written in the front matter.
     pub date: Option<Date>,
-    pub author: Option<String>,
-    pub author_avatar: Option<String>,
+    pub author: PostAuthor,
     /// Category slug (`conferencias`, `hub`, ...).
     pub category: Option<String>,
     /// Language of the post (`ca`, `es`), for the body's `lang` attribute.
@@ -36,6 +36,21 @@ pub struct PostMetadata {
     pub image: Option<String>,
     /// Optional video URL shown under the cover.
     pub video: Option<String>,
+    pub cta: Option<PostCta>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PostAuthor {
+    name: String,
+    slug: String,
+    avatar: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PostCta {
+    name: String,
+    href: String,
+    enabled: bool,
 }
 
 #[component]
@@ -116,21 +131,17 @@ fn PostView(post: Arc<Post>) -> Element {
                 }
                 h1 { class: "news-post__title", "{metadata.title}" }
                 div { class: "news-post__meta",
-                    if let Some(author) = &metadata.author {
                         span { class: "news-post__author",
-                            if let Some(src) = &metadata.author_avatar {
-                                img {
-                                    class: "news-post__avatar",
-                                    src,
-                                    alt: "",
-                                    width: "32",
-                                    height: "32",
-                                    referrerpolicy: "no-referrer",
-                                }
+                            img {
+                                class: "news-post__avatar",
+                                src: metadata.author.avatar.clone(),
+                                alt: "",
+                                width: "32",
+                                height: "32",
+                                referrerpolicy: "no-referrer",
                             }
-                            {author.clone()}
+                            {metadata.author.name.clone()}
                         }
-                    }
                     if let Some((iso, human)) = date {
                         time { datetime: "{iso}", {human} }
                     }
@@ -161,6 +172,10 @@ fn PostView(post: Arc<Post>) -> Element {
                 class: "news-post__body",
                 lang: metadata.lang.as_deref(),
                 dangerous_inner_html: "{post.html}",
+            }
+
+            if let Some(PostCta { href: to, enabled, name }) = metadata.cta.clone() {
+                LinkButton { to, enabled, {name} }
             }
         }
     }
