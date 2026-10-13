@@ -3,6 +3,7 @@ use std::sync::Arc;
 use dioxus::prelude::*;
 
 use crate::components::link_button::LinkButton;
+use crate::components::title::Title;
 use crate::components::news_post::{PostByline, PostCategory, NEWS_POST_STYLE};
 use crate::data::news_post::{render_post, Post, PostCta};
 use crate::Route;
@@ -36,11 +37,13 @@ fn PostLoader(slug: ReadSignal<String>) -> Element {
 #[component]
 fn NotFound() -> Element {
     rsx! {
-        section { class: "news-post news-post--status",
-            BackLink {}
-            h1 { class: "news-post__title", "No hem trobat aquesta notícia" }
-            p { class: "news-post__status-text",
-                "Pot ser que l'enllaç sigui incorrecte o que la notícia ja no estigui disponible."
+        section { class: "section news-post",
+            Title {
+                title: "No hem trobat aquesta notícia",
+                before: rsx! { BackLink {} },
+                p { class: "news-post__status-text",
+                    "Pot ser que l'enllaç sigui incorrecte o que la notícia ja no estigui disponible."
+                }
             }
         }
     }
@@ -69,17 +72,21 @@ fn PostView(post: Arc<Post>) -> Element {
             document::Meta { property: "og:image", content: Some(image.clone()) }
         }
 
-        article { class: "news-post",
-            header { class: "news-post__header",
-                BackLink {}
-                if let Some(category) = &metadata.category {
-                    PostCategory { category: category.clone() }
-                }
-                h1 { class: "news-post__title", "{metadata.title}" }
-                PostByline {
-                    author: metadata.author.clone(),
-                    date: metadata.date,
-                    reading_minutes: post.reading_minutes,
+        article { class: "section news-post",
+            header {
+                Title {
+                    title: metadata.title.clone(),
+                    before: rsx! {
+                        BackLink {}
+                        if let Some(category) = &metadata.category {
+                            PostCategory { category: category.clone() }
+                        }
+                    },
+                    PostByline {
+                        author: metadata.author.clone(),
+                        date: metadata.date,
+                        reading_minutes: post.reading_minutes,
+                    }
                 }
             }
 

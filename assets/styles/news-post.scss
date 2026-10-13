@@ -3,7 +3,6 @@
 // Mateixa columna, ritme i paleta que `faqs.scss`: títol amb degradat,
 // accent `$lila-pissarra`, targetes amb vora `$clar` i cantonades de 12px.
 
-$post-width: 820px;
 $post-radius: 12px;
 $list-width: 1200px;
 $grid-gap: 1.5rem;
@@ -29,17 +28,27 @@ $grid-gap: 1.5rem;
   }
 }
 
+// Les dues vistes són `.section` normals (amplada, marges i color vénen de
+// `main.scss`; la capçalera, del component `Title`). Aquí només hi ha el que
+// les diferencia. El doble selector guanya a `.section` sigui quin sigui
+// l'ordre dels fulls d'estils.
+.section.news-post,
+.section.news-list {
+  padding-bottom: 5rem;
+}
+
+.section.news-post {
+  --title-gap: 1.25rem;
+  --title-line-height: 1.15;
+}
+
+.section.news-list {
+  --title-gap: 0;
+  max-width: $list-width;
+}
+
 .news-post {
-  max-width: $post-width;
-  margin: 0 auto;
-  padding: 3rem 1.25rem 5rem;
-  color: $fosc;
-
   // ── Capçalera ─────────────────────────────────────────────
-
-  &__header {
-    margin-bottom: 2rem;
-  }
 
   &__back {
     display: inline-flex;
@@ -75,17 +84,6 @@ $grid-gap: 1.5rem;
     margin-bottom: 0.65rem;
     padding: 0.2rem 0.6rem;
     font-size: 0.68rem;
-  }
-
-  &__title {
-    font-size: clamp(2rem, 5vw, 2.75rem);
-    font-weight: 800;
-    line-height: 1.15;
-    margin: 0 0 1.25rem;
-    background: degradat(2);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
   }
 
   &__meta {
@@ -341,10 +339,6 @@ $grid-gap: 1.5rem;
 
   // ── Estats de càrrega i d'error ───────────────────────────
 
-  &--status {
-    min-height: 40vh;
-  }
-
   &__status-text {
     margin: 0;
     color: $text-fosc;
@@ -352,24 +346,6 @@ $grid-gap: 1.5rem;
 }
 
 // ── Llista de novetats ──────────────────────────────────────
-
-.news-list {
-  box-sizing: border-box;
-  max-width: $list-width;
-  margin: 0 auto;
-  padding: 3rem 1.25rem 5rem;
-  color: $fosc;
-
-  &__title {
-    font-size: clamp(2rem, 5vw, 2.75rem);
-    font-weight: 800;
-    margin: 0 0 2rem;
-    background: degradat(2);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
 
 // Tres columnes, dues en tauleta i una al mòbil. Amb `flex-basis` fix (i no
 // `flex-grow`), les targetes de l'última fila no s'estiren.

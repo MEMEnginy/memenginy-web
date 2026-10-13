@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
 
+use crate::components::title::Title;
 use crate::components::news_post::{PostPreview, NEWS_POST_STYLE};
 use crate::data::news_post::list_posts;
 
@@ -8,8 +9,8 @@ pub fn Novetats() -> Element {
     rsx! {
         document::Title { "Novetats – MEMEnginy" }
         document::Stylesheet { href: NEWS_POST_STYLE }
-        section { class: "news-list",
-            h1 { class: "news-list__title", "Novetats" }
+        section { class: "section news-list",
+            Title { title: "Novetats" }
             // Així no perdem tota la web mentre carrega la secció
             SuspenseBoundary {
                 fallback: |_| VNode::empty(),
