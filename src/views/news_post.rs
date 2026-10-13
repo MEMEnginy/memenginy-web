@@ -3,21 +3,17 @@ use std::sync::Arc;
 use dioxus::prelude::*;
 
 use crate::components::link_button::LinkButton;
-use crate::data::news_post::{format_date, render_post, Post, PostCta};
+use crate::components::news_post::{PostByline, PostCategory, NEWS_POST_STYLE};
+use crate::data::news_post::{render_post, Post, PostCta};
 use crate::Route;
-
-const NEWS_POST_STYLE: Asset = asset!("/assets/styles/news-post.scss");
 
 #[component]
 pub fn NewsPost(slug: ReadSignal<String>) -> Element {
     rsx! {
         document::Stylesheet { href: NEWS_POST_STYLE }
+        // Així no perdem tota la web mentre carrega la secció
         SuspenseBoundary {
-            fallback: |_| rsx! {
-                section { class: "news-post news-post--status",
-                    p { class: "news-post__status-text", "Carregant…" }
-                }
-            },
+            fallback: |_| VNode::empty(),
             PostLoader { slug }
         }
     }
@@ -77,25 +73,13 @@ fn PostView(post: Arc<Post>) -> Element {
             header { class: "news-post__header",
                 BackLink {}
                 if let Some(category) = &metadata.category {
-                    span { class: "news-post__category", {category.clone()} }
+                    PostCategory { category: category.clone() }
                 }
                 h1 { class: "news-post__title", "{metadata.title}" }
-                div { class: "news-post__meta",
-                        span { class: "news-post__author",
-                            img {
-                                class: "news-post__avatar",
-                                src: metadata.author.avatar.clone(),
-                                alt: "",
-                                width: "32",
-                                height: "32",
-                                referrerpolicy: "no-referrer",
-                            }
-                            {metadata.author.name.clone()}
-                        }
-                    if let Some(date) = metadata.date {
-                        time { datetime: "{date}", {format_date(&date)} }
-                    }
-                    span { "{post.reading_minutes} min de lectura" }
+                PostByline {
+                    author: metadata.author.clone(),
+                    date: metadata.date,
+                    reading_minutes: post.reading_minutes,
                 }
             }
 

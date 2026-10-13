@@ -63,10 +63,18 @@ pub fn format_date(date: &Date) -> Option<String> {
     Some(format!("{} {de}{month} de {}", date.day(), date.year()))
 }
 
-/// Display name for a WordPress category slug; unknown slugs are capitalised.
+/// Loads a post by its slug (the markdown file name without `.md`).
 #[get("/api/news/:slug")]
 pub async fn render_post(slug: String) -> Result<Arc<Post>, ServerFnError> {
     server::get_post(&slug)
+        .await
+        .ok_or_else(|| ServerFnError::new("Error"))
+}
+
+/// Slugs of every post that parses, newest first; undated posts go last.
+#[get("/api/news")]
+pub async fn list_posts() -> Result<Arc<[String]>, ServerFnError> {
+    server::list_slugs()
         .await
         .ok_or_else(|| ServerFnError::new("Error"))
 }
@@ -91,6 +99,31 @@ mod server {
             .get_or_insert_async(slug, async { fetch_post(slug).await.ok_or(()) })
             .await
             .ok()
+    }
+
+    /// Reads `CONTENT_DIR` and sorts by date. Each post goes through
+    /// `get_post`, so the cards that load them next hit the cache, and a post
+    /// that fails to parse is left out instead of becoming a broken card.
+    pub async fn list_slugs() -> Option<Arc<[String]>> {
+        let mut entries = tokio::fs::read_dir(CONTENT_DIR).await.ok()?;
+        let mut posts = Vec::new();
+
+        while let Some(entry) = entries.next_entry().await.ok()? {
+            let path = entry.path();
+            if path.extension().is_none_or(|ext| ext != "md") {
+                continue;
+            }
+            let Some(slug) = path.file_stem().and_then(|stem| stem.to_str()) else {
+                continue;
+            };
+            if let Some(post) = get_post(slug).await {
+                posts.push((post.metadata.date, slug.to_owned()));
+            }
+        }
+
+        // `None < Some(_)`, so sorting in reverse puts undated posts last.
+        posts.sort_unstable_by(|a, b| b.cmp(a));
+        Some(posts.into_iter().map(|(_, slug)| slug).collect())
     }
 
     async fn fetch_post(slug: &str) -> Option<Arc<Post>> {
@@ -137,6 +170,7 @@ mod server {
             .or_else(|| src.split_once("\r\n---\r\n"))
     }
 
+    /// Display name for a WordPress category slug; unknown slugs are capitalised.
     fn category_label(slug: &str) -> String {
         match slug {
             "conferencias" => "Conferències".into(),
