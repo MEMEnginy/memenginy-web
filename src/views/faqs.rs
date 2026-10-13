@@ -1,11 +1,10 @@
 use dioxus::prelude::*;
 
 use crate::components::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};
-use crate::components::title::{Title};
+use crate::components::title::Title;
 use crate::data::faqs::{FaqPage, Fragment, Lang};
 
 const FAQS_STYLE: Asset = asset!("/assets/styles/faqs.scss");
-
 
 /// Pàgina de FAQs en l'idioma per defecte (català).
 #[component]
@@ -32,7 +31,7 @@ pub fn FaqPageView(page: &'static FaqPage) -> Element {
 
     rsx! {
         document::Stylesheet { href: FAQS_STYLE }
-        section { class: "faqs",
+        section { class: "section",
             Title { title: "{page.title}",
                 p { class: "faqs-intro",
                     for fragment in page.intro.iter().copied() {

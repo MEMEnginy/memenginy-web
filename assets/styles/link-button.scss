@@ -7,6 +7,7 @@ $disabled: $text-fosc;
 .link-button-1 {
   background-color: $primari;
   transition: background-color 0.3s ease;
+  color: #fff;
 
   &:hover {
     background-color: color-mix(in srgb, $primari, black 30%);
@@ -16,6 +17,7 @@ $disabled: $text-fosc;
 .link-button-2 {
   background-color: $secondari;
   transition: background-color 0.3s ease;
+  color: #fff;
 
   &:hover {
     background-color: color-mix(in srgb, $secondari, black 30%);
