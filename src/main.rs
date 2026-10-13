@@ -34,6 +34,8 @@ enum Route {
         Patrocini {},
         #[route("/novetats")]
         Novetats {},
+        #[route("/novetats/:slug")]
+        NewsPost { slug: String },
         #[route("/faqs")]
         Faqs {},
         #[route("/hub")]

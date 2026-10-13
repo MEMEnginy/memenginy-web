@@ -13,12 +13,16 @@ gloo-timers = { version = "0.3", features = ["futures"] }
 # `js` makes `Timestamp::now()` work in the browser. `static` enables the
 # `tz::get!` macro, which embeds just the one time zone we need at compile time
 # (wasm has no system zoneinfo, and this avoids bundling the whole database).
-jiff = { version = "0.2", features = ["js", "static"] }
+jiff = { version = "0.2", features = ["js", "static", "serde"] }
 dioxus-primitives = { git = "https://github.com/DioxusLabs/components", version = "0.0.1", default-features = false, features = ["router"] }
+serde = { version = "1", features = ["derive"] }
+yaml_serde = { version = "0.10", optional = true }
+markdown = { version = "1.0.0", optional = true }
+tokio = { version = "1.53.1", features = ["fs"], optional = true }
 
 [features]
 default = ["web"]
 web = ["dioxus/web"]
 desktop = ["dioxus/desktop"]
 mobile = ["dioxus/mobile"]
-server = ["dioxus/server"]
+server = ["dioxus/server", "dep:markdown", "dep:tokio", "dep:yaml_serde"]

@@ -5,10 +5,11 @@ mod faqs;
 mod hero;
 mod hub;
 mod lescola;
+mod news_post;
 mod novetats;
 mod patrocini;
 
 pub use self::{
-    activitats::*, conferencies::*, empreses::*, faqs::*, hero::*, hub::*, lescola::*, novetats::*,
-    patrocini::*,
+    activitats::*, conferencies::*, empreses::*, faqs::*, hero::*, hub::*, lescola::*,
+    news_post::*, novetats::*, patrocini::*,
 };
