@@ -13,6 +13,8 @@ body {
   margin: 0 auto;
   padding: 0rem 1.25rem 0rem;
   color: $fosc;
+  min-height: calc(100vh - var(--navbar-height));
+  min-height: calc(100dvh - var(--navbar-height));
 }
 
 a {
