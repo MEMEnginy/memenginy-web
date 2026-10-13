@@ -1,8 +1,16 @@
 use dioxus::prelude::*;
 
+const TITLE_STYLE: Asset = asset!("/assets/styles/title.scss");
+
+
 #[component]
-fn Title(title: String) -> Element {
+pub fn Title(title: String, children: Element) -> Element {
     rsx! {
-        h1 { class: "title", "{title}" }
+        document::Stylesheet { href: TITLE_STYLE }
+        div {
+            class: "title-div",
+            h1 { class: "title", {title} }
+            {children}
+        }
     }
 }
