@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use std::sync::LazyLock;
 
 use dioxus::prelude::*;
@@ -17,9 +16,6 @@ use jiff::{
 };
 use views::*;
 
-use crate::components::news_post::PostGrid;
-use crate::components::title::{SubsecTitle, Title};
-
 #[derive(Debug, Clone, Routable, PartialEq)]
 #[rustfmt::skip]
 enum Route {
@@ -34,8 +30,6 @@ enum Route {
         Activitats {},
         #[route("/lescola")]
         LEscola {},
-        #[route("/patrocini")]
-        Patrocini {},
         #[route("/novetats")]
         Novetats {},
         #[route("/novetats/:slug")]
@@ -87,7 +81,7 @@ fn Home() -> Element {
             title: "MEMEnginy27 tindrà lloc el proper 18 de març de 2027",
             image: HERO_IMG,
             cta1: Cta { label: "Apunta't ara!", to: Route::Hub {}.into() },
-            cta2: Cta { label: "Ets empresa? Prem aquí!", to: Route::Patrocini {}.into() },
+            cta2: Cta { label: "Ets empresa? Prem aquí!", to: Route::Empreses {}.into() },
             // Sits between the title and the button.
             Countdown { target: &EVENT_START }
         }
@@ -100,11 +94,10 @@ fn AppLayout() -> Element {
     // (label, route) for every top-level page, in display order.
     let pages = [
         ("Inici", Route::Home {}),
-        ("Empreses", Route::Empreses {}),
         ("Conferències", Route::Conferencies {}),
         ("Activitats", Route::Activitats {}),
+        ("Empreses", Route::Empreses {}),
         ("L’Escola", Route::LEscola {}),
-        ("Patrocini", Route::Patrocini {}),
         ("Novetats", Route::Novetats {}),
         ("FAQs", Route::Faqs {}),
         ("Hub", Route::Hub {}),
