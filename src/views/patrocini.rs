@@ -4,10 +4,19 @@ use dioxus::prelude::*;
 
 use crate::components::{
     news_post::PostGrid,
+    panel_grid::{Panel, PanelGrid, VerticalSide},
     title::{SubsecTitle, Title},
 };
 
 const PATROCINI_STYLE: Asset = asset!("/assets/styles/patrocini.scss");
+
+// Quan tinguis les imatges, descomenta això i els `PanelGrid` de sota:
+const STANDS: Asset = asset!("/assets/stands.webp");
+const XERRADES: Asset = asset!("/assets/xerrades.webp");
+const MEDIS: Asset = asset!("/assets/medis.webp");
+const PONENCIES: Asset = asset!("/assets/ponencies.webp");
+const ESCAPE_ROOM: Asset = asset!("/assets/escape_room.webp");
+const WORKSHOPS: Asset = asset!("/assets/workshops.webp");
 
 #[component]
 pub fn Patrocini() -> Element {
@@ -27,10 +36,22 @@ pub fn Patrocini() -> Element {
             }
             SubsecTitle { title: "Projecta la teva imatge",
                 div { class: "subsec-news-list",
+                    PanelGrid {
+                        vertical_side: VerticalSide::Left,
+                        vertical: Panel::new(STANDS, "Stands"),
+                        top: Panel::new(XERRADES, "Xerrades"),
+                        bottom: Panel::new(MEDIS, "Medis i Xarxes"),
+                    }
                 }
             }
             SubsecTitle { title: "Activitats per tothom",
                 div { class: "subsec-news-list",
+                    PanelGrid {
+                        vertical_side: VerticalSide::Right,
+                        vertical: Panel::new(PONENCIES, "Ponències"),
+                        top: Panel::new(ESCAPE_ROOM, "Escape Room"),
+                        bottom: Panel::new(WORKSHOPS, "Workshops"),
+                    }
                 }
             }
         }

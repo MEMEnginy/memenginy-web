@@ -1,0 +1,98 @@
+@import "./meme-de-idcorp.scss";
+
+// Mateixa família visual que `news-post.scss`: cantonades de 12px i el
+// `$fosc` de la paleta per enfosquir. La graella ocupa l'amplada del pare
+// (una `.section`) i no canvia de disposició al mòbil: només s'encongeix.
+
+$panel-radius: 12px;
+$panel-gap: 0.75rem;
+$panel-gap-wide: 1.5rem;
+
+.panel-grid {
+  // Proporció de tota la graella (amplada / alçada); les dues files es
+  // reparteixen l'alçada a parts iguals.
+  --panel-grid-ratio: 4 / 3;
+
+  // La graella és el contenidor de mida: el text i els farcits s'escalen amb
+  // la seva amplada (`cqw`), no amb la de la finestra.
+  container-type: inline-size;
+
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: repeat(2, 1fr);
+  width: 100%;
+  aspect-ratio: var(--panel-grid-ratio);
+  gap: $panel-gap;
+
+  @media (min-width: 600px) {
+    gap: $panel-gap-wide;
+  }
+
+  &--vertical-left {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-areas:
+      "vertical top"
+      "vertical bottom";
+  }
+
+  &--vertical-right {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-areas:
+      "top vertical"
+      "bottom vertical";
+  }
+
+  &__panel {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    border-radius: $panel-radius;
+    background: $fosc;
+
+    &--vertical { grid-area: vertical; }
+    &--top { grid-area: top; }
+    &--bottom { grid-area: bottom; }
+
+    // Enfosquiment lleuger de tota la imatge, una mica més marcat a baix
+    // perquè el text es llegeixi sobre qualsevol foto.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        to top,
+        rgba($fosc, 0.65) 0%,
+        rgba($fosc, 0.2) 60%,
+        rgba($fosc, 0.2) 100%
+      );
+    }
+  }
+
+  &__image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__text {
+    margin: 0;
+    padding: clamp(0.6rem, 3cqw, 1.5rem);
+    color: #fff;
+    font-size: clamp(0.75rem, calc(0.2rem + 2.2cqw), 1.35rem);
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: left;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    overflow-wrap: anywhere;
+  }
+}
