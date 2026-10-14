@@ -6,6 +6,9 @@
 $post-radius: 12px;
 $list-width: 1200px;
 $grid-gap: 1.5rem;
+$grid-columns: 3;
+// Farciment horitzontal d'una `.section` (vegeu `main.scss`).
+$page-padding: 1.25rem;
 
 // La imatge es veu sencera (`contain`) i la mateixa imatge, difuminada,
 // omple els costats, així serveix qualsevol proporció sense retallar.
@@ -349,13 +352,31 @@ $grid-gap: 1.5rem;
 
 // Tres columnes, dues en tauleta i una al mòbil. Amb `flex-basis` fix (i no
 // `flex-grow`), les targetes de l'última fila no s'estiren.
+//
+// La graella es dimensiona ella sola, sense dependre de l'amplada del pare:
+// fa l'amplada de la columna de Novetats (`.section.news-list`: `$list-width`
+// menys el farciment, o tota la pantalla menys el farciment si és més estreta)
+// i es centra respecte al pare. Així les targetes surten igual a qualsevol
+// secció, també dins d'una `.section` de 820px. Suposa que el pare està
+// centrat a la pàgina, com ho estan totes les `.section`.
 .news-grid {
+  --news-grid-width: calc(min(100vw, #{$list-width}) - 2 * #{$page-padding});
+
   display: flex;
   flex-wrap: wrap;
   gap: $grid-gap;
+  box-sizing: border-box;
+  width: var(--news-grid-width);
+  margin-inline: calc((100% - var(--news-grid-width)) / 2);
+
+  // Menys d'una fila plena: les targetes es centren en lloc d'enganxar-se a
+  // l'esquerra. Amb files plenes (com a Novetats) no hi canvia res.
+  &:not(:has(> .news-card:nth-child(#{$grid-columns}))) {
+    justify-content: center;
+  }
 
   > .news-card {
-    flex: 0 1 calc((100% - 2 * #{$grid-gap}) / 3);
+    flex: 0 1 calc((100% - #{$grid-columns - 1} * #{$grid-gap}) / #{$grid-columns});
     min-width: 0;
 
     @media (max-width: 960px) {
@@ -366,6 +387,13 @@ $grid-gap: 1.5rem;
       flex-basis: 100%;
     }
   }
+}
+
+// La columna de Novetats ja té l'amplada de referència: la graella hi
+// ocupa tot el pare, tal com ho feia abans (sense l'ajust de la barra de
+// desplaçament que `100vw` no té en compte).
+.section.news-list .news-grid {
+  --news-grid-width: 100%;
 }
 
 // ── Targeta d'un article ────────────────────────────────────

@@ -25,3 +25,20 @@ pub fn Title(
         }
     }
 }
+
+#[component]
+pub fn SubsecTitle(
+    title: String,
+    #[props(default = VNode::empty())] before: Element,
+    children: Element,
+) -> Element {
+    rsx! {
+        document::Stylesheet { href: TITLE_STYLE }
+        div {
+            class: "subsec-title-div",
+            {before}
+            h2 { class: "subsec-title", {title} }
+            {children}
+        }
+    }
+}

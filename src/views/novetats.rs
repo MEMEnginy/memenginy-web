@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::news_post::{PostPreview, NEWS_POST_STYLE};
+use crate::components::news_post::{PostGrid, NEWS_POST_STYLE};
 use crate::components::title::Title;
 use crate::data::news_post::list_posts;
 
@@ -14,15 +14,14 @@ pub fn Novetats() -> Element {
             // Així no perdem tota la web mentre carrega la secció
             SuspenseBoundary {
                 fallback: |_| rsx! { section { class: "section" } },
-                PostGrid {}
+                AllPostsGrid {}
             }
         }
     }
 }
 
-/// Una targeta per article, de més nou a més antic.
 #[component]
-fn PostGrid() -> Element {
+fn AllPostsGrid() -> Element {
     let slugs = use_server_future(list_posts)?;
 
     match slugs() {
@@ -30,11 +29,7 @@ fn PostGrid() -> Element {
             p { class: "news-post__status-text", "Encara no hi ha cap novetat." }
         },
         Some(Ok(slugs)) => rsx! {
-            div { class: "news-grid",
-                for slug in slugs.iter() {
-                    PostPreview { key: "{slug}", slug: slug.clone() }
-                }
-            }
+            PostGrid { slugs }
         },
         Some(Err(_)) => rsx! {
             p { class: "news-post__status-text", "No s'han pogut carregar les novetats." }

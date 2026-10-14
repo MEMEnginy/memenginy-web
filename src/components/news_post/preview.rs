@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use dioxus::prelude::*;
 
 use super::{PostByline, PostCategory, NEWS_POST_STYLE};
@@ -56,6 +58,19 @@ pub fn PostPreview(slug: ReadSignal<String>) -> Element {
                     reading_minutes: post.reading_minutes,
                     compact: true,
                 }
+            }
+        }
+    }
+}
+
+/// Una targeta per article, de més nou a més antic.
+#[component]
+pub fn PostGrid(slugs: Arc<[String]>) -> Element {
+    rsx! {
+        document::Stylesheet { href: NEWS_POST_STYLE }
+        div { class: "news-grid",
+            for slug in slugs.iter() {
+                PostPreview { key: "{slug}", slug: slug.clone() }
             }
         }
     }

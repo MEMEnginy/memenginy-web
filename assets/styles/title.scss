@@ -16,3 +16,20 @@ h1.title {
   background-clip: text;
   color: transparent;
 }
+
+// L'amplada la dóna la `.section` que el conté.
+div.subsec-title-div {
+  color: $fosc;
+  padding: 3rem 0rem 2rem;
+}
+
+h2.subsec-title {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 800;
+  margin: 0 0 var(--title-gap, 0.5rem);
+  line-height: var(--title-line-height, normal);
+  background: $fosc;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

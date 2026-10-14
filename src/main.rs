@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use std::sync::LazyLock;
 
 use dioxus::prelude::*;
@@ -15,6 +16,9 @@ use jiff::{
     Zoned,
 };
 use views::*;
+
+use crate::components::news_post::PostGrid;
+use crate::components::title::{SubsecTitle, Title};
 
 #[derive(Debug, Clone, Routable, PartialEq)]
 #[rustfmt::skip]
@@ -83,7 +87,7 @@ fn Home() -> Element {
             title: "MEMEnginy27 tindrà lloc el proper 18 de març de 2027",
             image: HERO_IMG,
             cta1: Cta { label: "Apunta't ara!", to: Route::Hub {}.into() },
-            cta2: Cta { label: "Ets empresa? Prem aquí!", to: Route::Hub {}.into() },
+            cta2: Cta { label: "Ets empresa? Prem aquí!", to: Route::Patrocini {}.into() },
             // Sits between the title and the button.
             Countdown { target: &EVENT_START }
         }
