@@ -1,3 +1,33 @@
 .subsec-news-list {
 }
 
+// Botó flotant (estil FAB de Material): fix a la cantonada inferior dreta
+// de la finestra mentre es veu la pàgina de Patrocini. Per sota de la barra
+// de navegació (z-index 1000) però per sobre del contingut.
+.patrocini-fab {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  right: max(1.5rem, env(safe-area-inset-right));
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  z-index: 900;
+
+  a {
+    box-shadow:
+      0 3px 5px -1px rgba(0, 0, 0, 0.2),
+      0 6px 10px 0 rgba(0, 0, 0, 0.14),
+      0 1px 18px 0 rgba(0, 0, 0, 0.12);
+    transition:
+      background-color 0.3s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+
+    &:hover {
+      box-shadow:
+        0 5px 5px -3px rgba(0, 0, 0, 0.2),
+        0 8px 10px 1px rgba(0, 0, 0, 0.14),
+        0 3px 14px 2px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+  }
+}

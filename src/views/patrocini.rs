@@ -3,6 +3,7 @@ use std::sync::Arc;
 use dioxus::prelude::*;
 
 use crate::components::{
+    link_button::{LinkButton, LinkButtonColor},
     news_post::PostGrid,
     panel_grid::{Panel, PanelGrid, VerticalSide},
     title::{SubsecTitle, Title},
@@ -52,6 +53,13 @@ pub fn Patrocini() -> Element {
                         top: Panel::new(ESCAPE_ROOM, "Escape Room"),
                         bottom: Panel::new(WORKSHOPS, "Workshops"),
                     }
+                }
+            }
+            div { class: "patrocini-fab",
+                LinkButton {
+                    to: "mailto:empresas@memenginy.cat?subject=Atendre%20MEMEnginy%202027",
+                    color: LinkButtonColor::Secondari,
+                    "Contacta'ns!"
                 }
             }
         }
