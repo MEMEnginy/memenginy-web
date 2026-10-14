@@ -10,6 +10,7 @@ use crate::components::{
 };
 
 const EMPRESES_STYLE: Asset = asset!("/assets/styles/empreses.scss");
+const MAILTO_LINK: &str = "mailto:empresas@memenginy.cat?subject=Atendre%20MEMEnginy%202027";
 
 // Quan tinguis les imatges, descomenta això i els `PanelGrid` de sota:
 const STANDS: Asset = asset!("/assets/stands.webp");
@@ -25,7 +26,13 @@ pub fn Empreses() -> Element {
         document::Stylesheet { href: EMPRESES_STYLE }
         section { class: "section",
             Title { title: "Per què no hi podeu faltar",
-                p { "La MEMEnginy és el congrés capdavanter: ser-hi no és opcional." } }
+                p {
+                    "La MEMEnginy és el congrés capdavanter: ser-hi no és opcional. \
+                     Escriu-nos a "
+                    Link { to: MAILTO_LINK.to_string(), strong { "empresas@memenginy.cat" } }
+                    "."
+                }
+            }
             SubsecTitle { title: "Connectem empreses amb el personal del futur",
                 div { class: "subsec-news-list",
                     PostGrid { slugs: Arc::new([
@@ -55,9 +62,14 @@ pub fn Empreses() -> Element {
                     }
                 }
             }
+            SubsecTitle { title: "Els nostres patrocinadors — sereu el següent?",
+                div { class: "subsec-news-list",
+                    p { "TODO" }
+                }
+            }
             div { class: "patrocini-fab",
                 LinkButton {
-                    to: "mailto:empresas@memenginy.cat?subject=Atendre%20MEMEnginy%202027",
+                    to: MAILTO_LINK,
                     color: LinkButtonColor::Secondari,
                     "Contacta'ns!"
                 }
