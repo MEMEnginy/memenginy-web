@@ -140,6 +140,10 @@ $content-offset: 0.5rem;
     color: $lila-pissarra;
     font-weight: 700;
   }
+
+  &:hover {
+    text-decoration: none;
+  }
 }
 
 // Reserve the width of the bold variant so toggling `.active` doesn't
