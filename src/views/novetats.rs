@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
-use crate::components::title::Title;
 use crate::components::news_post::{PostPreview, NEWS_POST_STYLE};
+use crate::components::title::Title;
 use crate::data::news_post::list_posts;
 
 #[component]
@@ -13,7 +13,7 @@ pub fn Novetats() -> Element {
             Title { title: "Novetats" }
             // Així no perdem tota la web mentre carrega la secció
             SuspenseBoundary {
-                fallback: |_| VNode::empty(),
+                fallback: |_| rsx! { section { class: "section" } },
                 PostGrid {}
             }
         }

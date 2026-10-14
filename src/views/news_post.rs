@@ -3,8 +3,8 @@ use std::sync::Arc;
 use dioxus::prelude::*;
 
 use crate::components::link_button::LinkButton;
-use crate::components::title::Title;
 use crate::components::news_post::{PostByline, PostCategory, NEWS_POST_STYLE};
+use crate::components::title::Title;
 use crate::data::news_post::{render_post, Post, PostCta};
 use crate::Route;
 
@@ -14,7 +14,7 @@ pub fn NewsPost(slug: ReadSignal<String>) -> Element {
         document::Stylesheet { href: NEWS_POST_STYLE }
         // Així no perdem tota la web mentre carrega la secció
         SuspenseBoundary {
-            fallback: |_| VNode::empty(),
+            fallback: |_| rsx! { section { class: "section" } },
             PostLoader { slug }
         }
     }
