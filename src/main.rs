@@ -1,3 +1,4 @@
+#![allow(unreachable_code)]
 use std::sync::LazyLock;
 
 use dioxus::prelude::*;

@@ -50,7 +50,7 @@ pub fn PostPreview(slug: ReadSignal<String>) -> Element {
                     Link { to: Route::NewsPost { slug: slug() }, "{metadata.title}" }
                 }
                 if let Some(description) = &metadata.description {
-                    p { class: "news-card__excerpt", "{description}" }
+                    p { class: "news-card__excerpt", {description.clone()} }
                 }
                 PostByline {
                     author: metadata.author.clone(),

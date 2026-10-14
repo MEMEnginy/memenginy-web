@@ -30,6 +30,7 @@ impl Panel {
         }
     }
 
+    #[allow(dead_code)]
     pub fn with_alt(mut self, alt: impl Into<String>) -> Self {
         self.alt = alt.into();
         self

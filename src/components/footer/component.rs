@@ -46,7 +46,7 @@ pub fn Footer(logo1: Logo, logo2: Logo, copy: String, legal: Notice, gdpr: Notic
                 div { class: "site-footer__info",
                     div { class: "site-footer__copy",
                         for line in copy.lines().map(str::trim).filter(|l| !l.is_empty()) {
-                            p { key: "{line}", class: "site-footer__copy-line", "{line}" }
+                            p { key: "{line}", class: "site-footer__copy-line", {line} }
                         }
                     }
 

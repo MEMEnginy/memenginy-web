@@ -48,6 +48,7 @@ pub struct TabsProps {
 }
 
 /// The variant of the tabs component.
+#[allow(dead_code)]
 #[derive(Clone, Copy, PartialEq, Default)]
 pub enum TabsVariant {
     /// The default variant.
@@ -59,6 +60,7 @@ pub enum TabsVariant {
 
 impl TabsVariant {
     /// Convert the variant to a string for use in class names
+    #[allow(dead_code)]
     fn to_class(self) -> &'static str {
         match self {
             TabsVariant::Default => "default",
