@@ -29,6 +29,14 @@ div.title-div + div.subsec-title-div {
   padding-top: 0;
 }
 
+// Igual entre subseccions consecutives: el `padding-bottom` de l'anterior ja
+// fa de separació, així que no hi sumem el `padding-top` (si no, n'hi hauria
+// el doble que entre el títol i el primer subtítol). Només deixem una mica
+// d'espai per respirar.
+div.subsec-title-div + div.subsec-title-div {
+  padding-top: 0.75rem;
+}
+
 h2.subsec-title {
   font-size: clamp(1.5rem, 4vw, 2rem);
   font-weight: 800;
