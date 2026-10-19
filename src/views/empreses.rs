@@ -6,6 +6,7 @@ use crate::components::{
     link_button::{LinkButton, LinkButtonColor},
     news_post::PostGrid,
     panel_grid::{Panel, PanelGrid, VerticalSide},
+    sponsor_grid::SponsorGrid,
     title::{SubsecTitle, Title},
 };
 
@@ -64,7 +65,62 @@ pub fn Empreses() -> Element {
             }
             SubsecTitle { title: "Els nostres patrocinadors — sereu el següent?",
                 div { class: "subsec-news-list",
-                    p { "TODO" }
+                    SponsorGrid {
+                        category: "platinum",
+                        label: "Platí",
+                        columns: 2,
+                        mobile_columns: 1,
+                        logo_width: "16rem",
+                        logo_height: "8rem",
+                    }
+                    SponsorGrid {
+                        category: "gold",
+                        label: "Or",
+                        columns: 3,
+                        mobile_columns: 2,
+                        logo_width: "12rem",
+                        logo_height: "6rem",
+                    }
+                    SponsorGrid {
+                        category: "silver",
+                        label: "Plata",
+                        columns: 4,
+                        mobile_columns: 2,
+                        logo_width: "9rem",
+                        logo_height: "4.5rem",
+                    }
+                    SponsorGrid {
+                        category: "bronce",
+                        label: "Bronze",
+                        columns: 5,
+                        mobile_columns: 3,
+                        logo_width: "7rem",
+                        logo_height: "4rem",
+                    }
+                    SponsorGrid {
+                        category: "healthy-partners",
+                        label: "Healthy Partners",
+                        columns: 5,
+                        mobile_columns: 3,
+                        logo_width: "12rem",
+                        logo_height: "6rem",
+                    }
+                    SponsorGrid {
+                        category: "media-partners",
+                        label: "Media Partners",
+                        columns: 5,
+                        mobile_columns: 3,
+                        logo_width: "12rem",
+                        logo_height: "6rem",
+                    }
+                    SponsorGrid {
+                        category: "collaboradors",
+                        label: "Col·laboradors",
+                        columns: 5,
+                        mobile_columns: 3,
+                        logo_width: "12rem",
+                        logo_height: "6rem",
+                    }
                 }
             }
             div { class: "patrocini-fab",

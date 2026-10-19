@@ -1,0 +1,61 @@
+@import "./meme-de-idcorp.scss";
+
+// Les variables `--sponsor-*` les posa el component amb `style`; aquí només
+// es tria quantes columnes toquen segons l'amplada de la finestra (no es pot
+// fer amb un `@media` sobre la pròpia variable perquè l'`style` en línia hi
+// guanyaria).
+.sponsor-grid {
+  --sponsor-cols: var(--sponsor-columns-mobile);
+
+  @media (min-width: 600px) {
+    --sponsor-cols: var(--sponsor-columns);
+  }
+
+  // Diverses categories seguides dins la mateixa subsecció.
+  & + & {
+    margin-top: 2.5rem;
+  }
+
+  &__label {
+    margin: 0 0 1.25rem;
+    color: $text-fosc;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--sponsor-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // Cada cel·la fa exactament 1/columnes de l'amplada (descomptant els
+  // espais). El `- 0.1px` evita que l'arrodoniment del navegador faci caure
+  // l'última cel·la d'una fila plena a la fila següent.
+  &__item {
+    display: flex;
+    flex: 0 0
+      calc(
+        (100% - (var(--sponsor-cols) - 1) * var(--sponsor-gap)) /
+          var(--sponsor-cols) - 0.1px
+      );
+    justify-content: center;
+    min-width: 0;
+  }
+
+  &__logo {
+    display: block;
+    width: 100%;
+    max-width: var(--sponsor-logo-width);
+    height: var(--sponsor-logo-height);
+    object-fit: contain;
+  }
+}
