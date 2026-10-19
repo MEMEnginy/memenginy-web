@@ -1,6 +1,17 @@
 .subsec-news-list {
 }
 
+// Text sota les notícies: el format ve de `.news-post__body` (news-post.scss);
+// aquí només hi afegim la separació respecte a les targetes.
+.empreses-text {
+  margin-top: 2.5rem;
+
+  // Paràgraf que introdueix una llista ("Pots tenir:"): enganxat a la llista.
+  p:has(+ ul) {
+    margin-bottom: 0.4rem;
+  }
+}
+
 // Botó flotant (estil FAB de Material): fix a la cantonada inferior dreta
 // de la finestra mentre es veu la pàgina de Patrocini. Per sota de la barra
 // de navegació (z-index 1000) però per sobre del contingut.

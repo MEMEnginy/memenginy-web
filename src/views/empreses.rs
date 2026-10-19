@@ -41,6 +41,30 @@ pub fn Empreses() -> Element {
                             "programa-memenginy-2026-30-activitats-8-espais-enginyeria-uab".into()
                         ])
                     }
+                    div { class: "news-post__body empreses-text",
+                        p {
+                            "Aquesta serà la tretzena edició de la MEMEnginy, el dia en què es coneix \
+                             el talent de l'escola d'enginyeria de la UAB; podràs tenir uns stand \
+                             propi, entrevistar 1 a 1 amb estudiants de grau i màster, i gaudir de \
+                             la cobertura mediàtica de l'escola. Es farà el dia 18 de marc a \
+                             l'escola d'enginyeria. A l'edició del 2026 vam gaudir d'unes 80 \
+                             empreses, unes 1000 entrevistes 1 a 1 en un sol dia, i havien repetit \
+                             el 61% de les empreses."
+                        }
+                        p { "Pots tenir:" }
+                        ul {
+                            li { "Stand tota la jornada." }
+                            li {
+                                 "Entrevistes 1 a 1 amb estudiants que encaixen preparades abans \
+                                  del dia."
+                            }
+                            li { "Visibilitat a les xarxes i els canals de la facultat." }
+                            li {
+                                "Més enllà del 18 de març, podràs participar en TecnoDays, reptes \
+                                 de la UAB THE HACK! i altres activitats de la facultat."
+                            }
+                        }
+                    }
                 }
             }
             SubsecTitle { title: "Projecta la teva imatge",
