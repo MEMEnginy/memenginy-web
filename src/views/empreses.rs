@@ -14,7 +14,7 @@ const MAILTO_LINK: &str = "mailto:empresas@memenginy.cat?subject=Atendre%20MEMEn
 
 // Quan tinguis les imatges, descomenta això i els `PanelGrid` de sota:
 const STANDS: Asset = asset!("/assets/stands.webp");
-const XERRADES: Asset = asset!("/assets/xerrades.webp");
+const ENTREVISTES: Asset = asset!("/assets/entrevistes.webp");
 const MEDIS: Asset = asset!("/assets/medis.webp");
 const PONENCIES: Asset = asset!("/assets/ponencies.webp");
 const ESCAPE_ROOM: Asset = asset!("/assets/escape_room.webp");
@@ -47,7 +47,7 @@ pub fn Empreses() -> Element {
                     PanelGrid {
                         vertical_side: VerticalSide::Left,
                         vertical: Panel::new(STANDS, "Stands"),
-                        top: Panel::new(XERRADES, "Xerrades"),
+                        top: Panel::new(ENTREVISTES, "Entrevistes 1 a 1"),
                         bottom: Panel::new(MEDIS, "Medis i Xarxes"),
                     }
                 }
