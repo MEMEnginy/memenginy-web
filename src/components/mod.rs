@@ -2,6 +2,7 @@
 pub mod accordion;
 pub mod countdown;
 pub mod footer;
+pub mod gallery;
 pub mod link_button;
 pub mod navbar;
 pub mod news_post;

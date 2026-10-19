@@ -35,3 +35,9 @@ $disabled: $text-fosc;
     text-decoration: none;
   }
 }
+
+// Botó just a sota d'un text (paràgraf, llista o cos d'article): deixem una
+// mica d'espai a sobre. Als botons que van junts (p. ex. al hero) no hi afecta.
+:is(p, ul, ol, blockquote, .news-post__body) + .link-button {
+  margin-top: 1.5rem;
+}

@@ -1,20 +1,30 @@
-//! Genera la llista de logos de patrocinadors.
+//! Genera les llistes d'imatges que el codi no pot recórrer en temps de
+//! compilació.
 //!
 //! `asset!` només accepta literals, així que no es pot recórrer una carpeta
-//! en temps de compilació des del codi normal. Aquest script fa el recorregut
-//! i escriu a `$OUT_DIR/sponsors.rs` un `asset!` per cada logo trobat a
-//! `assets/2026/sponsors/<categoria>/*`. Cada subcarpeta és una categoria
-//! (`platinum`, `gold`, `silver`, `bronce`, o qualsevol altra que s'hi afegeixi).
+//! des del codi normal. Aquest script fa el recorregut i escriu a `$OUT_DIR`:
+//!
+//! * `sponsors.rs`: un `asset!` per cada logo trobat a
+//!   `assets/2026/sponsors/<categoria>/*`. Cada subcarpeta és una categoria
+//!   (`platinum`, `gold`, `silver`, `bronce`, o qualsevol altra que s'hi afegeixi).
+//! * `gallery.rs`: un `asset!` per cada imatge de les carpetes de
+//!   `GALLERY_DIRS` (p. ex. `assets/lescola/*`), per al component `Gallery`.
 
 use std::{
+    cmp::Ordering,
     env,
     fmt::Write as _,
     fs,
+    iter::Peekable,
     path::{Path, PathBuf},
+    str::Chars,
 };
 
 /// Carpeta d'arrel (relativa al projecte i a la ruta dels `asset!`).
 const SPONSORS_DIR: &str = "assets/2026/sponsors";
+/// Carpetes (relatives al projecte i a la ruta dels `asset!`) que són una
+/// galeria d'imatges. El nom de la carpeta és el que es passa a `Gallery`.
+const GALLERY_DIRS: &[&str] = &["assets/lescola"];
 const IMAGE_EXTENSIONS: &[&str] = &["svg", "png", "jpg", "jpeg", "webp", "avif", "gif"];
 
 fn main() {
@@ -60,6 +70,93 @@ fn main() {
 
     out.push_str("];\n");
     fs::write(out_dir.join("sponsors.rs"), out).expect("write sponsors.rs");
+
+    generate_galleries(&manifest_dir, &out_dir);
+}
+
+/// Escriu `$OUT_DIR/gallery.rs`: una `GalleryFolder` per carpeta de
+/// `GALLERY_DIRS`, amb les imatges en ordre natural (`2.jpg` abans de
+/// `10.jpg`). El nom de cada imatge és el del fitxer sense extensió, i és la
+/// clau per posar-hi peus de foto des de la vista.
+fn generate_galleries(manifest_dir: &Path, out_dir: &Path) {
+    let mut out = String::from("// @generated per build.rs; no editar.\n\n");
+    out.push_str("pub const GALLERY_FOLDERS: &[GalleryFolder] = &[\n");
+
+    for dir in GALLERY_DIRS {
+        println!("cargo:rerun-if-changed={dir}");
+        let Some(folder_name) = Path::new(dir).file_name().and_then(|n| n.to_str()) else {
+            println!("cargo:warning=carpeta de galeria no vàlida: {dir}");
+            continue;
+        };
+
+        let mut files: Vec<PathBuf> = sorted_entries(&manifest_dir.join(dir))
+            .into_iter()
+            .filter(|p| is_image(p))
+            .collect();
+        files.sort_by(|a, b| natural_cmp(&file_name_of(a), &file_name_of(b)));
+
+        writeln!(out, "    GalleryFolder {{\n        name: {folder_name:?},\n        images: &[").unwrap();
+        for file in files {
+            let (Some(file_name), Some(stem)) = (
+                file.file_name().and_then(|n| n.to_str()),
+                file.file_stem().and_then(|n| n.to_str()),
+            ) else {
+                println!("cargo:warning=nom de fitxer no UTF-8 ignorat: {}", file.display());
+                continue;
+            };
+            let asset_path = format!("/{dir}/{file_name}");
+            writeln!(
+                out,
+                "            GalleryImage {{ name: {stem:?}, src: asset!({asset_path:?}) }},"
+            )
+            .unwrap();
+        }
+        out.push_str("        ],\n    },\n");
+    }
+
+    out.push_str("];\n");
+    fs::write(out_dir.join("gallery.rs"), out).expect("write gallery.rs");
+}
+
+fn file_name_of(path: &Path) -> String {
+    path.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
+/// Ordre «natural»: les tirades de dígits es comparen com a nombres, així
+/// `2.jpg` va abans de `10.jpg` (amb l'ordre de text seria al revés).
+fn natural_cmp(a: &str, b: &str) -> Ordering {
+    let (mut a, mut b) = (a.chars().peekable(), b.chars().peekable());
+    loop {
+        match (a.peek().copied(), b.peek().copied()) {
+            (None, None) => return Ordering::Equal,
+            (None, Some(_)) => return Ordering::Less,
+            (Some(_), None) => return Ordering::Greater,
+            (Some(x), Some(y)) if x.is_ascii_digit() && y.is_ascii_digit() => {
+                match take_number(&mut a).cmp(&take_number(&mut b)) {
+                    Ordering::Equal => {}
+                    other => return other,
+                }
+            }
+            (Some(x), Some(y)) => {
+                if x != y {
+                    return x.cmp(&y);
+                }
+                a.next();
+                b.next();
+            }
+        }
+    }
+}
+
+fn take_number(chars: &mut Peekable<Chars>) -> u128 {
+    let mut n: u128 = 0;
+    while let Some(d) = chars.peek().and_then(|c| c.to_digit(10)) {
+        n = n.saturating_mul(10).saturating_add(u128::from(d));
+        chars.next();
+    }
+    n
 }
 
 /// Entrades d'un directori ordenades per nom (buit si no existeix). Per

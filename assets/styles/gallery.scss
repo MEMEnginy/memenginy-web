@@ -1,0 +1,320 @@
+@import "./meme-de-idcorp.scss";
+
+// Mateixa família visual que `news-post.scss` i `panel-grid.scss`: cantonades
+// de 12px, vora `$clar` i ombra lila a les targetes. L'únic element propi és
+// l'anell amb el degradat de marca (el dels títols) en passar-hi per sobre.
+//
+// Les variables `--gallery-columns*` les posa el component amb `style`; aquí
+// només es tria quantes columnes toquen segons l'amplada de la finestra.
+
+$gallery-radius: 12px;
+$gallery-ring: 3px;
+$gallery-gap: 0.75rem;
+$gallery-gap-wide: 1.5rem;
+$lightbox-bg: rgba($fosc, 0.94);
+$control-size: 2.75rem;
+
+@keyframes gallery-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+// Mentre el visor és obert, la pàgina de sota no es desplaça.
+body:has(.gallery__lightbox[open]) {
+  overflow: hidden;
+}
+
+.gallery {
+  --gallery-cols: var(--gallery-columns-mobile);
+  --gallery-gap: #{$gallery-gap};
+
+  @media (min-width: 600px) {
+    --gallery-cols: var(--gallery-columns);
+    --gallery-gap: #{$gallery-gap-wide};
+  }
+
+  // ── Miniatures ────────────────────────────────────────────
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gallery-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // Cada cel·la fa exactament 1/columnes de l'amplada (descomptant els
+  // espais), com a `sponsor-grid.scss`.
+  &__item {
+    flex: 0 0
+      calc(
+        (100% - (var(--gallery-cols) - 1) * var(--gallery-gap)) /
+          var(--gallery-cols) - 0.1px
+      );
+    min-width: 0;
+  }
+
+  &__thumb {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    border: 0;
+    border-radius: $gallery-radius;
+    background: $clar;
+    // Vora fina fora de la caixa (amb `overflow: hidden` una vora normal
+    // quedaria sota l'anell).
+    box-shadow: 0 0 0 1px $clar;
+    cursor: zoom-in;
+    appearance: none;
+    transition:
+      box-shadow 0.2s,
+      transform 0.2s;
+
+    // Anell amb el degradat de marca: un degradat ple retallat perquè només
+    // en quedi la vora.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: $gallery-ring;
+      background: degradat(1.5);
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $lila-pissarra;
+      outline-offset: 3px;
+    }
+
+    &:focus-visible,
+    &:active {
+      box-shadow: 0 6px 22px rgba($lila-pissarra, 0.12);
+
+      &::after {
+        opacity: 1;
+      }
+    }
+
+    // El `:hover` enganxat dels dispositius tàctils no és un senyal útil.
+    @media (hover: hover) {
+      &:hover {
+        box-shadow: 0 6px 22px rgba($lila-pissarra, 0.12);
+        transform: translateY(-2px);
+
+        &::after {
+          opacity: 1;
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &::after {
+        transition: none;
+      }
+
+      &:hover {
+        transform: none;
+      }
+    }
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  // ── Visor ─────────────────────────────────────────────────
+  //
+  // `<dialog>` natiu: a la capa superior, per sobre de la barra de
+  // navegació. Només es mostra amb l'atribut `open`.
+
+  &__lightbox {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: $lightbox-bg;
+    color: $clar;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+
+    &[open] {
+      display: grid;
+      place-items: center;
+      animation: gallery-fade-in 0.18s ease-out;
+    }
+
+    &::backdrop {
+      background: transparent;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[open] {
+        animation: none;
+      }
+    }
+  }
+
+  // Tota la finestra: tocar-hi tanca el visor.
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    cursor: zoom-out;
+  }
+
+  // La foto i el peu, centrats. L'espai de l'entorn deixa passar els clics
+  // fins al fons; només la foto i el peu els reben.
+  &__stage {
+    --stage-chrome: 11rem;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 0;
+    padding: 4rem 5rem 2rem;
+    pointer-events: none;
+
+    @media (max-width: 600px) {
+      --stage-chrome: 14rem;
+
+      padding: 4rem 1rem 5.5rem;
+    }
+  }
+
+  &__full {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - var(--stage-chrome));
+    max-height: calc(100dvh - var(--stage-chrome));
+    object-fit: contain;
+    border-radius: $gallery-radius;
+    background: $fosc;
+    box-shadow: 0 10px 40px rgba(#000, 0.45);
+    pointer-events: auto;
+  }
+
+  &__caption {
+    max-width: 40rem;
+    color: $clar;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: center;
+    pointer-events: auto;
+  }
+
+  &__counter {
+    position: absolute;
+    top: 1.2rem;
+    left: 50%;
+    margin: 0;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(#fff, 0.12);
+    color: $clar;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    transform: translateX(-50%);
+    pointer-events: none;
+
+    @media (max-width: 600px) {
+      top: auto;
+      bottom: 1.6rem;
+    }
+  }
+
+  &__control {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: $control-size;
+    height: $control-size;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(#fff, 0.12);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.15s;
+
+    svg {
+      width: 1.4rem;
+      height: 1.4rem;
+    }
+
+    &:hover {
+      background: $lila-pissarra;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $aigua-marina;
+      outline-offset: 2px;
+    }
+
+    &--close {
+      top: 1rem;
+      right: 1rem;
+    }
+
+    &--prev,
+    &--next {
+      top: 50%;
+      transform: translateY(-50%);
+
+      @media (max-width: 600px) {
+        top: auto;
+        bottom: 1rem;
+        transform: none;
+      }
+    }
+
+    &--prev {
+      left: 1rem;
+    }
+
+    &--next {
+      right: 1rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}

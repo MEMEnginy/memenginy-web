@@ -30,7 +30,7 @@ pub fn LinkButton(
         document::Stylesheet { href: LINK_BUTTON_SCSS }
 
         Link {
-            class: "{class} inline-block rounded-full px-9 py-3.5 text-lg font-bold",
+            class: "link-button {class} inline-block rounded-full px-9 py-3.5 text-lg font-bold",
             to: if enabled { to } else { "" },
             aria_disabled: !enabled,
             {children}
