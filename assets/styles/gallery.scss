@@ -4,10 +4,20 @@
 // (`$radius`, `$border`, `$shadow-lift`). L'únic element propi és
 // l'anell amb el degradat de marca (el dels títols) en passar-hi per sobre.
 //
-// Les variables `--gallery-columns*` les posa el component amb `style`; aquí
-// només es tria quantes columnes toquen segons l'amplada de la finestra.
+// Les variables `--gallery-columns*` i `--gallery-preview-rows` les posa el
+// component amb `style`; aquí només es tria quantes columnes toquen segons
+// l'amplada de la finestra.
+//
+// Collage: columnes CSS (`column-count`) amb cada miniatura a la seva
+// proporció natural. Cap proporció es calcula ni s'emmagatzema: `<img>` fa
+// `aspect-ratio: auto <provisional>`, de manera que, un cop carregada,
+// el navegador usa la proporció real de la imatge i, abans, reserva un espai
+// provisional perquè `loading="lazy"` continuï funcionant (una imatge sense
+// carregar i sense alçada les carregaria totes alhora).
 
 $gallery-ring: 3px;
+// Proporció que s'hi reserva mentre la imatge encara no s'ha carregat.
+$gallery-placeholder-ratio: #{3} / #{2};
 $lightbox-bg: rgba($fosc, 0.94);
 $control-size: 2.75rem;
 
@@ -38,30 +48,57 @@ body:has(.gallery__lightbox[open]) {
   // ── Miniatures ────────────────────────────────────────────
 
   &__list {
-    @include column-list(var(--gallery-gap));
+    column-count: var(--gallery-cols);
+    column-gap: var(--gallery-gap);
+    // L'últim element de cada columna porta el seu marge inferior: es treu
+    // d'aquí perquè no sobri un espai sota el collage.
+    margin: 0 0 calc(-1 * var(--gallery-gap));
+    padding: 0;
+    list-style: none;
   }
 
   &__item {
-    @include column-item(var(--gallery-cols), var(--gallery-gap));
+    // Una miniatura mai es parteix entre dues columnes.
+    -webkit-column-break-inside: avoid;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin: 0 0 var(--gallery-gap);
   }
 
   // ── Previsualització (`preview_rows`) ─────────────────────
   //
-  // Les miniatures que sobren en una de les dues disposicions s'amaguen, i
-  // les de l'última fila visible s'esvaeixen de dalt a baix amb una màscara
-  // (cada una pel seu compte; com que totes fan la mateixa alçada, la fila
-  // sencera es llegeix com un sol degradat, sense dependre del color del fons).
+  // Les miniatures que sobren en una de les dues disposicions s'amaguen. Les
+  // columnes s'equilibren, així que totes acaben més o menys a la mateixa
+  // alçada: l'esvaïment és una sola màscara sobre l'últim tram de la llista
+  // (la `--gallery-preview-rows + 1`-èsima part), sense dependre del color del
+  // fons. La llista es fa una mica més ampla (farciment i marge negatiu que
+  // es compensen) perquè la màscara no retalli l'ombra de les miniatures de
+  // les vores en passar-hi per sobre.
 
-  $fade-mask: linear-gradient(to bottom, #000 0%, rgba(#000, 0.55) 45%, transparent 100%);
+  $rows: var(--gallery-preview-rows);
+  $fade-mask: linear-gradient(
+    to bottom,
+    #000 calc(100% * #{$rows} / (#{$rows} + 1)),
+    rgba(#000, 0.55) calc(100% - 55% / (#{$rows} + 1)),
+    transparent 100%
+  );
+
+  @mixin fade-list {
+    margin-top: -0.5rem;
+    margin-right: -1rem;
+    margin-left: -1rem;
+    padding: 0.5rem 1rem 0;
+    -webkit-mask-image: $fade-mask;
+    mask-image: $fade-mask;
+  }
 
   @media (max-width: #{$bp-mobile - 0.02px}) {
     &__item--hidden-narrow {
       display: none;
     }
 
-    &__item--fade-narrow {
-      -webkit-mask-image: $fade-mask;
-      mask-image: $fade-mask;
+    &__list--fade-narrow {
+      @include fade-list;
     }
   }
 
@@ -70,9 +107,8 @@ body:has(.gallery__lightbox[open]) {
       display: none;
     }
 
-    &__item--fade-wide {
-      -webkit-mask-image: $fade-mask;
-      mask-image: $fade-mask;
+    &__list--fade-wide {
+      @include fade-list;
     }
   }
 
@@ -84,7 +120,6 @@ body:has(.gallery__lightbox[open]) {
     margin: 0;
     padding: 0;
     overflow: hidden;
-    aspect-ratio: 3 / 2;
     border: 0;
     border-radius: $radius;
     background: $clar;
@@ -157,11 +192,14 @@ body:has(.gallery__lightbox[open]) {
     }
   }
 
+  // Alçada automàtica: la miniatura pren la proporció de la imatge. El
+  // `auto` de `aspect-ratio` la fa servir en tenir-la; abans de carregar,
+  // reserva la provisional.
   &__image {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    aspect-ratio: auto $gallery-placeholder-ratio;
   }
 
   // ── Visor ─────────────────────────────────────────────────

@@ -35,22 +35,35 @@ fn caption_of(image: &GalleryImage, index: usize, captions: &[(&str, &str)]) -> 
     captions
         .iter()
         .find(|(name, _)| *name == image.name)
-        .map_or_else(|| format!("Foto {}", index + 1), |(_, text)| (*text).to_string())
+        .map_or_else(
+            || format!("Foto {}", index + 1),
+            |(_, text)| (*text).to_string(),
+        )
 }
 
-/// Galeria d'imatges: miniatures en graella que s'amplien en un visor a
+/// Galeria d'imatges: miniatures en collage que s'amplien en un visor a
 /// pantalla completa (fletxes, teclat i tancament amb `Esc` o tocant el
 /// fons). Mostra totes les imatges de la carpeta `assets/{folder}/`, que
 /// `build.rs` ha de tenir a `GALLERY_DIRS`.
 ///
+/// Les miniatures conserven la proporció natural de cada imatge i es
+/// reparteixen en columnes (estil «masonry») sense forats entre elles. La
+/// proporció no es coneix ni es calcula enlloc: el navegador la treu de la
+/// pròpia imatge (`aspect-ratio: auto`), i mentre es descarrega s'hi reserva
+/// un espai provisional (vegeu `gallery.scss`). Les imatges van omplint les
+/// columnes de dalt a baix, de manera que el DOM i el visor segueixen
+/// l'ordre natural dels fitxers.
+///
 /// * `folder`: ruta de la carpeta dins `assets/` (`"lescola"`).
 /// * `captions`: peus de foto `(nom del fitxer sense extensió, text)`. Fan de
 ///   text alternatiu de la miniatura i surten sota la foto al visor.
-/// * `columns` / `mobile_columns`: miniatures per fila a partir de 600px
-///   d'amplada i per sota. L'última fila, si no s'omple, queda centrada.
+/// * `columns` / `mobile_columns`: columnes del collage a partir de 600px
+///   d'amplada i per sota.
 /// * `preview_rows`: si és més gran que 0, només es dibuixen les miniatures
-///   de les primeres `preview_rows` files, més una fila addicional que es va
-///   esvaint cap avall per convidar a veure'n més. El visor continua sent
+///   de les primeres `preview_rows` «files» (`preview_rows * columns`
+///   imatges), més una fila addicional que es va esvaint cap avall per
+///   convidar a veure'n més. Com que les alçades varien, l'esvaïment
+///   s'aplica a l'últim tram de tot el collage, no imatge per imatge. El visor continua sent
 ///   ple: s'hi poden recórrer totes les imatges de la carpeta. `0` (per
 ///   defecte) mostra la galeria sencera.
 ///
@@ -88,7 +101,9 @@ pub fn Gallery(
     // Següent (+1) o anterior (-1), amb tornada al principi / final.
     let mut step = move |delta: isize| {
         if let Some(i) = open() {
-            open.set(Some((i as isize + delta).rem_euclid(total.max(1) as isize) as usize));
+            open.set(Some(
+                (i as isize + delta).rem_euclid(total.max(1) as isize) as usize
+            ));
         }
     };
 
@@ -101,8 +116,9 @@ pub fn Gallery(
 
     // Mode previsualització: es dibuixen `rows + 1` files (l'última, esvaïda)
     // i, com que el nombre de columnes canvia amb l'amplada, cada miniatura
-    // porta classes que diuen en quina de les dues disposicions es veu i si hi
-    // cau a l'última fila.
+    // porta classes que diuen en quina de les dues disposicions s'amaga, i la
+    // llista en quines s'ha d'esvair per sota (només si hi ha més imatges de
+    // les que es veuen sense esvaïment).
     let preview_rows = usize::from(preview_rows);
     let (wide, narrow) = (usize::from(columns), usize::from(mobile_columns));
     let shown = if preview_rows == 0 {
@@ -117,27 +133,40 @@ pub fn Gallery(
                 let visible = (preview_rows + 1) * cols;
                 if i >= visible {
                     class.push_str(&format!(" gallery__item--hidden-{layout}"));
-                } else if i >= preview_rows * cols && total > preview_rows * cols {
-                    class.push_str(&format!(" gallery__item--fade-{layout}"));
                 }
             }
         }
         class
     };
+    let mut list_class = String::from("gallery__list");
+    if preview_rows > 0 {
+        for (layout, cols) in [("wide", wide), ("narrow", narrow)] {
+            if total > preview_rows * cols {
+                list_class.push_str(&format!(" gallery__list--fade-{layout}"));
+            }
+        }
+    }
 
     let thumbs: Vec<(usize, GalleryImage, String, String)> = images
         .iter()
         .enumerate()
         .take(shown)
-        .map(|(i, image)| (i, image.clone(), caption_of(image, i, captions), thumb_class(i)))
+        .map(|(i, image)| {
+            (
+                i,
+                image.clone(),
+                caption_of(image, i, captions),
+                thumb_class(i),
+            )
+        })
         .collect();
 
     rsx! {
         document::Stylesheet { href: GALLERY_SCSS }
         div {
             class: "gallery",
-            style: "--gallery-columns: {columns}; --gallery-columns-mobile: {mobile_columns};",
-            ul { class: "gallery__list",
+            style: "--gallery-columns: {columns}; --gallery-columns-mobile: {mobile_columns}; --gallery-preview-rows: {preview_rows};",
+            ul { class: "{list_class}",
                 for (i, image, caption, class) in thumbs {
                     li { key: "{image.src}", class: "{class}",
                         button {
