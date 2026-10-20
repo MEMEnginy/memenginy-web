@@ -7,7 +7,6 @@ use crate::{
         link_button::{LinkButton, LinkButtonColor},
         news_post::PostGrid,
         panel_grid::{Panel, PanelGrid, VerticalSide},
-        sponsor_grid::SponsorGrid,
         title::{SubsecTitle, Title},
     },
     views::Sponsors2026,

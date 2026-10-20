@@ -166,9 +166,9 @@ pub fn Gallery(
         div {
             class: "gallery",
             style: "--gallery-columns: {columns}; --gallery-columns-mobile: {mobile_columns}; --gallery-preview-rows: {preview_rows};",
-            ul { class: "{list_class}",
+            ul { class: list_class,
                 for (i, image, caption, class) in thumbs {
-                    li { key: "{image.src}", class: "{class}",
+                    li { key: "{image.src}", class,
                         button {
                             class: "gallery__thumb",
                             r#type: "button",
@@ -177,7 +177,7 @@ pub fn Gallery(
                             img {
                                 class: "gallery__image",
                                 src: "{image.src}",
-                                alt: "{caption}",
+                                alt: caption,
                                 loading: "lazy",
                                 decoding: "async",
                             }
@@ -186,7 +186,7 @@ pub fn Gallery(
                 }
             }
             dialog {
-                id: "{dialog_id}",
+                id: dialog_id,
                 class: "gallery__lightbox",
                 "aria-label": "Galeria de fotos",
                 // `Esc` tanca el `<dialog>` per si sol; aquí només se'n
@@ -203,7 +203,7 @@ pub fn Gallery(
                     {
                         let i = i.min(total - 1);
                         let current = &images[i];
-                        let caption = caption_of(current, i, captions);
+                        let caption = &caption_of(current, i, captions);
                         rsx! {
                             // El fons tanca el visor; la foto i els botons hi van per sobre.
                             div { class: "gallery__backdrop", onclick: move |_| open.set(None) }
@@ -212,9 +212,9 @@ pub fn Gallery(
                                     key: "{current.src}",
                                     class: "gallery__full",
                                     src: "{current.src}",
-                                    alt: "{caption}",
+                                    alt: caption.clone(),
                                 }
-                                figcaption { class: "gallery__caption", "{caption}" }
+                                figcaption { class: "gallery__caption", {caption.clone()} }
                             }
                             p { class: "gallery__counter", "aria-live": "polite", "{i + 1} / {total}" }
                             button {
