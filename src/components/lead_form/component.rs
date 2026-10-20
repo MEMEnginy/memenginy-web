@@ -81,7 +81,7 @@ pub fn LeadFormSection() -> Element {
                 p { class: "lead-form__sent-title", "Rebut!" }
                 p {
                     "Et passem el dossier de la 13a edició i et contactem des de "
-                    a { href: "mailto:{LEADS_INBOX}", "{LEADS_INBOX}" }
+                    a { href: "mailto:{LEADS_INBOX}", {LEADS_INBOX} }
                     "."
                 }
             }
@@ -111,6 +111,7 @@ pub fn LeadFormSection() -> Element {
                     field: Field::Company,
                     label: "Empresa",
                     autocomplete: "organization",
+                    placeholder: "Agencia Espacial Europea",
                     value: values.company,
                     error: error(Field::Company),
                     oninput: move |v: String| edit(Field::Company, &|f| f.company = v.clone()),
@@ -119,6 +120,7 @@ pub fn LeadFormSection() -> Element {
                     field: Field::Name,
                     label: "Nom i cognoms",
                     autocomplete: "name",
+                    placeholder: "Sara García Alonso",
                     value: values.name,
                     error: error(Field::Name),
                     oninput: move |v: String| edit(Field::Name, &|f| f.name = v.clone()),
@@ -128,6 +130,7 @@ pub fn LeadFormSection() -> Element {
                     label: "Correu",
                     kind: "email",
                     autocomplete: "email",
+                    placeholder: "Sara.García@esa.eu",
                     value: values.email,
                     error: error(Field::Email),
                     oninput: move |v: String| edit(Field::Email, &|f| f.email = v.clone()),
@@ -135,6 +138,7 @@ pub fn LeadFormSection() -> Element {
                 TextField {
                     field: Field::Phone,
                     label: "Telèfon",
+                    placeholder: "644 18 03 27",
                     optional: true,
                     kind: "tel",
                     autocomplete: "tel",
@@ -185,6 +189,7 @@ pub fn LeadFormSection() -> Element {
                     rows: 4,
                     maxlength: 2000,
                     value: values.message,
+                    placeholder: "M'agradaria saber si...",
                     aria_invalid: error(Field::Message).is_some(),
                     aria_describedby: error(Field::Message).map(|_| error_id(Field::Message)),
                     oninput: move |e: FormEvent| edit(Field::Message, &|f| f.message = e.value()),
