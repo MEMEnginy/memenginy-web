@@ -123,6 +123,11 @@ fn Home() -> Element {
                 }
             }
         }
+        section { class: "section",
+            SubsecTitle { title: "Els nostres patrocinadors de 2026",
+                Sponsors2026 {}
+            }
+        }
     }
 }
 

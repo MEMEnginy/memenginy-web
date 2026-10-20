@@ -8,8 +8,9 @@ mod hub;
 mod lescola;
 mod news_post;
 mod novetats;
+mod sponsors;
 
 pub use self::{
     activitats::*, conferencies::*, empreses::*, faqs::*, galeria::*, hero::*, hub::*, lescola::*,
-    news_post::*, novetats::*,
+    news_post::*, novetats::*, sponsors::*,
 };
