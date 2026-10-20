@@ -10,7 +10,7 @@ pub fn Conferencies() -> Element {
             Title { title: "Conferències" }
             ComingSoon {
                 text: "Estem preparant el programa de conferències de la MEMEnginy 2027. \
-                       Mentrestant, pots seguir les novetats.",
+                       Mentrestant, pots seguir nostres les novetats.",
                 LinkButton { to: Route::Novetats {}, "Veure les novetats" }
             }
         }

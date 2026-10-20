@@ -1,8 +1,13 @@
 use dioxus::prelude::*;
 
-use crate::components::{
-    panel_grid::{Panel, PanelGrid, VerticalSide},
-    title::{SubsecTitle, Title},
+use crate::{
+    components::{
+        coming_soon::ComingSoon,
+        link_button::LinkButton,
+        panel_grid::{Panel, PanelGrid, VerticalSide},
+        title::{SubsecTitle, Title},
+    },
+    Route,
 };
 
 const PONENCIES: Asset = asset!("/assets/ponencies.webp");
@@ -21,6 +26,11 @@ pub fn Activitats() -> Element {
                     top: Panel::new(ESCAPE_ROOM, "Escape Room"),
                     bottom: Panel::new(WORKSHOPS, "Workshops"),
                 }
+            }
+            ComingSoon {
+                text: "Estem preparant el programa de conferències de la MEMEnginy 2027. \
+                       Mentrestant, pots seguir nostres les novetats.",
+                LinkButton { to: Route::Novetats {}, "Veure les novetats" }
             }
         }
     }

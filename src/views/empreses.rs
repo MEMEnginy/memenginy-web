@@ -35,7 +35,9 @@ pub fn Empreses() -> Element {
             Title { title: "Per què no hi podeu faltar",
                 p {
                     "La MEMEnginy és el congrés capdavanter: ser-hi no és opcional. \
-                     Escriu-nos a "
+                     Fes el "
+                    Link { to: "#formulari", strong { "nostre formulari" } }
+                    " o escriu-nos a "
                     Link { to: MAILTO_LINK.to_string(), strong { "empresas@memenginy.cat" } }
                     "."
                 }
@@ -91,7 +93,7 @@ pub fn Empreses() -> Element {
                 SubsecTitle { title: "Vols més informació?",
                     div { class: "body empreses-form__intro",
                         p {
-                            "Hi ha diferents nivells de participació (Platí, Or, Plata i Pimes). \
+                            "Hi ha diferents nivells de participació (Platí, Or, Plata i PIMES). \
                              Omple el formulari i t'enviem el dossier amb el detall."
                         }
                         ul {
