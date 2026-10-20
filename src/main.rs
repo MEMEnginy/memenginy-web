@@ -19,7 +19,9 @@ use views::*;
 
 use crate::components::gallery::Gallery;
 use crate::components::link_button::LinkButton;
+use crate::components::news_post::{PostGrid, NEWS_POST_STYLE};
 use crate::components::title::SubsecTitle;
+use crate::data::news_post::list_posts;
 
 #[derive(Debug, Clone, Routable, PartialEq)]
 #[rustfmt::skip]
@@ -95,6 +97,19 @@ fn Home() -> Element {
             Countdown { target: &EVENT_START }
         }
         section { class: "section",
+            document::Stylesheet { href: NEWS_POST_STYLE }
+            SubsecTitle { title: "Novetats",
+                // Així no perdem tota la pàgina d'inici mentre carreguen.
+                SuspenseBoundary {
+                    fallback: |_| rsx! {},
+                    LatestPosts {}
+                }
+                div { class: "news-more",
+                    LinkButton { to: Route::Novetats {}, "Veure totes les novetats" }
+                }
+            }
+        }
+        section { class: "section",
             SubsecTitle { title: "Galeria",
                 // Només les primeres files, la darrera esvaïda; el visor
                 // funciona igual que a la galeria completa.
@@ -108,6 +123,30 @@ fn Home() -> Element {
                 }
             }
         }
+    }
+}
+
+/// Les dues novetats més recents, amb les mateixes targetes que la llista
+/// completa de `Novetats`.
+#[component]
+fn LatestPosts() -> Element {
+    let slugs = use_server_future(list_posts)?;
+
+    match slugs() {
+        Some(Ok(slugs)) if slugs.is_empty() => rsx! {
+            p { class: "status-text", "Encara no hi ha cap novetat." }
+        },
+        Some(Ok(slugs)) => {
+            // `list_posts` ja ordena de més nou a més antic.
+            let latest: std::sync::Arc<[String]> = slugs.iter().take(2).cloned().collect();
+            rsx! {
+                PostGrid { slugs: latest }
+            }
+        }
+        Some(Err(_)) => rsx! {
+            p { class: "status-text", "No s'han pogut carregar les novetats." }
+        },
+        None => VNode::empty(),
     }
 }
 

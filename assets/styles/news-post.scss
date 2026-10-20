@@ -263,3 +263,10 @@ $tablet-breakpoint: 960px;
     margin-top: auto;
   }
 }
+
+// Botó sota les darreres novetats de la pàgina d'inici, centrat.
+.news-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
