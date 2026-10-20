@@ -1,0 +1,42 @@
+/* Textarea: mateix aspecte que `Input`. Les variants (`data-style`) es
+ * mantenen per compatibilitat, però totes es veuen igual. */
+.dx-textarea {
+  width: 100%;
+  min-height: 6rem;
+  box-sizing: border-box;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgb(210, 210, 215);
+  border-radius: 8px;
+  margin: 0;
+  background: #fff;
+  color: rgb(34, 34, 34);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dx-textarea::placeholder {
+  color: rgb(170, 170, 170);
+}
+
+.dx-textarea:hover:not(:disabled, :focus) {
+  border-color: rgb(170, 170, 180);
+}
+
+.dx-textarea:focus {
+  border-color: rgb(153, 68, 255);
+  box-shadow: 0 0 0 3px rgba(153, 68, 255, 0.18);
+  outline: none;
+}
+
+.dx-textarea:disabled {
+  background: rgb(238, 238, 238);
+  color: rgb(136, 136, 136);
+  cursor: not-allowed;
+}
+
+.dx-textarea[aria-invalid="true"] {
+  border-color: rgb(200, 30, 60);
+}

@@ -1,0 +1,175 @@
+// Formulari de petició d'informació (`components::lead_form`). Els camps
+// en si (Input, Textarea, ToggleGroup, Checkbox, Button) porten l'estil dels
+// seus components, a `src/components/*/style.css`; aquí hi ha la disposició
+// i els detalls propis del formulari.
+@import "./shared.scss";
+
+$error: rgb(200, 30, 60);
+
+.lead-form {
+  @include card;
+  position: relative;
+  padding: 2rem 1.75rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  color: $fosc;
+
+  @media (max-width: $bp-mobile) {
+    padding: 1.5rem 1rem 1.25rem;
+  }
+
+  // Franja amb el degradat de marca a dalt de la targeta (la vora
+  // arrodonida la retalla el `overflow: hidden` de `card`).
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 5px;
+    background: degradat(4);
+  }
+}
+
+// Dues columnes a l'ordinador, una al mòbil.
+.lead-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem $grid-gap-wide;
+
+  @media (max-width: $bp-mobile) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lead-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.lead-form__field--wide {
+  grid-column: 1 / -1;
+}
+
+.lead-form__legend {
+  color: $fosc;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.lead-form__optional {
+  color: $gris;
+  font-weight: 400;
+}
+
+// «Què t'interessa?»: caselles en forma de pastilla.
+.lead-form__interests {
+  border: 0;
+  margin: 0;
+  padding: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.lead-form__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+
+  button {
+    margin-top: 0.1rem;
+  }
+
+  // Text normal, no en negreta com les etiquetes dels camps.
+  label {
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  a {
+    @include text-link;
+  }
+}
+
+.lead-form__error {
+  margin: 0;
+  color: $error;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+// Honeypot: fora de la pantalla (no `display: none`, que alguns bots
+// detecten).
+.lead-form__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.lead-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+// Botó d'enviar: el `Button` primari, en pastilla i amb el degradat de
+// marca. Per atribut (`data-style`), perquè la classe del component té un
+// nom generat.
+.lead-form__actions button[data-style="primary"] {
+  height: auto;
+  padding: 0.875rem 2.25rem;
+  border-radius: 999px;
+  background: degradat(4);
+  font-size: 1.125rem;
+  font-weight: 700;
+  transition: filter 0.2s ease, transform 0.2s ease;
+
+  &:not(:disabled):hover {
+    background: degradat(4);
+    filter: brightness(0.9);
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: $bp-mobile) {
+    width: 100%;
+  }
+}
+
+.lead-form__status {
+  margin: 0;
+  color: $error;
+  font-weight: 600;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// Confirmació, en lloc del formulari un cop enviat.
+.lead-form--sent {
+  gap: 0.5rem;
+  border-color: rgba($lila-pissarra, 0.35);
+  background: rgba($lila-pissarra, 0.05);
+
+  p {
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  a {
+    @include text-link;
+  }
+}
+
+.lead-form__sent-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: $lila-pissarra;
+}

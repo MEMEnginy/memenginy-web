@@ -3567,6 +3567,7 @@ dependencies = [
  "markdown",
  "quick_cache",
  "serde",
+ "serde_json",
  "tokio",
  "yaml_serde",
 ]

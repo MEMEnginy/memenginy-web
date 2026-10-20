@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 
 use crate::{
     components::{
-        link_button::{LinkButton, LinkButtonColor},
+        lead_form::LeadFormSection,
         news_post::PostGrid,
         panel_grid::{Panel, PanelGrid, VerticalSide},
         title::{SubsecTitle, Title},
@@ -13,6 +13,10 @@ use crate::{
 };
 
 const EMPRESES_STYLE: Asset = asset!("/assets/styles/empreses.scss");
+// El mateix full que carrega `LinkButton`, per al botó flotant.
+const LINK_BUTTON_STYLE: Asset = asset!("/assets/styles/link-button.scss");
+// Amaga el botó flotant mentre el formulari ja es veu.
+const LEAD_FORM_VISIBILITY_JS: Asset = asset!("/assets/scripts/lead-form-visibility.js");
 const MAILTO_LINK: &str = "mailto:empresas@memenginy.cat?subject=Atendre%20MEMEnginy%202027";
 
 // Quan tinguis les imatges, descomenta això i els `PanelGrid` de sota:
@@ -83,13 +87,33 @@ pub fn Empreses() -> Element {
                     bottom: Panel::new(WORKSHOPS, "Workshops"),
                 }
             }
+            div { id: "formulari", class: "empreses-form",
+                SubsecTitle { title: "Vols més informació?",
+                    div { class: "body empreses-form__intro",
+                        p {
+                            "Hi ha diferents nivells de participació (Platí, Or, Plata i Pimes). \
+                             Omple el formulari i t'enviem el dossier amb el detall."
+                        }
+                        ul {
+                            li { strong { "Novembre de 2026:" } " s'obre la reserva d'estands." }
+                            li { strong { "Dijous 18 de març de 2027:" } " MEMEnginy a l'Escola d'Enginyeria." }
+                        }
+                    }
+                }
+                LeadFormSection {}
+            }
             SubsecTitle { title: "Els nostres sponsors de 2026 — sereu el següent?",
                 Sponsors2026 {}
             }
+            // Baixa al formulari. És un `a` normal i no un `LinkButton`: el
+            // `Link` del router podria tractar `#formulari` com una ruta i
+            // canviar de pàgina en lloc de desplaçar-se.
             div { class: "patrocini-fab",
-                LinkButton {
-                    to: MAILTO_LINK,
-                    color: LinkButtonColor::Secondari,
+                document::Stylesheet { href: LINK_BUTTON_STYLE }
+                document::Script { src: LEAD_FORM_VISIBILITY_JS, defer: true }
+                a {
+                    class: "link-button link-button-2 inline-block rounded-full px-9 py-3.5 text-lg font-bold",
+                    href: "#formulari",
                     "Contacta'ns!"
                 }
             }

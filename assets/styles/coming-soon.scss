@@ -1,0 +1,52 @@
+// Bloc «Pròximament» (`components::coming_soon`).
+@import "./shared.scss";
+
+.coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0 5rem;
+  text-align: center;
+}
+
+.coming-soon__image {
+  width: min(100%, 360px);
+  height: auto;
+  margin-bottom: 1.5rem;
+  // El camaleó es gronxa una mica; qui té les animacions reduïdes el veu quiet.
+  animation: coming-soon-sway 4s ease-in-out infinite;
+  transform-origin: 60% 90%;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes coming-soon-sway {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-1.5deg) translateY(-6px);
+  }
+}
+
+// Amb el degradat de marca, com el títol de la pàgina.
+.coming-soon__title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 800;
+  background: degradat(2);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.coming-soon__text {
+  max-width: 34rem;
+  margin: 0; // si hi ha botó a sota, l'espai el posa `link-button.scss`
+  color: $text-fosc;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
