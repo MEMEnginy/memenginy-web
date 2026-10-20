@@ -16,6 +16,11 @@
     margin-top: 2.5rem;
   }
 
+  // dirty. idc
+  h2 + div > & {
+    margin-top: 2.5rem;
+  }
+
   &__label {
     margin: 0 0 1.25rem;
     color: $text-fosc;
