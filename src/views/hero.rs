@@ -8,6 +8,8 @@ use crate::components::link_button::{LinkButton, LinkButtonColor};
 ///
 /// Place `hero.css` and `hero.jpg` in your project's `assets/` folder.
 const HERO_SCSS: Asset = asset!("/assets/styles/hero.scss");
+/// Writes the scroll offset to `--hero-scroll` so the CSS can parallax the image.
+const HERO_PARALLAX_JS: Asset = asset!("/assets/scripts/hero-parallax.js");
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Cta {
@@ -30,13 +32,17 @@ pub fn Hero(
 ) -> Element {
     rsx! {
         document::Stylesheet { href: HERO_SCSS }
+        document::Script { src: HERO_PARALLAX_JS, defer: true }
 
-        section { class: "hero relative flex min-h-[28rem] items-center overflow-hidden bg-slate-900 text-white",
-            img {
-                class: "absolute inset-0 h-full w-full object-cover object-bottom",
-                src: "{image}",
-                alt: &image_alt,
-                "aria-hidden": if image_alt.is_empty() { "true" },
+        section { class: "hero relative flex min-h-[28rem] items-center overflow-hidden text-white",
+            // Moves at a different speed than the page (see hero-parallax.js).
+            div { class: "hero__bg absolute inset-0",
+                img {
+                    class: "h-full w-full object-cover object-bottom",
+                    src: "{image}",
+                    alt: &image_alt,
+                    "aria-hidden": if image_alt.is_empty() { "true" },
+                }
             }
             div { class: "hero__overlay absolute inset-0" }
 

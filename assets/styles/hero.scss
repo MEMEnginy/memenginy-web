@@ -42,4 +42,34 @@
       rgba(15, 23, 42, 0.2) 100%
     );
   }
+
+  // ── Scroll effect ────────────────────────────────────────────────────────
+  // `--hero-scroll` (px scrolled, set by hero-parallax.js) drives everything.
+
+  // The image drifts down at 40% of the scroll speed, so on screen it moves
+  // up at only 60% of the page speed. It is also scaled a little so the
+  // movement never exposes an edge. No script = no movement, still looks fine.
+  &__bg {
+    transform: translate3d(0, calc(var(--hero-scroll, 0) * 0.4px), 0) scale(1.08);
+    transform-origin: center bottom;
+    will-change: transform;
+  }
+
+  // The text leaves slightly faster than the page and fades out.
+  &__content {
+    transform: translate3d(0, calc(var(--hero-scroll, 0) * -0.15px), 0);
+    opacity: calc(1 - var(--hero-scroll, 0) / var(--hero-height, 800) * 1.1);
+    will-change: transform, opacity;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__bg,
+    &__content {
+      transform: none;
+      opacity: 1;
+    }
+    &__bg {
+      transform: scale(1.08);
+    }
+  }
 }
