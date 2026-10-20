@@ -26,13 +26,13 @@ fn AllPostsGrid() -> Element {
 
     match slugs() {
         Some(Ok(slugs)) if slugs.is_empty() => rsx! {
-            p { class: "news-post__status-text", "Encara no hi ha cap novetat." }
+            p { class: "status-text", "Encara no hi ha cap novetat." }
         },
         Some(Ok(slugs)) => rsx! {
             PostGrid { slugs }
         },
         Some(Err(_)) => rsx! {
-            p { class: "news-post__status-text", "No s'han pogut carregar les novetats." }
+            p { class: "status-text", "No s'han pogut carregar les novetats." }
         },
         // Unreachable after the `?` above, but `Resource` still yields an `Option`.
         None => VNode::empty(),

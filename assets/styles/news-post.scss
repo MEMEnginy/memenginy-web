@@ -1,35 +1,12 @@
-@import "./meme-de-idcorp.scss";
+@import "./shared.scss";
 
-// Mateixa columna, ritme i paleta que `faqs.scss`: títol amb degradat,
-// accent `$lila-pissarra`, targetes amb vora `$clar` i cantonades de 12px.
+// Pàgines de novetats: article (`.news-post`) i llista (`.news-list`).
+// El cos de l'article (`.body`), la portada (`.cover`) i els missatges
+// d'estat (`.status-text`) són a `main.scss`, perquè també els fan servir
+// altres vistes. Aquí només hi ha el que és propi de les novetats.
 
-$post-radius: 12px;
-$list-width: 1200px;
-$grid-gap: 1.5rem;
 $grid-columns: 3;
-// Farciment horitzontal d'una `.section` (vegeu `main.scss`).
-$page-padding: 1.25rem;
-
-// La imatge es veu sencera (`contain`) i la mateixa imatge, difuminada,
-// omple els costats, així serveix qualsevol proporció sense retallar.
-// L'element ha de tenir `--cover: url(...)` a l'estil inline.
-@mixin cover-backdrop {
-  position: relative;
-  overflow: hidden;
-  background: $clar;
-  isolation: isolate;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--cover) center / cover no-repeat;
-    filter: blur(24px) saturate(1.2);
-    opacity: 0.55;
-    transform: scale(1.2);
-  }
-}
+$tablet-breakpoint: 960px;
 
 // Les dues vistes són `.section` normals (amplada, marges i color vénen de
 // `main.scss`; la capçalera, del component `Title`). Aquí només hi ha el que
@@ -47,22 +24,20 @@ $page-padding: 1.25rem;
 
 .section.news-list {
   --title-gap: 0;
-  max-width: $list-width;
+  max-width: $page-width-wide;
 }
 
 .news-post {
   // ── Capçalera ─────────────────────────────────────────────
 
+  // El color, el pes i el subratllat en passar-hi per sobre vénen de
+  // l'enllaç global (`main.scss`).
   &__back {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     margin-bottom: 1.5rem;
-    color: $lila-pissarra;
-    font-weight: 600;
-    text-decoration: none;
 
-    &:hover,
     &:focus-visible {
       text-decoration: underline;
     }
@@ -70,17 +45,13 @@ $page-padding: 1.25rem;
 
   // Mateixa etiqueta que els títols de secció de les FAQs.
   &__category {
+    @include eyebrow(0.75rem);
     display: block;
     width: fit-content;
     margin: 0 0 0.9rem;
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
     background: rgba($lila-pissarra, 0.1);
-    color: $lila-pissarra;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
   }
 
   &__category--compact {
@@ -131,220 +102,20 @@ $page-padding: 1.25rem;
   &__avatar {
     width: 2rem;
     height: 2rem;
-    border: 1px solid $clar;
+    border: $border;
     border-radius: 50%;
     object-fit: cover;
     background: #fff;
   }
 
-  // ── Portada i vídeo ───────────────────────────────────────
-
-  &__cover {
-    @include cover-backdrop;
-    margin: 0 0 2.25rem;
-    border: 1px solid $clar;
-    border-radius: $post-radius;
-
-    img {
-      display: block;
-      width: auto;
-      max-width: 100%;
-      height: auto;
-      max-height: 26rem;
-      margin: 0 auto;
-      object-fit: contain;
-    }
-  }
+  // ── Vídeo ─────────────────────────────────────────────────
 
   &__video {
     display: block;
     width: 100%;
     margin: 0 0 2.25rem;
-    border-radius: $post-radius;
+    border-radius: $radius;
     background: $fosc;
-  }
-
-  // ── Cos de l'article (HTML generat a partir del markdown) ──
-
-  &__body {
-    font-size: 1.05rem;
-    line-height: 1.75;
-    color: $text-fosc;
-    overflow-wrap: anywhere;
-    text-align: justify;
-    text-justify: auto;
-    hyphens: auto;
-
-    > :first-child {
-      margin-top: 0;
-    }
-
-    > :last-child {
-      margin-bottom: 0;
-    }
-
-    p,
-    ul,
-    ol,
-    blockquote,
-    pre,
-    table,
-    figure {
-      margin: 0 0 1.25rem;
-    }
-
-    strong {
-      color: $fosc;
-      font-weight: 700;
-    }
-
-    // Moltes notícies obren amb un paràgraf tot en negreta que fa de
-    // entradeta: el destaquem una mica.
-    > p:first-child:has(> strong:only-child) {
-      font-size: 1.2rem;
-      line-height: 1.6;
-      color: $fosc;
-      padding-bottom: 1.25rem;
-      margin-bottom: 1.75rem;
-      border-bottom: 1px solid $clar;
-    }
-
-    h2,
-    h3,
-    h4 {
-      color: $fosc;
-      line-height: 1.25;
-      margin: 2.25rem 0 0.75rem;
-    }
-
-    h2 {
-      font-size: 1.6rem;
-      font-weight: 800;
-    }
-
-    h3 {
-      font-size: 1.3rem;
-      font-weight: 700;
-    }
-
-    h4 {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    // Enllaços: igual que a les respostes de les FAQs.
-    a {
-      color: $lila-pissarra;
-      text-decoration: none;
-      border-bottom: 1px solid rgba($lila-pissarra, 0.35);
-      font-weight: 600;
-
-      &:hover,
-      &:focus-visible {
-        border-bottom-color: $lila-pissarra;
-      }
-
-      strong {
-        color: inherit;
-        font-weight: inherit;
-      }
-    }
-
-    ul,
-    ol {
-      padding-left: 1.5rem;
-    }
-
-    li {
-      margin: 0.4rem 0;
-
-      &::marker {
-        color: $lila-pissarra;
-      }
-
-      > p {
-        margin-bottom: 0.5rem;
-      }
-
-      &:before {
-        content: "• "
-      }
-    }
-
-    img {
-      display: block;
-      max-width: 100%;
-      height: auto;
-      margin: 1.75rem auto;
-      border: 1px solid $clar;
-      border-radius: $post-radius;
-    }
-
-    blockquote {
-      padding: 0.9rem 1.25rem;
-      border-left: 4px solid $lila-pissarra;
-      border-radius: 0 $post-radius $post-radius 0;
-      background: rgba($lila-pissarra, 0.06);
-      color: $fosc;
-
-      > :last-child {
-        margin-bottom: 0;
-      }
-    }
-
-    hr {
-      margin: 2.25rem 0;
-      border: 0;
-      border-top: 1px solid $clar;
-    }
-
-    code {
-      padding: 0.1em 0.35em;
-      border-radius: 6px;
-      background: $clar;
-      color: $fosc;
-      font-size: 0.9em;
-    }
-
-    pre {
-      overflow-x: auto;
-      padding: 1rem 1.25rem;
-      border: 1px solid $clar;
-      border-radius: $post-radius;
-      background: #fafafa;
-
-      code {
-        padding: 0;
-        background: none;
-      }
-    }
-
-    // Taules (GFM): desplaçables en horitzontal si no hi caben.
-    table {
-      display: block;
-      overflow-x: auto;
-      border-collapse: collapse;
-      font-size: 0.95rem;
-    }
-
-    th,
-    td {
-      padding: 0.6rem 0.9rem;
-      border: 1px solid $clar;
-    }
-
-    th {
-      background: rgba($lila-pissarra, 0.06);
-      color: $fosc;
-      font-weight: 700;
-    }
-  }
-
-  // ── Estats de càrrega i d'error ───────────────────────────
-
-  &__status-text {
-    margin: 0;
-    color: $text-fosc;
   }
 }
 
@@ -354,17 +125,17 @@ $page-padding: 1.25rem;
 // `flex-grow`), les targetes de l'última fila no s'estiren.
 //
 // La graella es dimensiona ella sola, sense dependre de l'amplada del pare:
-// fa l'amplada de la columna de Novetats (`.section.news-list`: `$list-width`
+// fa l'amplada de la columna de Novetats (`.section.news-list`: `$page-width-wide`
 // menys el farciment, o tota la pantalla menys el farciment si és més estreta)
 // i es centra respecte al pare. Així les targetes surten igual a qualsevol
 // secció, també dins d'una `.section` de 820px. Suposa que el pare està
 // centrat a la pàgina, com ho estan totes les `.section`.
 .news-grid {
-  --news-grid-width: calc(min(100vw, #{$list-width}) - 2 * #{$page-padding});
+  --news-grid-width: calc(min(100vw, #{$page-width-wide}) - 2 * #{$page-padding});
 
   display: flex;
   flex-wrap: wrap;
-  gap: $grid-gap;
+  gap: $grid-gap-wide;
   box-sizing: border-box;
   width: var(--news-grid-width);
   margin-inline: calc((100% - var(--news-grid-width)) / 2);
@@ -376,14 +147,14 @@ $page-padding: 1.25rem;
   }
 
   > .news-card {
-    flex: 0 1 calc((100% - #{$grid-columns - 1} * #{$grid-gap}) / #{$grid-columns});
+    flex: 0 1 calc((100% - #{$grid-columns - 1} * #{$grid-gap-wide}) / #{$grid-columns});
     min-width: 0;
 
-    @media (max-width: 960px) {
-      flex-basis: calc((100% - #{$grid-gap}) / 2);
+    @media (max-width: $tablet-breakpoint) {
+      flex-basis: calc((100% - #{$grid-gap-wide}) / 2);
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: $bp-mobile) {
       flex-basis: 100%;
     }
   }
@@ -399,14 +170,11 @@ $page-padding: 1.25rem;
 // ── Targeta d'un article ────────────────────────────────────
 
 .news-card {
+  @include card;
   box-sizing: border-box;
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border: 1px solid $clar;
-  border-radius: $post-radius;
-  background: $bg;
   transition:
     border-color 0.2s,
     box-shadow 0.2s,
@@ -414,9 +182,8 @@ $page-padding: 1.25rem;
 
   &:hover,
   &:has(a:focus-visible) {
+    @include lifted;
     border-color: rgba($lila-pissarra, 0.5);
-    box-shadow: 0 6px 22px rgba($lila-pissarra, 0.12);
-    transform: translateY(-2px);
   }
 
   &:has(a:focus-visible) {
@@ -437,7 +204,7 @@ $page-padding: 1.25rem;
     @include cover-backdrop;
     aspect-ratio: 16 / 9;
     margin: 0;
-    border-bottom: 1px solid $clar;
+    border-bottom: $border;
 
     img {
       display: block;

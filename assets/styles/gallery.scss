@@ -1,16 +1,13 @@
-@import "./meme-de-idcorp.scss";
+@import "./shared.scss";
 
-// Mateixa família visual que `news-post.scss` i `panel-grid.scss`: cantonades
-// de 12px, vora `$clar` i ombra lila a les targetes. L'únic element propi és
+// Mateixa família visual que les targetes de novetats i `panel-grid.scss`
+// (`$radius`, `$border`, `$shadow-lift`). L'únic element propi és
 // l'anell amb el degradat de marca (el dels títols) en passar-hi per sobre.
 //
 // Les variables `--gallery-columns*` les posa el component amb `style`; aquí
 // només es tria quantes columnes toquen segons l'amplada de la finestra.
 
-$gallery-radius: 12px;
 $gallery-ring: 3px;
-$gallery-gap: 0.75rem;
-$gallery-gap-wide: 1.5rem;
 $lightbox-bg: rgba($fosc, 0.94);
 $control-size: 2.75rem;
 
@@ -31,34 +28,21 @@ body:has(.gallery__lightbox[open]) {
 
 .gallery {
   --gallery-cols: var(--gallery-columns-mobile);
-  --gallery-gap: #{$gallery-gap};
+  --gallery-gap: #{$grid-gap};
 
-  @media (min-width: 600px) {
+  @media (min-width: $bp-mobile) {
     --gallery-cols: var(--gallery-columns);
-    --gallery-gap: #{$gallery-gap-wide};
+    --gallery-gap: #{$grid-gap-wide};
   }
 
   // ── Miniatures ────────────────────────────────────────────
 
   &__list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--gallery-gap);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @include column-list(var(--gallery-gap));
   }
 
-  // Cada cel·la fa exactament 1/columnes de l'amplada (descomptant els
-  // espais), com a `sponsor-grid.scss`.
   &__item {
-    flex: 0 0
-      calc(
-        (100% - (var(--gallery-cols) - 1) * var(--gallery-gap)) /
-          var(--gallery-cols) - 0.1px
-      );
-    min-width: 0;
+    @include column-item(var(--gallery-cols), var(--gallery-gap));
   }
 
   &__thumb {
@@ -71,7 +55,7 @@ body:has(.gallery__lightbox[open]) {
     overflow: hidden;
     aspect-ratio: 3 / 2;
     border: 0;
-    border-radius: $gallery-radius;
+    border-radius: $radius;
     background: $clar;
     // Vora fina fora de la caixa (amb `overflow: hidden` una vora normal
     // quedaria sota l'anell).
@@ -111,7 +95,7 @@ body:has(.gallery__lightbox[open]) {
 
     &:focus-visible,
     &:active {
-      box-shadow: 0 6px 22px rgba($lila-pissarra, 0.12);
+      box-shadow: $shadow-lift;
 
       &::after {
         opacity: 1;
@@ -121,8 +105,7 @@ body:has(.gallery__lightbox[open]) {
     // El `:hover` enganxat dels dispositius tàctils no és un senyal útil.
     @media (hover: hover) {
       &:hover {
-        box-shadow: 0 6px 22px rgba($lila-pissarra, 0.12);
-        transform: translateY(-2px);
+        @include lifted;
 
         &::after {
           opacity: 1;
@@ -210,7 +193,7 @@ body:has(.gallery__lightbox[open]) {
     padding: 4rem 5rem 2rem;
     pointer-events: none;
 
-    @media (max-width: 600px) {
+    @media (max-width: $bp-mobile) {
       --stage-chrome: 14rem;
 
       padding: 4rem 1rem 5.5rem;
@@ -223,7 +206,7 @@ body:has(.gallery__lightbox[open]) {
     max-height: calc(100vh - var(--stage-chrome));
     max-height: calc(100dvh - var(--stage-chrome));
     object-fit: contain;
-    border-radius: $gallery-radius;
+    border-radius: $radius;
     background: $fosc;
     box-shadow: 0 10px 40px rgba(#000, 0.45);
     pointer-events: auto;
@@ -253,7 +236,7 @@ body:has(.gallery__lightbox[open]) {
     transform: translateX(-50%);
     pointer-events: none;
 
-    @media (max-width: 600px) {
+    @media (max-width: $bp-mobile) {
       top: auto;
       bottom: 1.6rem;
     }
@@ -298,7 +281,7 @@ body:has(.gallery__lightbox[open]) {
       top: 50%;
       transform: translateY(-50%);
 
-      @media (max-width: 600px) {
+      @media (max-width: $bp-mobile) {
         top: auto;
         bottom: 1rem;
         transform: none;

@@ -7,7 +7,10 @@
 pub enum Fragment {
     Text(&'static str),
     Bold(&'static str),
-    Link { text: &'static str, href: &'static str },
+    Link {
+        text: &'static str,
+        href: &'static str,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -51,7 +54,8 @@ use Fragment::{Bold, Link, Text};
 
 // Enllaços compartits entre idiomes
 const MAPA_ESCOLA: &str = "https://maps.app.goo.gl/ibLmiMBvkJGqztN37";
-const TRANSPORTS: &str = "https://www.uab.cat/web/viure-el-campus/serveis/transports-i-com-arribar-1345681847476.html";
+const TRANSPORTS: &str =
+    "https://www.uab.cat/web/viure-el-campus/serveis/transports-i-com-arribar-1345681847476.html";
 const EMPRESES: &str = "https://www.memenginy.cat/edicions/v2026/empreses/";
 const PROGRAMA: &str = "https://www.memenginy.cat/edicions/v2026/conferencies/";
 const WEB: &str = "https://www.memenginy.cat/";

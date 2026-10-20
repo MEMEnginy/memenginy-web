@@ -1,20 +1,23 @@
 /* App-wide styling */
-@import "./meme-de-idcorp.scss";
+@import "./shared.scss";
 
-body {
-    background-color: $bg;
-    color: $fg;
-    font-family: $font, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+// Alçada de la finestra (`dvh` si el navegador el coneix) i la que queda sota
+// la barra de navegació (`--navbar-height`, vegeu `navbar.scss`).
+:root {
+  --viewport-height: 100vh;
+  --page-height: calc(var(--viewport-height) - var(--navbar-height));
 }
 
-/* Body per defecte de qualssevol seccio, a excepció de Heros especials */
-.section {
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 0rem 1.25rem 0rem;
-  color: $fosc;
-  min-height: calc(100vh - var(--navbar-height));
-  min-height: calc(100dvh - var(--navbar-height));
+@supports (height: 100dvh) {
+  :root {
+    --viewport-height: 100dvh;
+  }
+}
+
+body {
+  background-color: $bg;
+  color: $fg;
+  font-family: $font, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 a {
@@ -27,6 +30,203 @@ a {
   }
 }
 
-#header {
-    max-width: 1200px;
+/* Body per defecte de qualssevol seccio, a excepció de Heros especials */
+.section {
+  max-width: $page-width;
+  margin: 0 auto;
+  padding: 0rem $page-padding 0rem;
+  color: $fosc;
+  min-height: var(--page-height);
+}
+
+// ── Blocs compartits entre vistes ───────────────────────────
+
+// Text corregut: cos dels articles de novetats (HTML generat a partir del
+// markdown) i qualsevol altre text llarg de la web. No depèn de `.section`.
+.body {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: $text-fosc;
+  overflow-wrap: anywhere;
+  text-align: justify;
+  text-justify: auto;
+  hyphens: auto;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote,
+  pre,
+  table,
+  figure {
+    margin: 0 0 1.25rem;
+  }
+
+  strong {
+    color: $fosc;
+    font-weight: 700;
+  }
+
+  // Moltes notícies obren amb un paràgraf tot en negreta que fa de
+  // entradeta: el destaquem una mica.
+  > p:first-child:has(> strong:only-child) {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: $fosc;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+    border-bottom: $border;
+  }
+
+  h2,
+  h3,
+  h4 {
+    color: $fosc;
+    line-height: 1.25;
+    margin: 2.25rem 0 0.75rem;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  a {
+    @include text-link;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.5rem;
+  }
+
+  li {
+    margin: 0.4rem 0;
+
+    > p {
+      margin-bottom: 0.5rem;
+    }
+
+    &::before {
+      content: "• ";
+    }
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.75rem auto;
+    border: $border;
+    border-radius: $radius;
+  }
+
+  blockquote {
+    padding: 0.9rem 1.25rem;
+    border-left: 4px solid $lila-pissarra;
+    border-radius: 0 $radius $radius 0;
+    background: rgba($lila-pissarra, 0.06);
+    color: $fosc;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  hr {
+    margin: 2.25rem 0;
+    border: 0;
+    border-top: $border;
+  }
+
+  code {
+    padding: 0.1em 0.35em;
+    border-radius: 6px;
+    background: $clar;
+    color: $fosc;
+    font-size: 0.9em;
+  }
+
+  pre {
+    overflow-x: auto;
+    padding: 1rem 1.25rem;
+    border: $border;
+    border-radius: $radius;
+    background: #fafafa;
+
+    code {
+      padding: 0;
+      background: none;
+    }
+  }
+
+  // Taules (GFM): desplaçables en horitzontal si no hi caben.
+  table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  th,
+  td {
+    padding: 0.6rem 0.9rem;
+    border: $border;
+  }
+
+  th {
+    background: rgba($lila-pissarra, 0.06);
+    color: $fosc;
+    font-weight: 700;
+  }
+}
+
+// Imatge de portada (`<figure>` amb `--cover: url(...)` a l'estil inline):
+// capçalera dels articles i de L'Escola.
+.cover {
+  @include cover-backdrop;
+  margin: 0 0 2.25rem;
+  border: $border;
+  border-radius: $radius;
+
+  img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 26rem;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  // Dins d'un `Title` (L'Escola), el `padding-bottom` del títol ja fa de
+  // separació amb el que ve després; no hi sumem el `margin-bottom` de la
+  // portada (si no, n'hi hauria més del doble que a les novetats).
+  .title-div > & {
+    margin-bottom: 0;
+  }
+}
+
+// Missatge d'estat (càrrega, error, llista buida).
+.status-text {
+  margin: 0;
+  color: $text-fosc;
 }

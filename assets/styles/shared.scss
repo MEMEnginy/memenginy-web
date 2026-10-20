@@ -1,0 +1,112 @@
+// Tokens i mixins compartits per més d'un full d'estils. No emet CSS per si
+// sol: cada full l'importa amb `@import "./shared.scss";` (Dioxus compila cada
+// `asset!` per separat, així que res no es comparteix en temps d'execució).
+// Importa la paleta (`meme-de-idcorp.scss`), de manera que n'hi ha prou amb
+// aquest import.
+
+@import "./meme-de-idcorp.scss";
+
+// ── Mides ───────────────────────────────────────────────────
+
+$radius: 12px;
+$border: 1px solid $clar;
+$shadow-lift: 0 6px 22px rgba($lila-pissarra, 0.12);
+
+// Columna d'una `.section`, la seva variant ampla (Novetats) i el farciment
+// horitzontal.
+$page-width: 820px;
+$page-width-wide: 1200px;
+$page-padding: 1.25rem;
+
+// Per sota d'això, disposició de mòbil.
+$bp-mobile: 600px;
+
+// Espai entre cel·les de les graelles (mòbil / resta).
+$grid-gap: 0.75rem;
+$grid-gap-wide: 1.5rem;
+
+// ── Mixins ──────────────────────────────────────────────────
+
+// La imatge es veu sencera (`contain`) i la mateixa imatge, difuminada,
+// omple els costats, així serveix qualsevol proporció sense retallar.
+// L'element ha de tenir `--cover: url(...)` a l'estil inline.
+@mixin cover-backdrop {
+  position: relative;
+  overflow: hidden;
+  background: $clar;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--cover) center / cover no-repeat;
+    filter: blur(24px) saturate(1.2);
+    opacity: 0.55;
+    transform: scale(1.2);
+  }
+}
+
+// Caixa de targeta: vora fina, cantonades arrodonides i fons blanc.
+@mixin card {
+  overflow: hidden;
+  border: $border;
+  border-radius: $radius;
+  background: $bg;
+}
+
+// Targeta que s'aixeca una mica en passar-hi per sobre.
+@mixin lifted {
+  box-shadow: $shadow-lift;
+  transform: translateY(-2px);
+}
+
+// Etiqueta en majúscules amb accent lila (categories, títols de les FAQs).
+@mixin eyebrow($size) {
+  color: $lila-pissarra;
+  font-size: $size;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+// Enllaç dins d'un text corregut: vora inferior fina en lloc del subratllat
+// que l'enllaç global (`main.scss`) només mostra en passar-hi per sobre.
+@mixin text-link {
+  color: $lila-pissarra;
+  text-decoration: none;
+  border-bottom: 1px solid rgba($lila-pissarra, 0.35);
+  font-weight: 600;
+
+  &:hover,
+  &:focus-visible {
+    border-bottom-color: $lila-pissarra;
+  }
+
+  strong {
+    color: inherit;
+    font-weight: inherit;
+  }
+}
+
+// Llista de cel·les centrades amb un nombre fix de columnes. `$gap` i `$cols`
+// són expressions CSS (p. ex. `var(--gallery-gap)`): el component les posa amb
+// `style` i el full tria quantes columnes toquen segons l'amplada.
+@mixin column-list($gap) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $gap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Cada cel·la fa exactament 1/columnes de l'amplada (descomptant els espais).
+// El `- 0.1px` evita que l'arrodoniment del navegador faci caure l'última
+// cel·la d'una fila plena a la fila següent.
+@mixin column-item($cols, $gap) {
+  flex: 0 0 calc((100% - (#{$cols} - 1) * #{$gap}) / #{$cols} - 0.1px);
+  min-width: 0;
+}

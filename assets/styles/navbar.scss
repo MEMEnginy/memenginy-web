@@ -1,4 +1,4 @@
-@import "./meme-de-idcorp.scss";
+@import "./shared.scss";
 
 $navbar-padding: 0.25rem;
 $navbar-radius: 0.5rem;
@@ -15,6 +15,17 @@ $content-offset: 0.5rem;
   color: $text-fosc;
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+// Caixa comuna dels controls clicables de la barra (enllaços, desplegables i
+// el botó d'hamburguesa).
+@mixin nav-control {
+  border: none;
+  border-radius: $item-radius;
+  background: none;
+  color: $fosc;
+  cursor: pointer;
+  transition: background-color 100ms ease-out;
 }
 
 @mixin item-hover-focus {
@@ -39,18 +50,17 @@ $content-offset: 0.5rem;
 }
 
 .dx-navbar-trigger,
+.dx-navbar-item {
+  @include nav-control;
+  padding: 8px 12px;
+}
+
+.dx-navbar-trigger,
 .dx-navbar > .dx-navbar-item {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
-  border: none;
-  border-radius: $item-radius;
-  background: none;
-  color: $fosc;
-  cursor: pointer;
-  transition: background-color 100ms ease-out;
 }
 
 .dx-navbar-trigger {
@@ -123,10 +133,6 @@ $content-offset: 0.5rem;
 
 .dx-navbar-item {
   display: block;
-  padding: 8px 12px;
-  border-radius: $item-radius;
-  color: $fosc;
-  cursor: pointer;
   font-size: 14px;
   text-decoration: none;
 
@@ -192,13 +198,8 @@ $content-offset: 0.5rem;
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
-  border: none;
-  border-radius: $item-radius;
   margin-left: auto;
-  background: none;
-  color: $fosc;
-  cursor: pointer;
-  transition: background-color 100ms ease-out;
+  @include nav-control;
 
   @include item-hover-focus;
 }
@@ -257,10 +258,7 @@ html[data-nav-top="false"] .site-header {
 
 // Over the dark hero image, use light text while the bar is transparent
 html:not([data-nav-top="false"]) .site-header--hero .dx-navbar > .dx-navbar-item,
-html:not([data-nav-top="false"]) .site-header--hero .dx-navbar-trigger {
-  color: #fff;
-}
-
+html:not([data-nav-top="false"]) .site-header--hero .dx-navbar-trigger,
 html:not([data-nav-top="false"]) .site-header--hero .dx-navbar-toggle {
   color: #fff;
 }

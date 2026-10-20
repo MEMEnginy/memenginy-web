@@ -1,43 +1,40 @@
-@import "./meme-de-idcorp.scss";
+@import "./shared.scss";
 
 $primari: $lila-electric;
 $secondari: $blau-dodger;
 $disabled: $text-fosc;
 
-.link-button-1 {
-  background-color: $primari;
+@mixin filled($color) {
+  background-color: $color;
   transition: background-color 0.3s ease;
   color: #fff;
 
   &:hover {
-    background-color: color-mix(in srgb, $primari, black 30%);
-    text-decoration: none;
+    background-color: color-mix(in srgb, $color, black 30%);
   }
 }
 
-.link-button-2 {
-  background-color: $secondari;
-  transition: background-color 0.3s ease;
-  color: #fff;
+// Sense el subratllat que l'enllaç global mostra en passar-hi per sobre.
+.link-button:hover {
+  text-decoration: none;
+}
 
-  &:hover {
-    background-color: color-mix(in srgb, $secondari, black 30%);
-    text-decoration: none;
-  }
+.link-button-1 {
+  @include filled($primari);
+}
+
+.link-button-2 {
+  @include filled($secondari);
 }
 
 .link-button-disabled {
   background-color: $disabled;
   color: $gris;
   cursor: not-allowed;
-
-  &:hover {
-    text-decoration: none;
-  }
 }
 
 // Botó just a sota d'un text (paràgraf, llista o cos d'article): deixem una
 // mica d'espai a sobre. Als botons que van junts (p. ex. al hero) no hi afecta.
-:is(p, ul, ol, blockquote, .news-post__body) + .link-button {
+:is(p, ul, ol, blockquote, .body) + .link-button {
   margin-top: 1.5rem;
 }

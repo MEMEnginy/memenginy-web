@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::{
     gallery::Gallery,
     link_button::LinkButton,
-    news_post::NEWS_POST_STYLE,
     title::{SubsecTitle, Title},
 };
 
@@ -45,19 +44,18 @@ const LESCOLA_CAPTIONS: &[(&str, &str)] = &[
 #[component]
 pub fn LEscola() -> Element {
     rsx! {
-        document::Stylesheet { href: NEWS_POST_STYLE }
         document::Stylesheet { href: LESCOLA_STYLE }
         section { class: "section",
             Title { title: "L'Escola",
                 figure {
-                    class: "news-post__cover",
+                    class: "cover",
                     style: "--cover: url(\"{LESCOLA_IMAGE}\")",
                     img { src: LESCOLA_IMAGE, alt: "L'Escola d'Enginyeria de la UAB" }
                 }
             }
             SubsecTitle {
                 title: "Un ampli ventall de possibilitats en el camp estratègic de la indústria",
-                div { class: "news-post__body",
+                div { class: "body",
                     p {
                         "En un món on la tecnologia està transformant radicalment la nostra manera \
                          de comunicar-nos, treballar i socialitzar, " strong { "l'Escola \
@@ -93,7 +91,6 @@ pub fn LEscola() -> Element {
                 iframe {
                     src: "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d8722.380832287214!2d2.1093114551874095!3d41.50035756871669!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12a495d5c73a87eb%3A0x21585445892b1413!2sUAB%20-%20Escola%20d'Enginyeria!5e0!3m2!1ses!2ses!4v1708844190228!5m2!1ses!2ses",
                     class: "lescola-map",
-                    style: "border: 0px;",
                     referrerpolicy: "no-referrer-when-downgrade"
                 }
             }

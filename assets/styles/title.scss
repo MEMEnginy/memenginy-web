@@ -1,26 +1,30 @@
-@import "./meme-de-idcorp.scss";
+@import "./shared.scss";
 
 // L'amplada la dóna la `.section` que el conté.
-div.title-div {
+div.title-div,
+div.subsec-title-div {
   color: $fosc;
   padding: 3rem 0rem 2rem;
 }
 
-h1.title {
-  font-size: clamp(2rem, 5vw, 2.75rem);
+h1.title,
+h2.subsec-title {
   font-weight: 800;
   margin: 0 0 var(--title-gap, 0.5rem);
   line-height: var(--title-line-height, normal);
+}
+
+h1.title {
+  font-size: clamp(2rem, 5vw, 2.75rem);
   background: degradat(2);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-// L'amplada la dóna la `.section` que el conté.
-div.subsec-title-div {
-  color: $fosc;
-  padding: 3rem 0rem 2rem;
+// El color ($fosc) l'hereta del `div.subsec-title-div`.
+h2.subsec-title {
+  font-size: clamp(1.5rem, 4vw, 2rem);
 }
 
 // Un subtítol just després d'un títol: el `padding-bottom` del títol ja fa
@@ -35,15 +39,4 @@ div.title-div + div.subsec-title-div {
 // d'espai per respirar.
 div.subsec-title-div + div.subsec-title-div {
   padding-top: 0.75rem;
-}
-
-h2.subsec-title {
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  font-weight: 800;
-  margin: 0 0 var(--title-gap, 0.5rem);
-  line-height: var(--title-line-height, normal);
-  background: $fosc;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }

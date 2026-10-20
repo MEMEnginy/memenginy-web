@@ -33,7 +33,7 @@ pub fn FaqPageView(page: &'static FaqPage) -> Element {
         document::Stylesheet { href: FAQS_STYLE }
         section { class: "section",
             Title { title: "{page.title}",
-                p { class: "faqs-intro",
+                p {
                     for fragment in page.intro.iter().copied() {
                         FaqFragment { fragment }
                     }

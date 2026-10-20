@@ -1,12 +1,8 @@
-@import "./meme-de-idcorp.scss";
+@import "./shared.scss";
 
-// Mateixa família visual que `news-post.scss`: cantonades de 12px i el
+// Mateixa família visual que les targetes de novetats (`$radius`) i el
 // `$fosc` de la paleta per enfosquir. La graella ocupa l'amplada del pare
 // (una `.section`) i no canvia de disposició al mòbil: només s'encongeix.
-
-$panel-radius: 12px;
-$panel-gap: 0.75rem;
-$panel-gap-wide: 1.5rem;
 
 .panel-grid {
   // Proporció de tota la graella (amplada / alçada); les dues files es
@@ -22,10 +18,10 @@ $panel-gap-wide: 1.5rem;
   grid-template-rows: repeat(2, 1fr);
   width: 100%;
   aspect-ratio: var(--panel-grid-ratio);
-  gap: $panel-gap;
+  gap: $grid-gap;
 
-  @media (min-width: 600px) {
-    gap: $panel-gap-wide;
+  @media (min-width: $bp-mobile) {
+    gap: $grid-gap-wide;
   }
 
   &--vertical-left {
@@ -51,7 +47,7 @@ $panel-gap-wide: 1.5rem;
     min-width: 0;
     margin: 0;
     overflow: hidden;
-    border-radius: $panel-radius;
+    border-radius: $radius;
     background: $fosc;
 
     &--vertical { grid-area: vertical; }

@@ -15,13 +15,11 @@ pub fn Activitats() -> Element {
         section { class: "section",
             Title { title: "Activitats" }
             SubsecTitle { title: "Activitats per tothom",
-                div { class: "subsec-news-list",
-                    PanelGrid {
-                        vertical_side: VerticalSide::Right,
-                        vertical: Panel::new(PONENCIES, "Ponències"),
-                        top: Panel::new(ESCAPE_ROOM, "Escape Room"),
-                        bottom: Panel::new(WORKSHOPS, "Workshops"),
-                    }
+                PanelGrid {
+                    vertical_side: VerticalSide::Right,
+                    vertical: Panel::new(PONENCIES, "Ponències"),
+                    top: Panel::new(ESCAPE_ROOM, "Escape Room"),
+                    bottom: Panel::new(WORKSHOPS, "Workshops"),
                 }
             }
         }

@@ -1,13 +1,10 @@
-@import "./meme-de-idcorp.scss";
-
 .hero {
   // Full-bleed: break out of any centered/padded parent container
   width: 100vw;
   margin-inline: calc(50% - 50vw);
 
   // Fill the whole screen; the navbar floats on top of the hero
-  height: 100vh;
-  height: 100dvh;
+  height: var(--viewport-height);
 
   // Title, children and button are stacked with one shared gap, so the space
   // above and below the countdown is identical by construction (flex items

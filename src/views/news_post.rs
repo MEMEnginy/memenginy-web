@@ -41,7 +41,7 @@ fn NotFound() -> Element {
             Title {
                 title: "No hem trobat aquesta notícia",
                 before: rsx! { BackLink {} },
-                p { class: "news-post__status-text",
+                p { class: "status-text",
                     "Pot ser que l'enllaç sigui incorrecte o que la notícia ja no estigui disponible."
                 }
             }
@@ -94,7 +94,7 @@ fn PostView(post: Arc<Post>) -> Element {
                 // The image is also the (blurred) backdrop, so covers of any
                 // shape fill the frame without being cropped.
                 figure {
-                    class: "news-post__cover",
+                    class: "cover",
                     style: "--cover: url(\"{src}\")",
                     img { src, alt: "", referrerpolicy: "no-referrer", }
                 }
@@ -110,7 +110,7 @@ fn PostView(post: Arc<Post>) -> Element {
             }
 
             div {
-                class: "news-post__body",
+                class: "body",
                 lang: metadata.lang.as_deref(),
                 dangerous_inner_html: "{post.html}",
             }
