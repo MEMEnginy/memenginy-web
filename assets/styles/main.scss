@@ -14,6 +14,19 @@
   }
 }
 
+// Sticky footer: the layout is at least one window tall and the page content
+// takes up the slack, so the footer sits at the bottom on short pages and
+// simply follows the content on long ones.
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--viewport-height);
+}
+
+.app-layout__main {
+  flex: 1 0 auto;
+}
+
 body {
   background-color: $bg;
   color: $fg;

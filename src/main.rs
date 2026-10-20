@@ -187,6 +187,10 @@ fn AppLayout() -> Element {
     use_context_provider(|| HubLoaded(hub_loaded));
 
     rsx! {
+        // Column that is at least as tall as the window, so that the footer
+        // (pushed down by the growing `.app-layout__main`) never floats
+        // mid-screen on short pages. See `main.scss`.
+        div { class: "app-layout",
         header { class: if is_home { "site-header site-header--hero" } else { "site-header" },
         Navbar { aria_label: "Navegació principal",
             // Top-level links go directly inside `Navbar`. `NavbarNav` +
@@ -229,8 +233,11 @@ fn AppLayout() -> Element {
             div { class: "site-header-spacer", "aria-hidden": "true" }
         }
 
-        // This is where the routed page renders
-        Outlet::<Route> {}
+        // This is where the routed page renders. The wrapper is a plain block
+        // container, so the page lays out exactly as it would without it.
+        div { class: "app-layout__main",
+            Outlet::<Route> {}
+        }
 
         if !on_hub {
             Footer {
@@ -251,6 +258,7 @@ fn AppLayout() -> Element {
         // The Hub iframe lives here, outside the `Outlet`, so it survives
         // navigation.
         HubHost { visible: on_hub }
+        }
     }
 }
 
