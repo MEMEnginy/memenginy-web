@@ -1,0 +1,37 @@
+/* Input: estil de la web (colors de meme-de-idcorp.scss), només tema clar. */
+.dx-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgb(210, 210, 215);
+  border-radius: 8px;
+  background: #fff;
+  color: rgb(34, 34, 34);
+  font: inherit;
+  font-size: 1rem; /* 16px: Safari d'iOS no fa zoom en entrar-hi */
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dx-input::placeholder {
+  color: rgb(170, 170, 170);
+}
+
+.dx-input:hover:not(:disabled, :focus) {
+  border-color: rgb(170, 170, 180);
+}
+
+.dx-input:focus {
+  border-color: rgb(153, 68, 255);
+  box-shadow: 0 0 0 3px rgba(153, 68, 255, 0.18);
+  outline: none;
+}
+
+.dx-input:disabled {
+  background: rgb(238, 238, 238);
+  color: rgb(136, 136, 136);
+  cursor: not-allowed;
+}
+
+.dx-input[aria-invalid="true"] {
+  border-color: rgb(200, 30, 60);
+}

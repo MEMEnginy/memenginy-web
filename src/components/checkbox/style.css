@@ -1,0 +1,42 @@
+/* Checkbox: quadrat amb vora; marcat, ple de lila amb el check blanc. */
+.dx-checkbox {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1.5px solid rgb(170, 170, 180);
+  border-radius: 5px;
+  margin: 0;
+  background: #fff;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dx-checkbox:hover {
+  border-color: rgb(153, 68, 255);
+}
+
+.dx-checkbox-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dx-checkbox[data-state="checked"] {
+  border-color: rgb(153, 68, 255);
+  background-color: rgb(153, 68, 255);
+}
+
+.dx-checkbox:focus-visible {
+  box-shadow: 0 0 0 3px rgba(153, 68, 255, 0.3);
+  outline: none;
+}
+
+.dx-checkbox[aria-invalid="true"] {
+  border-color: rgb(200, 30, 60);
+}

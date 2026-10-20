@@ -1,0 +1,40 @@
+/* ToggleGroup: botons en forma de pastilla que salten de línia si no hi
+ * caben. Premut (`data-state="on"`), ple de lila. */
+.dx-toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dx-toggle-item {
+  padding: 0.45rem 1rem;
+  border: 1px solid rgb(210, 210, 215);
+  border-radius: 999px;
+  background: #fff;
+  color: rgb(34, 34, 34);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.dx-toggle-item:hover:not([data-disabled="true"]) {
+  border-color: rgb(153, 68, 255);
+}
+
+.dx-toggle-item[data-state="on"] {
+  border-color: rgb(153, 68, 255);
+  background: rgb(153, 68, 255);
+  color: #fff;
+}
+
+.dx-toggle-item:focus-visible {
+  box-shadow: 0 0 0 3px rgba(153, 68, 255, 0.3);
+  outline: none;
+}
+
+.dx-toggle-item[data-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

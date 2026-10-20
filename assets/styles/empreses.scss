@@ -1,3 +1,5 @@
+@import "./shared.scss";
+
 // Text sota les notícies: el format ve de `.body` (main.scss); aquí només hi
 // afegim la separació respecte a les targetes.
 .empreses-text {
@@ -6,6 +8,44 @@
   // Paràgraf que introdueix una llista ("Pots tenir:"): enganxat a la llista.
   p:has(+ ul) {
     margin-bottom: 0.4rem;
+  }
+}
+
+// El botó flotant baixa al formulari fent lliscar la pàgina (només en
+// aquesta pàgina, i no si la persona té les animacions reduïdes).
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.empreses-form) {
+    scroll-behavior: smooth;
+  }
+}
+
+// Secció del formulari. L'àncora `#formulari` no queda tapada per la barra
+// de navegació fixa.
+.empreses-form {
+  scroll-margin-top: calc(var(--navbar-height, 4rem) + 1rem);
+}
+
+// Títol de la secció amb el degradat de marca, com el títol de la pàgina.
+// `fit-content` perquè el degradat vagi d'una punta a l'altra del text i no
+// de tota la columna.
+.empreses-form h2.subsec-title {
+  width: fit-content;
+  background: degradat(2);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.empreses-form__intro {
+  margin-top: 0.75rem;
+
+  p:has(+ ul) {
+    margin-bottom: 0.4rem;
+  }
+
+  // Les dates no es justifiquen: en una línia curta quedarien forats.
+  li {
+    text-align: left;
   }
 }
 
@@ -19,6 +59,16 @@
   right: max(1.5rem, env(safe-area-inset-right));
   bottom: max(1.5rem, env(safe-area-inset-bottom));
   z-index: 900;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+
+  // Amb el formulari a la vista, el botó sobra (`lead-form-visibility.js`).
+  html[data-lead-form-in-view="true"] & {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(1rem);
+  }
 
   a {
     box-shadow:

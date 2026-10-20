@@ -92,7 +92,12 @@ fn Home() -> Element {
             title: "MEMEnginy27 tindrà lloc el proper 18 de març de 2027",
             image: HERO_IMG,
             cta1: Cta { label: "Apunta't ara!", to: Route::Hub {}.into() },
-            cta2: Cta { label: "Ets empresa? Prem aquí!", to: Route::Empreses {}.into() },
+            // Enllaç normal (no del router) perquè el navegador baixi fins a
+            // `#formulari` en carregar la pàgina d'empreses.
+            cta2: Cta {
+                label: "Ets empresa? Prem aquí!",
+                to: NavigationTarget::External("/empreses#formulari".into()),
+            },
             // Sits between the title and the button.
             Countdown { target: &EVENT_START }
         }
