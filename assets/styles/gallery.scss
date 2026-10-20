@@ -45,6 +45,37 @@ body:has(.gallery__lightbox[open]) {
     @include column-item(var(--gallery-cols), var(--gallery-gap));
   }
 
+  // ── Previsualització (`preview_rows`) ─────────────────────
+  //
+  // Les miniatures que sobren en una de les dues disposicions s'amaguen, i
+  // les de l'última fila visible s'esvaeixen de dalt a baix amb una màscara
+  // (cada una pel seu compte; com que totes fan la mateixa alçada, la fila
+  // sencera es llegeix com un sol degradat, sense dependre del color del fons).
+
+  $fade-mask: linear-gradient(to bottom, #000 0%, rgba(#000, 0.55) 45%, transparent 100%);
+
+  @media (max-width: #{$bp-mobile - 0.02px}) {
+    &__item--hidden-narrow {
+      display: none;
+    }
+
+    &__item--fade-narrow {
+      -webkit-mask-image: $fade-mask;
+      mask-image: $fade-mask;
+    }
+  }
+
+  @media (min-width: $bp-mobile) {
+    &__item--hidden-wide {
+      display: none;
+    }
+
+    &__item--fade-wide {
+      -webkit-mask-image: $fade-mask;
+      mask-image: $fade-mask;
+    }
+  }
+
   &__thumb {
     position: relative;
     display: block;
@@ -300,4 +331,25 @@ body:has(.gallery__lightbox[open]) {
       transition: none;
     }
   }
+}
+
+// Enllaç de tornada a la capçalera de la pàgina de la galeria completa.
+.gallery-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+  color: $lila-pissarra;
+  font-weight: 600;
+
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+// Botó sota la previsualització de la galeria, centrat.
+.gallery-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
 }

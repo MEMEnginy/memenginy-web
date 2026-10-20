@@ -23,8 +23,9 @@ use std::{
 /// Carpeta d'arrel (relativa al projecte i a la ruta dels `asset!`).
 const SPONSORS_DIR: &str = "assets/2026/sponsors";
 /// Carpetes (relatives al projecte i a la ruta dels `asset!`) que són una
-/// galeria d'imatges. El nom de la carpeta és el que es passa a `Gallery`.
-const GALLERY_DIRS: &[&str] = &["assets/lescola"];
+/// galeria d'imatges. Es passa a `Gallery` la ruta sense el prefix `assets/`
+/// (`lescola`, `2026/gallery`).
+const GALLERY_DIRS: &[&str] = &["assets/lescola", "assets/2026/gallery"];
 const IMAGE_EXTENSIONS: &[&str] = &["svg", "png", "jpg", "jpeg", "webp", "avif", "gif"];
 
 fn main() {
@@ -84,10 +85,9 @@ fn generate_galleries(manifest_dir: &Path, out_dir: &Path) {
 
     for dir in GALLERY_DIRS {
         println!("cargo:rerun-if-changed={dir}");
-        let Some(folder_name) = Path::new(dir).file_name().and_then(|n| n.to_str()) else {
-            println!("cargo:warning=carpeta de galeria no vàlida: {dir}");
-            continue;
-        };
+        // Nom de la galeria: la ruta sense `assets/`, perquè dues carpetes amb
+        // el mateix nom final en subcarpetes diferents no es confonguin.
+        let folder_name = dir.strip_prefix("assets/").unwrap_or(dir);
 
         let mut files: Vec<PathBuf> = sorted_entries(&manifest_dir.join(dir))
             .into_iter()

@@ -17,6 +17,10 @@ use jiff::{
 };
 use views::*;
 
+use crate::components::gallery::Gallery;
+use crate::components::link_button::LinkButton;
+use crate::components::title::SubsecTitle;
+
 #[derive(Debug, Clone, Routable, PartialEq)]
 #[rustfmt::skip]
 enum Route {
@@ -35,6 +39,10 @@ enum Route {
         Novetats {},
         #[route("/novetats/:slug")]
         NewsPost { slug: String },
+        // Fora de la barra de navegació: s'hi arriba des de la previsualització
+        // de la pàgina d'inici.
+        #[route("/galeria")]
+        Galeria {},
         #[route("/faqs")]
         Faqs {},
         #[route("/hub")]
@@ -85,6 +93,20 @@ fn Home() -> Element {
             cta2: Cta { label: "Ets empresa? Prem aquí!", to: Route::Empreses {}.into() },
             // Sits between the title and the button.
             Countdown { target: &EVENT_START }
+        }
+        section { class: "section",
+            SubsecTitle { title: "Galeria",
+                // Només les primeres files, la darrera esvaïda; el visor
+                // funciona igual que a la galeria completa.
+                Gallery {
+                    folder: GALLERY_FOLDER,
+                    captions: GALLERY_CAPTIONS,
+                    preview_rows: 2,
+                }
+                div { class: "gallery-more",
+                    LinkButton { to: Route::Galeria {}, "Veure tota la galeria" }
+                }
+            }
         }
     }
 }

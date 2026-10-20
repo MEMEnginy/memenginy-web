@@ -12,7 +12,7 @@ pub struct GalleryImage {
 
 /// Les imatges d'una carpeta de `GALLERY_DIRS` (vegeu `build.rs`).
 pub struct GalleryFolder {
-    /// Nom de la carpeta (`lescola`...).
+    /// Ruta de la carpeta dins `assets/` (`lescola`, `2026/gallery`...).
     pub name: &'static str,
     pub images: &'static [GalleryImage],
 }
@@ -43,11 +43,16 @@ fn caption_of(image: &GalleryImage, index: usize, captions: &[(&str, &str)]) -> 
 /// fons). Mostra totes les imatges de la carpeta `assets/{folder}/`, que
 /// `build.rs` ha de tenir a `GALLERY_DIRS`.
 ///
-/// * `folder`: nom de la carpeta (`"lescola"`).
+/// * `folder`: ruta de la carpeta dins `assets/` (`"lescola"`).
 /// * `captions`: peus de foto `(nom del fitxer sense extensió, text)`. Fan de
 ///   text alternatiu de la miniatura i surten sota la foto al visor.
 /// * `columns` / `mobile_columns`: miniatures per fila a partir de 600px
 ///   d'amplada i per sota. L'última fila, si no s'omple, queda centrada.
+/// * `preview_rows`: si és més gran que 0, només es dibuixen les miniatures
+///   de les primeres `preview_rows` files, més una fila addicional que es va
+///   esvaint cap avall per convidar a veure'n més. El visor continua sent
+///   ple: s'hi poden recórrer totes les imatges de la carpeta. `0` (per
+///   defecte) mostra la galeria sencera.
 ///
 /// Si la carpeta no té cap imatge no es dibuixa res.
 ///
@@ -58,6 +63,7 @@ pub fn Gallery(
     #[props(default)] captions: &'static [(&'static str, &'static str)],
     #[props(default = 3)] columns: u8,
     #[props(default = 2)] mobile_columns: u8,
+    #[props(default = 0)] preview_rows: u8,
 ) -> Element {
     let images = gallery_images(&folder);
     let total = images.len();
@@ -68,7 +74,7 @@ pub fn Gallery(
     // El visor és un `<dialog>` natiu: `showModal()` s'encarrega de la
     // capa superior, de bloquejar la resta de la pàgina, de tancar amb `Esc`
     // i de tornar el focus a la miniatura en tancar-lo.
-    let dialog_id = format!("gallery-{folder}");
+    let dialog_id = format!("gallery-{}", folder.replace('/', "-"));
     let effect_id = dialog_id.clone();
     use_effect(move || {
         let script = if open().is_some() {
@@ -93,10 +99,37 @@ pub fn Gallery(
     let columns = columns.max(1);
     let mobile_columns = mobile_columns.max(1);
 
-    let thumbs: Vec<(usize, GalleryImage, String)> = images
+    // Mode previsualització: es dibuixen `rows + 1` files (l'última, esvaïda)
+    // i, com que el nombre de columnes canvia amb l'amplada, cada miniatura
+    // porta classes que diuen en quina de les dues disposicions es veu i si hi
+    // cau a l'última fila.
+    let preview_rows = usize::from(preview_rows);
+    let (wide, narrow) = (usize::from(columns), usize::from(mobile_columns));
+    let shown = if preview_rows == 0 {
+        total
+    } else {
+        ((preview_rows + 1) * wide.max(narrow)).min(total)
+    };
+    let thumb_class = |i: usize| -> String {
+        let mut class = String::from("gallery__item");
+        if preview_rows > 0 {
+            for (layout, cols) in [("wide", wide), ("narrow", narrow)] {
+                let visible = (preview_rows + 1) * cols;
+                if i >= visible {
+                    class.push_str(&format!(" gallery__item--hidden-{layout}"));
+                } else if i >= preview_rows * cols && total > preview_rows * cols {
+                    class.push_str(&format!(" gallery__item--fade-{layout}"));
+                }
+            }
+        }
+        class
+    };
+
+    let thumbs: Vec<(usize, GalleryImage, String, String)> = images
         .iter()
         .enumerate()
-        .map(|(i, image)| (i, image.clone(), caption_of(image, i, captions)))
+        .take(shown)
+        .map(|(i, image)| (i, image.clone(), caption_of(image, i, captions), thumb_class(i)))
         .collect();
 
     rsx! {
@@ -105,8 +138,8 @@ pub fn Gallery(
             class: "gallery",
             style: "--gallery-columns: {columns}; --gallery-columns-mobile: {mobile_columns};",
             ul { class: "gallery__list",
-                for (i, image, caption) in thumbs {
-                    li { key: "{image.src}", class: "gallery__item",
+                for (i, image, caption, class) in thumbs {
+                    li { key: "{image.src}", class: "{class}",
                         button {
                             class: "gallery__thumb",
                             r#type: "button",
