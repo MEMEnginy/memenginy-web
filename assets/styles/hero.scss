@@ -56,17 +56,35 @@
   }
 
   // The text leaves slightly faster than the page and fades out.
+  //
+  // The fade (`opacity`) must NOT sit on `&__content` itself: `opacity` (and
+  // `will-change: opacity`) turns an element into a "backdrop root", and a
+  // `backdrop-filter` inside a backdrop root only sees what is painted inside
+  // that root, never the hero image behind it. That is what left the countdown
+  // boxes un-blurred. `transform` does not create a backdrop root, so it stays
+  // here, while the fade is applied to each child instead (for the countdown,
+  // to its boxes: opacity on the very element that owns the `backdrop-filter`
+  // is fine, since the root is then one of its ancestors, not itself).
   &__content {
+    --hero-fade: calc(1 - var(--hero-scroll, 0) / var(--hero-height, 800) * 1.1);
+
     transform: translate3d(0, calc(var(--hero-scroll, 0) * -0.15px), 0);
-    opacity: calc(1 - var(--hero-scroll, 0) / var(--hero-height, 800) * 1.1);
-    will-change: transform, opacity;
+    will-change: transform;
+
+    > :not(.countdown),
+    > .countdown > .countdown__unit,
+    > .countdown > .countdown__done {
+      opacity: var(--hero-fade);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     &__bg,
     &__content {
       transform: none;
-      opacity: 1;
+    }
+    &__content {
+      --hero-fade: 1;
     }
     &__bg {
       transform: scale(1.08);

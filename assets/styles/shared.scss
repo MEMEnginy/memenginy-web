@@ -27,6 +27,14 @@ $grid-gap-wide: 1.5rem;
 
 // ── Mixins ──────────────────────────────────────────────────
 
+// `backdrop-filter` amb el prefix de WebKit. El prefixat va SEMPRE abans: els
+// navegadors que accepten les dues propietats es quedin amb l'estàndard (l'últim
+// que guanya) i els que només coneixen el prefix (Safari antic) l'utilitzen.
+@mixin backdrop-filter($value) {
+  -webkit-backdrop-filter: $value;
+  backdrop-filter: $value;
+}
+
 // La imatge es veu sencera (`contain`) i la mateixa imatge, difuminada,
 // omple els costats, així serveix qualsevol proporció sense retallar.
 // L'element ha de tenir `--cover: url(...)` a l'estil inline.

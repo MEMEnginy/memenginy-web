@@ -230,25 +230,35 @@ $content-offset: 0.5rem;
 // script has run and set
 // <html data-nav-top="false"> we must already look like the top state, or the
 // tinted bar flashes on page load.
+// One duration/easing for every property of the header's background, so the tint,
+// the blur, the shadow and the rounded corners always move in lockstep. Both the
+// transparent and the tinted state use the *same list* of filter functions
+// (`blur() saturate()`): with mismatched lists browsers don't interpolate the
+// blur in step with the colour, which made it look faster/slower than the tint.
+// `-webkit-backdrop-filter` is deliberately not in the `transition` list: where
+// it is an alias of `backdrop-filter` it would be a second, competing entry for
+// the same property.
+$header-transition: 250ms ease;
+
 .site-header {
   position: fixed;
   z-index: 50;
   top: 0;
   right: 0;
   left: 0;
+  border-radius: 0;
   background-color: transparent;
   box-shadow: none;
-  -webkit-backdrop-filter: blur(0px);
-  backdrop-filter: blur(0px);
-  transition: background-color 250ms ease, box-shadow 250ms ease,
-    backdrop-filter 250ms ease, -webkit-backdrop-filter 250ms ease;
+  @include backdrop-filter(blur(0px) saturate(1));
+  transition: background-color $header-transition,
+    box-shadow $header-transition, border-radius $header-transition,
+    backdrop-filter $header-transition;
 }
 
 @mixin header-tinted {
   background-color: color-mix(in srgb, #fff, transparent 30%);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 4px 20px rgba(0, 0, 0, 0.06);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
+  @include backdrop-filter(blur(14px) saturate(1.4));
 }
 
 // Scrolled away from the top: tinted and blurred
@@ -299,7 +309,6 @@ $countdown-fade: 250ms;
   align-items: center;
   padding: 0 12px;
   margin-left: auto; // pushes it to the right edge
-  color: $text-fosc;
   pointer-events: none;
 
   @include countdown-hidden;
@@ -321,7 +330,9 @@ html[data-countdown-in-view="false"] .dx-navbar-countdown {
 
 // Over the dark hero image while the bar is still transparent
 html:not([data-nav-top="false"]) .site-header--hero .dx-navbar-countdown {
-  color: #fff;
+  .countdown--compact {
+    color: #fff;
+  }
 
   .countdown__label {
     color: $aigua-marina;
@@ -451,8 +462,16 @@ $nav-breakpoint: 64rem;
     }
   }
 
-  html:root .site-header .dx-navbar.dx-navbar--open > .dx-navbar-countdown .countdown__label {
-    color: $lila-pissarra;
+  // The open panel is light, so the countdown goes back to its default colours
+  // even over the dark hero.
+  html:root .site-header .dx-navbar.dx-navbar--open > .dx-navbar-countdown {
+    .countdown--compact {
+      color: $text-fosc;
+    }
+
+    .countdown__label {
+      color: $lila-pissarra;
+    }
   }
 }
 

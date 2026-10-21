@@ -26,8 +26,7 @@
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 0.75rem;
     background: rgba(15, 23, 42, 0.33);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    @include backdrop-filter(blur(6px));
 
     // Start the second row one column in, so it is centered under the first.
     &:nth-child(4) {
@@ -117,7 +116,7 @@
 // ---------------------------------------------------------------------------
 // Compact layout (`compact` prop): one line, no boxes, short labels next to
 // the numbers, e.g. "05M 12D 03H 22M 10S". Meant for tight spots like the
-// navbar. Colours are inherited so the host decides what suits its background.
+// navbar. The default colours suit a light background; hosts override them.
 //
 // Two classes deep on purpose: this beats the responsive size bumps above no
 // matter where it sits in the file.
@@ -136,6 +135,9 @@
   width: auto;
   max-width: none;
   font-size: var(--countdown-size);
+  // Default colours of the compact line (these used to be set by the navbar).
+  // Hosts can still recolour it, e.g. the navbar over the dark hero image.
+  color: $text-fosc;
 
   .countdown__unit {
     flex-direction: row;
@@ -147,8 +149,7 @@
     border: 0;
     border-radius: 0;
     background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    @include backdrop-filter(none);
     white-space: nowrap;
   }
 
