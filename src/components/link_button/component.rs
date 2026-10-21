@@ -1,6 +1,7 @@
 use std::fmt::{self, Debug, Formatter};
 
 use dioxus::prelude::*;
+use dioxus_icons::lucide::ArrowRight;
 
 const LINK_BUTTON_SCSS: Asset = asset!("/assets/styles/link-button.scss");
 
@@ -33,7 +34,16 @@ pub fn LinkButton(
             class: "link-button {class} inline-block rounded-full px-9 py-3.5 text-lg font-bold",
             to: if enabled { to } else { "" },
             aria_disabled: !enabled,
-            {children}
+            // The arrow is absolutely positioned (see link-button.scss), so it
+            // never takes part in the button's width.
+            span { class: "link-button__content",
+                {children}
+                ArrowRight {
+                    class: "link-button__arrow",
+                    size: "1.25em",
+                    "aria-hidden": "true",
+                }
+            }
         }
     }
 }

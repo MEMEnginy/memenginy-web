@@ -19,6 +19,50 @@ $disabled: $text-fosc;
   text-decoration: none;
 }
 
+// Fletxa en passar-hi per sobre. La fletxa és absoluta (fora del flux), de
+// manera que no fa créixer el botó: el text, que està centrat, es desplaça cap
+// a l'esquerra la meitat de l'espai que ocupa la fletxa (amplada + separació),
+// i així el conjunt text + fletxa queda centrat.
+$arrow-size: 1.25em;
+$arrow-gap: 0.5em;
+
+.link-button__content {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.link-button__arrow {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: $arrow-size;
+  height: $arrow-size;
+  margin-left: $arrow-gap;
+  opacity: 0;
+  transform: translate(-0.5em, -50%);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.link-button:not(.link-button-disabled):is(:hover, :focus-visible) {
+  .link-button__content {
+    transform: translateX(calc(($arrow-size + $arrow-gap) / -2));
+  }
+
+  .link-button__arrow {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-button__content,
+  .link-button__arrow {
+    transition: none;
+  }
+}
+
 .link-button-1 {
   @include filled($primari);
 }
