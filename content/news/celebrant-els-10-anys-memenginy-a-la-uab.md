@@ -6,10 +6,10 @@ date: 2024-03-22
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "memenginy"
 description: "Arriba el desè aniversari de la MEMEnginy on es reuniran les empreses més top del sector tecnològic. Aquest esdeveniment posarà en contacte el món laboral amb els futurs professionals. T’esperem el pròxim 25 d’abril!"
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy_672-e1712333546205.jpg"
+image: 1
 lang: "ca"
 cta:
   name: "INSCRIPCIÓ A LA JORNADA"

@@ -6,10 +6,10 @@ date: 2024-04-17
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "actividades"
 description: "La MEMEnginy conjuntament amb el Parc de Recerca de la UAB llança una nova iniciativa denominada «CONNECTA: Prototyping & Team Match Making». Aquesta jornada està dissenyada específicament per emprenedors en les fases inicials que busquen col·laboradors per donar vida a les seves idees, així com per estudiants i makers proactius que desitgen unir-se a projectes innovadors."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/Diapositiva1.png"
+image: 4
 lang: "ca"
 cta:
   name: "APUNTA’T A LA JORNADA CONNECTA"

@@ -9,6 +9,10 @@
 //!   (`platinum`, `gold`, `silver`, `bronce`, o qualsevol altra que s'hi afegeixi).
 //! * `gallery.rs`: un `asset!` per cada imatge de les carpetes de
 //!   `GALLERY_DIRS` (p. ex. `assets/lescola/*`), per al component `Gallery`.
+//! * `news_assets.rs`: `NEWS_ASSETS`, una llista global d'`Asset` amb tots els
+//!   fitxers (imatges, vídeos...) de `assets/news`, recorreguts de forma
+//!   recursiva. Les novetats (`content/news/*.md`) no n'esmenten mai la ruta:
+//!   el `front matter` hi fa referència amb l'índex dins d'aquesta llista.
 
 use std::{
     cmp::Ordering,
@@ -26,6 +30,9 @@ const SPONSORS_DIR: &str = "assets/2026/sponsors";
 /// galeria d'imatges. Es passa a `Gallery` la ruta sense el prefix `assets/`
 /// (`lescola`, `2026/gallery`).
 const GALLERY_DIRS: &[&str] = &["assets/lescola", "assets/2026/gallery"];
+/// Carpeta (relativa al projecte i a la ruta dels `asset!`) amb els recursos
+/// de les novetats. Es recorre de forma recursiva.
+const NEWS_ASSETS_DIR: &str = "assets/news";
 const IMAGE_EXTENSIONS: &[&str] = &["svg", "png", "jpg", "jpeg", "webp", "avif", "gif"];
 
 fn main() {
@@ -73,6 +80,50 @@ fn main() {
     fs::write(out_dir.join("sponsors.rs"), out).expect("write sponsors.rs");
 
     generate_galleries(&manifest_dir, &out_dir);
+    generate_news_assets(&manifest_dir, &out_dir);
+}
+
+/// Escriu `$OUT_DIR/news_assets.rs`: `NEWS_ASSETS: &[Asset]`.
+///
+/// L'índex d'un recurs és la seva posició en aquest ordre: primer els fitxers
+/// d'una carpeta (ordre natural, `2-x` abans de `10-x`) i després les seves
+/// subcarpetes. Amb fitxers prefixats amb el seu número (`7-foo.webp`) l'índex
+/// coincideix amb el prefix; els fitxers de subcarpetes (`videos/`) van després
+/// de tots els de l'arrel. Un comentari a cada línia deixa constància de la
+/// correspondència índex → fitxer.
+fn generate_news_assets(manifest_dir: &Path, out_dir: &Path) {
+    println!("cargo:rerun-if-changed={NEWS_ASSETS_DIR}");
+
+    let mut files = Vec::new();
+    collect_files(&manifest_dir.join(NEWS_ASSETS_DIR), &mut files);
+
+    let mut out = String::from("// @generated per build.rs; no editar.\n\n");
+    out.push_str("pub const NEWS_ASSETS: &[Asset] = &[\n");
+    for (index, file) in files.iter().enumerate() {
+        let relative = file
+            .strip_prefix(manifest_dir)
+            .expect("el fitxer és dins del projecte")
+            .components()
+            .map(|c| c.as_os_str().to_string_lossy().into_owned())
+            .collect::<Vec<_>>()
+            .join("/");
+        writeln!(out, "    // {index}\n    asset!({:?}),", format!("/{relative}")).unwrap();
+    }
+    out.push_str("];\n");
+    fs::write(out_dir.join("news_assets.rs"), out).expect("write news_assets.rs");
+}
+
+/// Fitxers de `dir` (ordre natural) i, després, els de cada subcarpeta.
+/// Ignora els fitxers i carpetes ocults.
+fn collect_files(dir: &Path, files: &mut Vec<PathBuf>) {
+    let mut entries = sorted_entries(dir);
+    entries.retain(|p| !file_name_of(p).starts_with('.'));
+    entries.sort_by(|a, b| natural_cmp(&file_name_of(a), &file_name_of(b)));
+
+    files.extend(entries.iter().filter(|p| p.is_file()).cloned());
+    for sub in entries.iter().filter(|p| p.is_dir()) {
+        collect_files(sub, files);
+    }
 }
 
 /// Escriu `$OUT_DIR/gallery.rs`: una `GalleryFolder` per carpeta de

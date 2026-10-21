@@ -6,10 +6,10 @@ date: 2024-04-12
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "networking"
 description: "En el marc del desè aniversari de MEMEnginy, l’Escola d’Enginyeria de la UAB torna a acollir una oportunitat única per accelerar la teva carrera professional: les Entrevistes 1 a 1."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/03/MEMEnginy_508.jpg"
+image: 2
 lang: "ca"
 cta:
   name: "REGISTRA’T A LA MEMEnginy24"

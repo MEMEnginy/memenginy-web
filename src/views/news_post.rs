@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 use crate::components::link_button::LinkButton;
 use crate::components::news_post::{PostByline, PostCategory, NEWS_POST_STYLE};
 use crate::components::title::Title;
-use crate::data::news_post::{render_post, Post, PostCta};
+use crate::data::news_post::{news_asset_url, render_post, Post, PostCta};
 use crate::Route;
 
 #[component]
@@ -60,6 +60,8 @@ fn BackLink() -> Element {
 fn PostView(post: Arc<Post>) -> Element {
     let metadata = &post.metadata;
     let page_title = format!("{} – MEMEnginy", metadata.title);
+    let image = metadata.image.and_then(news_asset_url);
+    let video = metadata.video.and_then(news_asset_url);
 
     rsx! {
         document::Title { {page_title} }
@@ -68,7 +70,7 @@ fn PostView(post: Arc<Post>) -> Element {
             document::Meta { property: "og:description", content: Some(description.clone()) }
         }
         document::Meta { property: "og:title", content: Some(metadata.title.clone()) }
-        if let Some(image) = &metadata.image {
+        if let Some(image) = &image {
             document::Meta { property: "og:image", content: Some(image.clone()) }
         }
 
@@ -90,20 +92,20 @@ fn PostView(post: Arc<Post>) -> Element {
                 }
             }
 
-            if let Some(src) = &metadata.image {
+            if let Some(src) = image.clone() {
                 // The image is also the (blurred) backdrop, so covers of any
                 // shape fill the frame without being cropped.
                 figure {
                     class: "cover",
                     style: "--cover: url(\"{src}\")",
-                    img { src, alt: "", referrerpolicy: "no-referrer", }
+                    img { src, alt: "" }
                 }
             }
-            if let Some(src) = &metadata.video {
+            if let Some(src) = video {
                 video {
                     class: "news-post__video",
                     src,
-                    poster: metadata.image.as_deref(),
+                    poster: image,
                     controls: true,
                     preload: "metadata",
                 }

@@ -6,10 +6,10 @@ date: 2026-02-02
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "formaciones"
 description: "La nova edició de la MEMEnginy ja és aquí. Descobreix tot el que s’està preparant per la fira de tecnologia i enginyeria de la UAB."
-image: "https://www.memenginy.cat/wp-content/uploads/2026/02/banner-preparat-per-la-memenginy-uab.jpg"
+image: 19
 lang: "ca"
 cta:
   name: "REGISTRA’T PER ASSISTIR A LA MEMENGINY 2026"

@@ -6,10 +6,10 @@ date: 2025-03-07
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "formaciones"
 description: "La Escuela de Ingeniería de la UAB organiza una serie de sesiones formativas dirigidas a estudiantes que quieran mejorar su empleabilidad y prepararse para la MEMEnginy25, que se celebrará el próximo 24 de abril de 2025."
-image: "https://www.memenginy.cat/wp-content/uploads/2025/03/Preparat-per-la-MEMEnginy25.jpg"
+image: 15
 lang: "ca"
 cta:
   name: "FORMULARIO INSCRIPCIÓN FORMACIONES MEMENGINY25"
@@ -39,7 +39,7 @@ Les sessions formatives es duran a terme en diferents dates del mes de març:
 - **27 de març**
   - *Webinar Talent + IA* (12:00 – 13:00 h)
 
-![](https://www.memenginy.cat/wp-content/uploads/2025/03/Preparat-per-la-MEMEnginy25-Cartell-Marc-2025.png)
+![](/__asset/16)
 
 ## INSCRIPCIÓ
 

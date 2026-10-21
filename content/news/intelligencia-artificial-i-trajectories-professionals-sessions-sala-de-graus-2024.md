@@ -6,10 +6,10 @@ date: 2024-04-20
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "conferencias"
 description: "La Sala de Graus de l’Escola d’Enginyeria serà l’escenari de tres xerrades fascinants que combinen tecnologia avançada i desenvolupament professional durant la MEMEnginy 2024."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy_228.jpg"
+image: 10
 lang: "ca"
 cta:
   name: "INSCRIPCIÓ SESSIONS SALA DE GRAUS"

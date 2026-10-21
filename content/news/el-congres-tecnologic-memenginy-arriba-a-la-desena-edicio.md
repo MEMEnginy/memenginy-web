@@ -6,10 +6,10 @@ date: 2024-04-24
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "memenginy"
 description: "Al voltant de 70 empreses tecnològiques, administracions i entitats relacionades amb el sector de les TIC i de l'enginyeria seran presents al congrés tecnològic MEMEnginy a l’Escola d’Enginyeria de la UAB, el dijous 25 d’abril, un congrés que enguany arriba al 10è aniversari amb un rècord d’empreses i entitats que hi seran presents."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy_294.jpg"
+image: 14
 lang: "ca"
 cta:
   name: "VÍDEO 10 ANYS"

@@ -6,10 +6,10 @@ date: 2026-03-02
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "hub"
 description: "Un dels objectius de l'edició 2026 és connectar el món físic amb el digital a través del MEMEnginy HUB, la plataforma per connectar estudiants amb les empreses del sector tech i de l'enginyeria."
-image: "https://www.memenginy.cat/wp-content/uploads/2026/03/post-linkedin-app-portal-estudiant-2.png"
+image: 20
 lang: "ca"
 cta:
   name: "ACCEDEIX A L’APP MEMENGINY HUB"
@@ -25,7 +25,7 @@ Enguany, la Fira incorpora una nova eina pensada per millorar l’experiència d
 
 Per accedir-hi, cal utilitzar el correu institucional de la UAB (NIU@uab.cat). Un cop dins, l’estudiant troba un tauler personal amb compte enrere fins al dia de la fira i un sistema de seguiment del progrés dividit en quatre fases: registre, creació del perfil, selecció d’empreses i confirmació de preparació.
 
-![](https://www.memenginy.cat/wp-content/uploads/2026/03/screenshot-app-memenginy-2026-habilitats.png)
+![](/__asset/21)
 
 ## Un perfil complet i personalitzable
 
@@ -37,7 +37,7 @@ A la secció d’empreses, els estudiants poden consultar el perfil de les compa
 
 Properament, el portal també incorporarà un mapa interactiu de l’espai i el codi QR personal per facilitar l’accés el dia de l’esdeveniment.
 
-![](https://www.memenginy.cat/wp-content/uploads/2026/03/screenshot-app-memenginy-2026-empreses.png)
+![](/__asset/22)
 
 ## Inscripcions obertes fins al 10 de març
 

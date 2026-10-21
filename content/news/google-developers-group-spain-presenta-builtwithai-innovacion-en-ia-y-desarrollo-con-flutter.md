@@ -6,10 +6,10 @@ date: 2024-04-22
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "conferencias"
 description: "Si te gusta la tecnología y el desarrollo de aplicaciones tienes una cita con el GDG Spain en la MEMEnginy 2024. Alfredo Bautista, destacado experto en tecnologías Google, liderará la charla «#BuiltWithAI: Introducción a los modelos IA de Google, Gemini y Gemma, y desarrollo bajo Flutter»"
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/logo_gdgspain.png"
+image: 13
 lang: "es"
 cta:
   name: "INSCRIPCIÓN SESIÓN GDG SPAIN"

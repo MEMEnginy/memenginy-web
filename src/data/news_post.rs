@@ -4,6 +4,17 @@ use dioxus::prelude::*;
 use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 
+include!(concat!(env!("OUT_DIR"), "/news_assets.rs"));
+
+/// URL del recurs `index` de `NEWS_ASSETS`, o `None` si l'índex no existeix.
+///
+/// Els `Asset` no es poden enviar del servidor al client (la seva ruta depèn
+/// de la compilació), així que les metadades només porten l'índex i cada costat
+/// el resol amb la seva pròpia llista.
+pub fn news_asset_url(index: usize) -> Option<String> {
+    NEWS_ASSETS.get(index).map(ToString::to_string)
+}
+
 /// A newsletter post: the front-matter fields plus the body rendered to HTML.
 ///
 /// Only `title` and `html` are guaranteed; every other front-matter field is
@@ -27,10 +38,10 @@ pub struct PostMetadata {
     /// Language of the post (`ca`, `es`), for the body's `lang` attribute.
     pub lang: Option<String>,
     pub description: Option<String>,
-    /// Cover image URL.
-    pub image: Option<String>,
-    /// Optional video URL shown under the cover.
-    pub video: Option<String>,
+    /// Cover image: index into `NEWS_ASSETS`.
+    pub image: Option<usize>,
+    /// Optional video shown under the cover: index into `NEWS_ASSETS`.
+    pub video: Option<usize>,
     pub cta: Option<PostCta>,
 }
 
@@ -38,7 +49,8 @@ pub struct PostMetadata {
 pub struct PostAuthor {
     pub name: String,
     pub slug: String,
-    pub avatar: String,
+    /// Index into `NEWS_ASSETS`.
+    pub avatar: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -150,6 +162,7 @@ mod server {
         }
 
         let html = markdown::to_html_with_options(body, &markdown::Options::gfm()).ok()?;
+        let html = resolve_asset_links(&html);
         let words = body.split_whitespace().count();
 
         Some(Post {
@@ -157,6 +170,35 @@ mod server {
             html,
             metadata,
         })
+    }
+
+    /// Prefix amb què el markdown fa referència a un recurs de `NEWS_ASSETS`:
+    /// `![](/__asset/21)` o `[vídeo](/__asset/28)`. És una ruta relativa perquè
+    /// `markdown` descarta els protocols que no coneix.
+    const ASSET_LINK_PREFIX: &str = "/__asset/";
+
+    /// Substitueix cada `/__asset/<índex>` de l'HTML per la URL del recurs. Un
+    /// índex que no existeix es deixa tal qual (un enllaç trencat visible).
+    fn resolve_asset_links(html: &str) -> String {
+        let mut out = String::with_capacity(html.len());
+        let mut rest = html;
+        while let Some(at) = rest.find(ASSET_LINK_PREFIX) {
+            let (before, after) = rest.split_at(at);
+            out.push_str(before);
+            let after = &after[ASSET_LINK_PREFIX.len()..];
+            let digits = after.bytes().take_while(u8::is_ascii_digit).count();
+            match after[..digits].parse().ok().and_then(super::news_asset_url) {
+                Some(url) => out.push_str(&url),
+                // Índex absent o fora de rang: es deixa el text original.
+                None => {
+                    out.push_str(ASSET_LINK_PREFIX);
+                    out.push_str(&after[..digits]);
+                }
+            }
+            rest = &after[digits..];
+        }
+        out.push_str(rest);
+        out
     }
 
     /// Splits `---\n<front matter>\n---\n<body>` into `(frontmatter, body)`.

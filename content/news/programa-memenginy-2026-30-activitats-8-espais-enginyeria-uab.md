@@ -6,10 +6,10 @@ date: 2026-03-16
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "conferencias"
 description: "La MEMEnginy 2026 ja té programa tancat. La 12a edició del congrés tecnològic de l'Escola d'Enginyeria de la UAB, que se celebrarà el 26 de març de 2026, comptarà amb +30 activitats distribuïdes en 8 espais del centre, des de les 8:30h del matí fins a les 22:00h. El programa complet ja es pot consultar a l'app MEMEnginy HUB."
-image: "https://www.memenginy.cat/wp-content/uploads/2026/03/post-web-programa-memenginy-2026.jpg"
+image: 23
 lang: "ca"
 cta:
   name: "ACCEDEIX AL PROGRAMA A MEMENGINY HUB"
@@ -35,7 +35,7 @@ El programa inclou conferències amb professionals de referència en àmbits com
 
 **Jorge Cuadrado**, Hardware Engineer de SENER Aeroespacial, explicarà el disseny de hardware per a missions espacials, incloent sistemes electromecànics, antenes RF i sistemes de navegació (Stage IMEC, 10:30h).
 
-![](https://www.memenginy.cat/wp-content/uploads/2026/03/post-web-programa-memenginy-2026-2.jpg)
+![](/__asset/24)
 
 ## Ciberseguretat i blockchain
 
@@ -59,7 +59,7 @@ La **Mini-DEIC Escape Room** (Open Labs, 10:00–14:00h) proposarà reptes gamif
 
 Les **visites als laboratoris d’Enginyeria Química** (13:00–15:00h) permetran conèixer els espais de recerca del centre en grups reduïts.
 
-![](https://www.memenginy.cat/wp-content/uploads/2026/03/post-web-programa-memenginy-2026-3.jpg)
+![](/__asset/25)
 
 ## Entrevistes 1 a 1 amb empreses
 

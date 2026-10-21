@@ -6,10 +6,10 @@ date: 2024-04-22
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "conferencias"
 description: "Álvaro Moya, CTO y fundador de LIDR.co, explorará cómo los asistentes de código basados en IA, como Copilot, ChatGPT, o Cursor, están cambiando el panorama de la programación en la charla \"El Developer Aumentado por IA\" en la Sala de Graus."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/Alvaro-Moya-LIDR-MEMEnginy-2024-scaled.jpg"
+image: 12
 lang: "es"
 cta:
   name: "INSCRIPCIÓN SESIÓN LIDR"

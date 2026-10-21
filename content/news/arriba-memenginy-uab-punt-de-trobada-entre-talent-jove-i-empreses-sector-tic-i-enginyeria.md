@@ -6,10 +6,10 @@ date: 2025-04-14
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "memenginy"
 description: "La MEMEnginy, organitzada pel Consell d'Estudiants d’Enginyeria amb el suport de la direcció de l'Escola d’Enginyeria i de la UAB, reunirà el 24 d’abril, prop de 80 empreses del sector TIC i d’enginyeria procedents principalment del Vallès, així com uns 1.500 estudiants."
-image: "https://www.memenginy.cat/wp-content/uploads/2025/04/MEMEnginy-Edicio-2025.jpg"
+image: 18
 lang: "ca"
 cta:
   name: "REGISTRA’T PER ASSISTIR A MEMENGINY 2025"

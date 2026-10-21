@@ -6,10 +6,10 @@ date: 2024-04-18
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "conferencias"
 description: "Roche Diagnostics destacarà al STAGE ROCHE amb una conferència imprescindible sobre el flux de treball de machine learning d’extrem a extrem en el sector de la salut digital amb la xerrada, titulada «E2E Machine Learning Workflow: No ho Provïs Amb ChatGPT4», a càrrec del Miguel Angel Fernández, Senior Engineering Manager a Roche Diagnostics."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy_354.jpg"
+image: 5
 lang: "ca"
 cta:
   name: "INSCRIPCIÓ SESSIONS STAGE ROCHE"

@@ -6,10 +6,10 @@ date: 2024-04-15
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "conferencias"
 description: "MEMEnginy 2024 està a punt d’arribar i, amb ella, una programació excepcional de conferències. Un dels tracks de confèrencies tindrà lloc al Stage NTT DATA. El proper 25 d’abril, l’Escola d’Enginyeria de la UAB acollirà tot un seguit de xerrades, tallers i activitats. T’animem a descobrir i inscriure’t en les sessions que revolucionaran la teva visió del futur tecnològic."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy_424.jpg"
+image: 3
 lang: "ca"
 cta:
   name: "INSCRIPCIÓ SESSIONS STAGE NTT DATA"

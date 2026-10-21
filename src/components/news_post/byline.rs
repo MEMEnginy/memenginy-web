@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 use jiff::civil::Date;
 
 use super::NEWS_POST_STYLE;
-use crate::data::news_post::{format_date, PostAuthor};
+use crate::data::news_post::{format_date, news_asset_url, PostAuthor};
 
 /// Autor, data i temps de lectura d'un article.
 ///
@@ -26,13 +26,14 @@ pub fn PostByline(
             class: "news-post__meta",
             class: if compact { "news-post__meta--compact" },
             span { class: "news-post__author",
-                img {
-                    class: "news-post__avatar",
-                    src: author.avatar,
-                    alt: "",
-                    width: avatar_size,
-                    height: avatar_size,
-                    referrerpolicy: "no-referrer",
+                if let Some(src) = news_asset_url(author.avatar) {
+                    img {
+                        class: "news-post__avatar",
+                        src,
+                        alt: "",
+                        width: avatar_size,
+                        height: avatar_size,
+                    }
                 }
                 {author.name}
             }

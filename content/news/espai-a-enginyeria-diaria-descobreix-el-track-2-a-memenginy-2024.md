@@ -6,10 +6,10 @@ date: 2024-04-19
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "conferencias"
 description: "En la propera edició de MEMEnginy, que se celebrarà el 25 d’abril de 2024 a l’Escola d’Enginyeria de la UAB, el TRACK 2 promet oferir una sèrie de xerrades imprescindibles que abordaran des de la innovació en sistemes de navegació per satèl·lit fins al dia a dia dels enginyers en el sector tecnològic."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy_251.jpg"
+image: 7
 lang: "ca"
 cta:
   name: "INSCRIPCIÓ SESSIONS TRACK 2"

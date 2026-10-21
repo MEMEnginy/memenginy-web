@@ -6,10 +6,10 @@ date: 2024-04-20
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "actividades"
 description: "El conocido streamer de Twitch, Brais Moure (mouredev.com), impartirá una charla titulada «13 consejos de senior que le daría a mi yo junior» en la que compartirá su valiosa experiencia en el sector del desarrollo de software y desafiará a los estudiantes en un taller «Live Coding» con un reto que tendrán que resolver y entregar via Caronte."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/Brais-Moure-mouredev.com-MEMEnginy-2024-scaled.jpg"
+image: 8
 lang: "es"
 cta:
   name: "INSCRIPCIÓN AL TALLER LIVE CODING CON BRAIS"
@@ -23,6 +23,6 @@ Durante la primera parte del taller, [**Brais Moure**](https://www.linkedin.com/
 
 Tras la charla, Brais lanzará un desafío de programación, detalles de los cuales se revelarán durante el evento. Este reto está diseñado para poner a prueba las habilidades y la creatividad de los participantes, ofreciendo una oportunidad única para aprender haciendo, en un ambiente dinámico y estimulante.
 
-![](https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy24-Taller-Brais-Moure-Live-Coding-1024x576.png)
+![](/__asset/9)
 
 **El taller tiene un número limitado de 160 plazas disponibles. El evento está principalmente dirigido a los estudiantes de primero y segundo de los Grados de Ingeniería Informática, Ingeniería de Datos, Inteligencia Artificial e Ingeniería de Sistemas y Electrónica de Telecomunicaciones que ya han cursado asignaturas de introducción a la programación.**

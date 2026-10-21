@@ -6,10 +6,10 @@ date: 2024-04-21
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "actividades"
 description: "Una de les novetats dels 10 anys de la MEMEnginy és l’aposta per noves propostes que enriqueixin l’esdeveniment i aportin més valor als assistents. D’aquesta manera, el proper 25 d’abril, a partir de les 18.00 h de la tarda, la Carpa Square es transforma en la Spring Carpa, un espai on gaudir de propostes culturals úniques que combinaran tecnologia, art i música electrònica amb l’actuació BEYOND COLLAPSE."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/BEYOND-COLLAPSE.png"
+image: 11
 lang: "ca"
 ---
 

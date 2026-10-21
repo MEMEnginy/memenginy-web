@@ -6,11 +6,11 @@ date: 2025-04-09
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "memenginy"
 description: "L’organització de MEMEnginy 2025 es complau a anunciar la incorporació de la seva nova mascota oficial: un camaleó. Aquest emblemàtic rèptil ha estat escollit per la seva capacitat d’adaptar-se a diferents entorns, reflectint així els valors de flexibilitat, innovació i evolució constant que caracteritzen MEMEnginy i els valors que representa."
-image: "https://www.memenginy.cat/wp-content/uploads/2025/04/Presentacio-Mascota-MEME25.png"
-video: "https://www.memenginy.cat/wp-content/uploads/2025/04/Presentacio-Mascota-MEME25.mp4"
+image: 17
+video: 28
 lang: "ca"
 cta:
   name: "REGISTRA’T PER ASSISTIR A MEMENGINY 2025"
@@ -34,4 +34,4 @@ A més, **totes les persones que es registrin per assistir a l’esdeveniment re
 
 **La MEMEnginy és la fira de tecnologia i d’enginyeria de referència de la Universitat Autònoma de Barcelona (UAB) i del Vallès organitzada pel Consell d’Estudiants amb el suport de l’Escola d’Enginyeria. Des de la seva primera edició el 2014, s’ha consolidat com una cita anual clau que ofereix als estudiants l’oportunitat de connectar amb empreses líders del sector tecnològic i de l’enginyeria, participar en tallers innovadors i accelerar la seva carrera professional.**
 
-[Vídeo de presentació de la mascota (MP4)](https://www.memenginy.cat/wp-content/uploads/2025/04/Presentacio-Mascota-MEME25.mp4)
+[Vídeo de presentació de la mascota (MP4)](/__asset/28)

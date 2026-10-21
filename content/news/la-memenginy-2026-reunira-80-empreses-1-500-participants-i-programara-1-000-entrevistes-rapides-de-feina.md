@@ -6,10 +6,10 @@ date: 2026-03-26
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "conferencias"
 description: "L’Escola d’Enginyeria de la UAB acull el HP Inclusion - MEME Impulse, un programa per a la inclusió laboral d’estudiants neurodivergents."
-image: "https://www.memenginy.cat/wp-content/uploads/2026/03/memenginy-2026.jpg"
+image: 26
 lang: "ca"
 cta:
   name: "REGISTRAT A LA MEMENGINY 2026"

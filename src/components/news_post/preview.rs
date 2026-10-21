@@ -3,7 +3,7 @@ use std::sync::Arc;
 use dioxus::prelude::*;
 
 use super::{PostByline, PostCategory, NEWS_POST_STYLE};
-use crate::data::news_post::render_post;
+use crate::data::news_post::{news_asset_url, render_post};
 use crate::Route;
 
 /// Targeta d'un article per a la llista de novetats: portada, categoria,
@@ -26,18 +26,17 @@ pub fn PostPreview(slug: ReadSignal<String>) -> Element {
     rsx! {
         document::Stylesheet { href: NEWS_POST_STYLE }
         article { class: "news-card",
-            if let Some(src) = &metadata.image {
+            if let Some(src) = metadata.image.and_then(news_asset_url) {
                 // Mateix truc que la portada de l'article: la imatge sencera
                 // al mig i difuminada al fons, sense retallar-la.
                 figure {
                     class: "news-card__cover",
                     style: "--cover: url(\"{src}\")",
                     img {
-                        src: src.clone(),
+                        src,
                         alt: "",
                         loading: "lazy",
                         decoding: "async",
-                        referrerpolicy: "no-referrer",
                     }
                 }
             }

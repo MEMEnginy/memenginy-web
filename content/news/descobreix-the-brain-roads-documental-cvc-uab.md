@@ -6,10 +6,10 @@ date: 2024-04-18
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "actividades"
 description: "The BrAIn Roads és un documental divulgatiu que narra la trepidant recerca d’un grup d’investigadors i investigadores del Centre de Visió per Computador (CVC) immersos en el desafiant repte de desenvolupar una intel·ligència artificial que permeti que un vehicle condueixi de manera autònoma per les zones rurals."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/MEMEnginy24-TheBrainRoads.jpg"
+image: 6
 lang: "ca"
 cta:
   name: "MÉS INFORMACIÓ I INSCRIPCIONS"
