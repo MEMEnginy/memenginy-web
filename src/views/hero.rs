@@ -37,11 +37,15 @@ pub fn Hero(
         section { class: "hero relative flex min-h-[28rem] items-center overflow-hidden text-white",
             // Moves at a different speed than the page (see hero-parallax.js).
             div { class: "hero__bg absolute inset-0",
+                // It is the largest element above the fold (the LCP), so the
+                // browser should fetch it first and never lazy-load it.
                 img {
                     class: "h-full w-full object-cover object-bottom",
                     src: "{image}",
                     alt: &image_alt,
                     "aria-hidden": if image_alt.is_empty() { "true" },
+                    "fetchpriority": "high",
+                    decoding: "async",
                 }
             }
             div { class: "hero__overlay absolute inset-0" }

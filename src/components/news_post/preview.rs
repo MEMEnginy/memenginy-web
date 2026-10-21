@@ -36,6 +36,7 @@ pub fn PostPreview(slug: ReadSignal<String>) -> Element {
                         src: src.clone(),
                         alt: "",
                         loading: "lazy",
+                        decoding: "async",
                         referrerpolicy: "no-referrer",
                     }
                 }

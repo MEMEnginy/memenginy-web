@@ -7,7 +7,7 @@ use crate::components::{
 };
 
 const LESCOLA_STYLE: Asset = asset!("/assets/styles/lescola.scss");
-const LESCOLA_IMAGE: Asset = asset!("/assets/lescola.jpg");
+const LESCOLA_IMAGE: Asset = asset!("/assets/lescola.webp");
 
 /// Peus de foto de `assets/lescola/`, per nom de fitxer sense extensió. Una
 /// imatge nova sense peu surt com a «Foto N» fins que se li'n posi un.

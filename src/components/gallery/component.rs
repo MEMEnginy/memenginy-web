@@ -20,8 +20,8 @@ pub struct GalleryFolder {
 // `GALLERY_FOLDERS`, generat per `build.rs` amb un `asset!` per imatge.
 include!(concat!(env!("OUT_DIR"), "/gallery.rs"));
 
-/// Les imatges d'una carpeta, en ordre natural pel nom de fitxer (`2.jpg`
-/// abans de `10.jpg`). Buit si la carpeta no existeix o no té imatges.
+/// Les imatges d'una carpeta, en ordre natural pel nom de fitxer (`2.webp`
+/// abans de `10.webp`). Buit si la carpeta no existeix o no té imatges.
 pub fn gallery_images(folder: &str) -> &'static [GalleryImage] {
     GALLERY_FOLDERS
         .iter()

@@ -53,8 +53,8 @@ enum Route {
 
 const FAVICON: Asset = asset!("/assets/favicon.ico");
 const MAIN_CSS: Asset = asset!("/assets/styles/main.scss");
-const LOGO: Asset = asset!("/assets/logo_gradient.png");
-const HERO_IMG: Asset = asset!("/assets/banner-preparat-per-la-memenginy-uab-web-marc-2026.png");
+const LOGO: Asset = asset!("/assets/logo_gradient.svg");
+const HERO_IMG: Asset = asset!("/assets/banner-preparat-per-la-memenginy-uab-web-marc-2026.webp");
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 const NUNITO: Asset = asset!("/assets/fonts/Nunito.woff2");
 const NUNITO_ITALIC: Asset = asset!("/assets/fonts/Nunito-Italic.woff2");

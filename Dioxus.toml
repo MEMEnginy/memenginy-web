@@ -5,6 +5,10 @@
 # HTML title tag content
 title = "meme-de-web"
 
+# Shrink the `.wasm` bundle further with `wasm-opt` (release builds only).
+[web.wasm_opt]
+level = "z"
+
 # include `assets` in web platform
 [web.resource]
 
