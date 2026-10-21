@@ -11,7 +11,10 @@
 //! res. La validació es fa al navegador (resposta immediata) i es repeteix
 //! al servidor (la petició pot no venir del formulari).
 
-use std::collections::{BTreeMap, HashSet};
+use std::{
+    collections::{BTreeMap, HashSet},
+    fmt::{self, Display},
+};
 
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -147,49 +150,6 @@ impl From<LeadRequest> for LeadForm {
     }
 }
 
-// Només el servidor redacta el correu.
-#[cfg(any(feature = "server", test))]
-impl LeadRequest {
-    /// Assumpte del correu: `[MEMEnginy 2027] Petició d'informació — <empresa>`.
-    pub fn mail_subject(&self) -> String {
-        format!("[MEMEnginy 2027] Petició d'informació — {}", self.company)
-    }
-
-    /// Cos del correu, en text pla. Cal posar `email` com a Reply-To perquè
-    /// respondre el correu vagi directament a l'empresa.
-    // La farà servir `send_mail` quan s'hi connecti l'SMTP.
-    #[allow(dead_code)]
-    pub fn mail_body(&self) -> String {
-        let interests = self
-            .interests
-            .iter()
-            .map(|interest| interest.label())
-            .collect::<Vec<_>>()
-            .join(", ");
-        let mut body = format!(
-            "Nova petició d'informació des de la web (/empreses).\n\n\
-             Empresa: {}\n\
-             Nom i cognoms: {}\n\
-             Correu: {}\n\
-             Telèfon: {}\n\
-             Sector: {}\n\
-             Què li interessa: {}\n",
-            self.company,
-            self.name,
-            self.email,
-            self.phone.as_deref().unwrap_or("—"),
-            self.sector,
-            interests,
-        );
-        if let Some(message) = &self.message {
-            body.push_str("\nMissatge:\n");
-            body.push_str(message);
-            body.push('\n');
-        }
-        body
-    }
-}
-
 impl LeadForm {
     /// Les opcions triades com a posicions dins de `Interest::ALL`, que és
     /// com les compta el `ToggleGroup` del formulari.
@@ -287,8 +247,12 @@ fn looks_like_email(email: &str) -> bool {
     let Some((local, domain)) = email.split_once('@') else {
         return false;
     };
+    // Cap caràcter que, escrit tal qual a la capçalera `To:`/`Reply-To:`,
+    // pugui afegir-hi destinataris (`<`, `>`, `,`, `;`...).
     !local.is_empty()
-        && !email.chars().any(char::is_whitespace)
+        && !email
+            .chars()
+            .any(|c| c.is_whitespace() || c.is_control() || "<>(),;:\\\"[]".contains(c))
         && !domain.contains('@')
         && domain.contains('.')
         && !domain.starts_with('.')
@@ -316,28 +280,210 @@ pub async fn submit_lead(lead: LeadRequest) -> Result<(), ServerFnError> {
         return Ok(());
     }
 
-    server::send_mail(&lead).await.map_err(ServerFnError::new)
+    if let Err(e) = server::send_mail(&lead).await {
+        dioxus::logger::tracing::warn!("Error sending mail for {lead}:\n{e}");
+        return Err(ServerFnError::new("Error sending mail!"));
+    }
+    Ok(())
 }
 
 #[cfg(feature = "server")]
 mod server {
-    use super::{LeadRequest, LEADS_INBOX};
+    use std::{env, error::Error};
+
+    use mail_send::{mail_builder::MessageBuilder, Credentials, SmtpClientBuilder};
+
+    use super::{one_line, LeadRequest};
+
+    /// Cap i peu del correu en HTML. Els clients de correu no carreguen fulls
+    /// d'estils externs, així que l'estil va dins del propi missatge, amb la
+    /// paleta i la targeta de la web (`main.scss`, `lead-form.scss`). Només
+    /// hi ha propietats que els clients de correu accepten: res de
+    /// `background-clip` ni de variables CSS.
+    const HTML_HEAD: &str = r#"<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: #ffffff; color: #666666;
+         font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+         font-size: 16px; line-height: 1.7; }
+  .card { max-width: 560px; margin: 0 auto; overflow: hidden; background: #ffffff;
+          border: 1px solid #eeeeee; border-radius: 12px; }
+  .stripe { height: 5px; background-color: #4499ff;
+            background-image: linear-gradient(90deg, #dd00ff, #4499ff, #00ddff); }
+  .content { padding: 1.5rem 1.75rem 1.25rem; }
+  h1 { margin: 0 0 1rem; color: #9944ff; font-size: 1.6rem; font-weight: 800; line-height: 1.25; }
+  h2 { margin: 1.75rem 0 0.75rem; color: #222222; font-size: 1.25rem; font-weight: 800; line-height: 1.25; }
+  p { margin: 0 0 1rem; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { margin: 0; padding: 0.55rem 0; border-bottom: 1px solid #eeeeee; }
+  li:last-child { border-bottom: 0; }
+  strong { color: #222222; font-weight: 700; }
+  blockquote { margin: 0 0 1rem; padding: 0.9rem 1.25rem; color: #222222;
+               background: #f6f0ff; border-left: 4px solid #9944ff;
+               border-radius: 0 12px 12px 0; }
+  blockquote p:last-child { margin-bottom: 0; }
+  a { color: #9944ff; font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="card">
+<div class="stripe"></div>
+<div class="content">
+"#;
+    const HTML_TAIL: &str = "</div>\n</div>\n</body>\n</html>\n";
+
+    /// Posa el HTML que ha generat el markdown dins del document de correu.
+    fn html_page(body: &str) -> String {
+        [HTML_HEAD, body, HTML_TAIL].concat()
+    }
 
     /// Envia `lead` a `LEADS_INBOX`, amb `lead.mail_subject()`,
-    /// `lead.mail_body()` i `Reply-To: lead.email`.
+    /// `lead.mail_body()` i `Reply-To: lead.email`, i una còpia a l'adreça
+    /// que ha donat l'empresa.
     ///
-    /// PENDENT (Guillem): connectar l'SMTP i limitar els enviaments per IP.
-    /// Mentre no hi sigui, falla a posta perquè el formulari mostri l'error
-    /// en lloc d'un «Rebut!» sense correu.
+    /// PENDENT (Guillem): limitar els enviaments per IP.
     ///
     /// Al registre només hi va l'assumpte (el nom de l'empresa): les dades de
     /// contacte (nom, correu, telèfon, missatge) no s'han de guardar als logs.
-    pub async fn send_mail(lead: &LeadRequest) -> Result<(), String> {
-        dioxus::logger::tracing::warn!(
-            "SMTP sense configurar; no s'ha enviat a {LEADS_INBOX}: {}",
-            lead.mail_subject(),
-        );
-        Err("L'enviament de correus encara no està configurat".into())
+    pub async fn send_mail(lead: &LeadRequest) -> Result<(), Box<dyn Error>> {
+        let (user, pass) = (&*env::var("FORM_USER")?, &*env::var("FORM_PASS")?);
+        let form = lead.to_string();
+        let msg_intern = MessageBuilder::new()
+            .from(("MEME de Web", "no-reply@memenginy.cat"))
+            .to(("Comissió d'Empreses", user))
+            .reply_to((lead.name.clone(), lead.email.clone()))
+            .subject(format!(
+                "Resposta formulari web: {}",
+                one_line(&lead.company)
+            ))
+            .html_body(html_page(&markdown::to_html(&form)))
+            .text_body(&form);
+
+        let form = format!("# Gràcies per la teva resposta!\n{form}");
+        let msg_extern = MessageBuilder::new()
+            .from(("MEMEnginy UAB", user))
+            .to((
+                format!("{} - {}", one_line(&lead.name), one_line(&lead.company)),
+                lead.email.clone(),
+            ))
+            .subject("Còpia resposta formulari web MEMEnginy")
+            .html_body(html_page(&markdown::to_html(&form)))
+            .text_body(form);
+
+        let mut client = SmtpClientBuilder::new("smtp.gmail.com", 465)?
+            .implicit_tls(true)
+            .credentials(Credentials::new(user, pass))
+            .connect()
+            .await?;
+
+        client.send(msg_intern).await?;
+        client.send(msg_extern).await?;
+
+        Ok(())
+    }
+}
+
+/// El text en una sola línia: els espais (salts de línia inclosos) es
+/// redueixen a un.
+fn one_line(value: &str) -> String {
+    value.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Escapa el que el markdown interpretaria dins d'una línia (èmfasi, codi,
+/// enllaços, HTML, entitats), perquè el que escriu qui omple el formulari es
+/// vegi com a text i no pugui inserir-hi enllaços ni imatges: la còpia surt
+/// cap a l'adreça que ell mateix ha escrit. Un `_` entre lletres es deixa
+/// tal qual (no pot obrir cap èmfasi), així `anna_puig@acme.cat` no queda
+/// ple de barres.
+fn escape_markdown(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let is_word = |at: Option<usize>| {
+        at.and_then(|at| chars.get(at))
+            .is_some_and(|c| c.is_alphanumeric())
+    };
+    let mut escaped = String::with_capacity(text.len());
+    for (at, &c) in chars.iter().enumerate() {
+        let special = match c {
+            '\\' | '`' | '*' | '[' | ']' | '<' | '&' => true,
+            '_' => !(is_word(at.checked_sub(1)) && is_word(Some(at + 1))),
+            _ => false,
+        };
+        if special {
+            escaped.push('\\');
+        }
+        escaped.push(c);
+    }
+    escaped
+}
+
+/// Igual que `escape_markdown`, però per a una línia sencera d'un bloc de
+/// text: també escapa el que, al principi de línia, la convertiria en un
+/// títol, una llista, una cita, una tanca de codi o una línia de títol.
+fn escape_markdown_line(line: &str) -> String {
+    let line = escape_markdown(line.trim());
+    match line.chars().next() {
+        Some('#' | '-' | '+' | '=' | '>' | '~') => format!("\\{line}"),
+        Some(c) if c.is_ascii_digit() => {
+            // Les xifres són ASCII: l'índex en bytes és el de caràcters.
+            let digits = line.chars().take_while(char::is_ascii_digit).count();
+            if line[digits..].starts_with(['.', ')']) {
+                format!("{}\\{}", &line[..digits], &line[digits..])
+            } else {
+                line
+            }
+        }
+        _ => line,
+    }
+}
+
+/// La petició en markdown: és el cos del correu (en text i, passat per
+/// `markdown::to_html`, en HTML). Les dades de qui omple el formulari
+/// s'escapen, així que mai s'hi interpreta cap markdown.
+impl Display for LeadRequest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fn item(f: &mut fmt::Formatter<'_>, label: &str, value: &str) -> fmt::Result {
+            writeln!(f, "- **{label}:** {}", escape_markdown(&one_line(value)))
+        }
+
+        item(f, "Empresa", &self.company)?;
+        item(f, "Nom i cognoms", &self.name)?;
+        item(f, "Correu", &self.email)?;
+        if let Some(phone) = &self.phone {
+            item(f, "Telèfon", phone)?;
+        }
+        item(f, "Sector", &self.sector)?;
+        let interests: Vec<_> = self.interests.iter().map(|i| i.label()).collect();
+        item(f, "Interessos", &interests.join(", "))?;
+        item(
+            f,
+            "Política de privacitat",
+            if self.privacy {
+                "acceptada"
+            } else {
+                "no acceptada"
+            },
+        )?;
+
+        if let Some(message) = &self.message {
+            writeln!(f, "\n## Missatge\n")?;
+            // Cita, amb salt de línia dur (dos espais) entre línies d'un
+            // mateix paràgraf perquè es respecti el que ha escrit.
+            let lines: Vec<_> = message.lines().map(str::trim).collect();
+            for (at, line) in lines.iter().enumerate() {
+                if line.is_empty() {
+                    writeln!(f, ">")?;
+                    continue;
+                }
+                let continues = lines.get(at + 1).is_some_and(|next| !next.is_empty());
+                let hard_break = if continues { "  " } else { "" };
+                writeln!(f, "> {}{hard_break}", escape_markdown_line(line))?;
+            }
+        }
+        Ok(())
     }
 }
 
@@ -476,20 +622,70 @@ mod tests {
         assert!(errors.contains_key(&Field::Privacy));
     }
 
-    #[test]
-    fn mail_subject_and_body() {
+    fn full_request() -> LeadRequest {
         let mut form = filled();
-        form.set_interest_indices(&HashSet::from([0, 3]));
-        form.message = "Hola!".into();
-        let request = form.validate().unwrap();
+        form.phone = "+34 93 581 10 00".into();
+        form.message = "Hola\nQuè tal?".into();
+        form.set_interest_indices(&HashSet::from([0, 1]));
+        form.validate().unwrap()
+    }
+
+    #[test]
+    fn markdown_has_every_field() {
         assert_eq!(
-            request.mail_subject(),
-            "[MEMEnginy 2027] Petició d'informació — Acme"
+            full_request().to_string(),
+            "- **Empresa:** Acme\n\
+             - **Nom i cognoms:** Anna Puig\n\
+             - **Correu:** anna@acme.cat\n\
+             - **Telèfon:** +34 93 581 10 00\n\
+             - **Sector:** Consultoria\n\
+             - **Interessos:** Estand, Entrevistes 1 a 1\n\
+             - **Política de privacitat:** acceptada\n\
+             \n\
+             ## Missatge\n\
+             \n\
+             > Hola  \n\
+             > Què tal?\n"
         );
-        let body = request.mail_body();
-        assert!(body.contains("Empresa: Acme\n"));
-        assert!(body.contains("Telèfon: —\n"));
-        assert!(body.contains("Què li interessa: Estand, TecnoDays\n"));
-        assert!(body.ends_with("Missatge:\nHola!\n"));
+    }
+
+    #[test]
+    fn markdown_skips_absent_optionals() {
+        let text = filled().validate().unwrap().to_string();
+        assert!(!text.contains("Telèfon"));
+        assert!(!text.contains("Missatge"));
+    }
+
+    #[test]
+    fn markdown_does_not_interpret_what_people_type() {
+        let mut form = filled();
+        form.company = "**Acme**\n# Fals".into();
+        form.message = "![](http://x/p.png) [clic](http://x)\n# Títol\n1. u\n- v\n<b>x</b>".into();
+        let text = form.validate().unwrap().to_string();
+        assert!(text.contains(r"- **Empresa:** \*\*Acme\*\* # Fals"));
+        assert!(text.contains(r"> !\[\](http://x/p.png) \[clic\](http://x)  "));
+        assert!(text.contains(r"> \# Títol  "));
+        assert!(text.contains(r"> 1\. u  "));
+        assert!(text.contains(r"> \- v  "));
+        assert!(text.contains(r"> \<b>x\</b>"));
+    }
+
+    #[test]
+    fn underscores_between_letters_are_left_alone() {
+        assert_eq!(escape_markdown("anna_puig@acme.cat"), "anna_puig@acme.cat");
+        assert_eq!(escape_markdown("_a_"), "\\_a\\_");
+    }
+
+    #[test]
+    fn email_cannot_add_recipients() {
+        for bad in [
+            "a>,<b@c.cat",
+            "a@c.cat>",
+            "\"a\"@c.cat",
+            "a;b@c.cat",
+            "a(b)@c.cat",
+        ] {
+            assert!(!looks_like_email(bad), "{bad}");
+        }
     }
 }

@@ -69,6 +69,10 @@ const UAB_LABEL: &str = "Universitat Autònoma de Barcelona";
 const CEEE_LABEL: &str = "Consell d'Estudiants de l'Escola d'Enginyeria";
 
 fn main() {
+    #[cfg(feature = "server")]
+    rustls::crypto::aws_lc_rs::default_provider()
+        .install_default()
+        .unwrap();
     dioxus::launch(App);
 }
 
