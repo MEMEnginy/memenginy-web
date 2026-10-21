@@ -43,3 +43,22 @@
     object-fit: contain;
   }
 }
+
+// ── Entrada en cascada ──────────────────────────────────────
+//
+// `sponsor-reveal.js` posa `sponsor-reveal` a <html> (només si el navegador ho
+// admet i no s'ha demanat reduir el moviment) i `data-revealed` a cada logo
+// quan entra a la pantalla per primer cop. `--reveal-delay` l'escalona el
+// mateix script. Sense JS, els logos es veuen sempre.
+@media (prefers-reduced-motion: no-preference) {
+  html.sponsor-reveal .sponsor-grid__item {
+    transition:
+      opacity 0.6s ease-out var(--reveal-delay, 0s),
+      transform 0.6s ease-out var(--reveal-delay, 0s);
+
+    &:not([data-revealed]) {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+}

@@ -31,6 +31,31 @@ $control-size: 2.75rem;
   }
 }
 
+// Entrada de la foto en canviar-ne amb un gest (vegeu `gallery-swipe.js`).
+@keyframes gallery-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(3rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gallery-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-3rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 // Mentre el visor és obert, la pàgina de sota no es desplaça.
 body:has(.gallery__lightbox[open]) {
   overflow: hidden;
@@ -221,6 +246,11 @@ body:has(.gallery__lightbox[open]) {
     color: $clar;
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
+    // Els gestos (lliscar a l'esquerra, a la dreta o avall) els gestiona
+    // `gallery-swipe.js`; el navegador no n'ha de fer cap desplaçament.
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
 
     &[open] {
       display: grid;
@@ -232,8 +262,21 @@ body:has(.gallery__lightbox[open]) {
       background: transparent;
     }
 
+    // La foto nova entra pel costat des d'on s'ha lliscat.
+    &[data-swipe="next"] .gallery__full,
+    &[data-swipe="next"] .gallery__caption {
+      animation: gallery-slide-from-right 0.22s ease-out;
+    }
+
+    &[data-swipe="prev"] .gallery__full,
+    &[data-swipe="prev"] .gallery__caption {
+      animation: gallery-slide-from-left 0.22s ease-out;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      &[open] {
+      &[open],
+      &[data-swipe] .gallery__full,
+      &[data-swipe] .gallery__caption {
         animation: none;
       }
     }
@@ -279,6 +322,7 @@ body:has(.gallery__lightbox[open]) {
     background: $fosc;
     box-shadow: 0 10px 40px rgba(#000, 0.45);
     pointer-events: auto;
+    -webkit-user-drag: none;
   }
 
   &__caption {

@@ -1,6 +1,8 @@
 use dioxus::prelude::*;
 
 const SPONSOR_GRID_SCSS: Asset = asset!("/assets/styles/sponsor-grid.scss");
+// Fa aparèixer els logos un darrere l'altre la primera vegada que es veuen.
+const SPONSOR_REVEAL_JS: Asset = asset!("/assets/scripts/sponsor-reveal.js");
 
 /// Un logo de patrocinador.
 #[derive(Clone, PartialEq)]
@@ -41,6 +43,10 @@ pub fn sponsor_logos(category: &str) -> &'static [Sponsor] {
 /// * `gap`: espai entre logos, en horitzontal i en vertical.
 /// * `label`: títol opcional de la categoria, damunt dels logos.
 ///
+/// Els logos apareixen amb un fos, un darrere l'altre, la primera vegada que
+/// entren a la pantalla en desplaçar-se (`sponsor-reveal.js`). Sense JS o amb
+/// «reduir moviment» es veuen sempre.
+///
 /// Si la categoria no té cap logo no es dibuixa res (tampoc l'etiqueta).
 ///
 /// Va dins d'un element amb la classe `section`, que en fixa l'amplada.
@@ -66,6 +72,7 @@ pub fn SponsorGrid(
 
     rsx! {
         document::Stylesheet { href: SPONSOR_GRID_SCSS }
+        document::Script { src: SPONSOR_REVEAL_JS, defer: true }
         div {
             class: "sponsor-grid",
             style: "--sponsor-columns: {columns}; --sponsor-columns-mobile: {mobile_columns}; \

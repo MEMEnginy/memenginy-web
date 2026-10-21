@@ -1,6 +1,8 @@
 use dioxus::prelude::*;
 
 const GALLERY_SCSS: Asset = asset!("/assets/styles/gallery.scss");
+// Gestos del visor: lliscar a un costat canvia de foto, lliscar avall el tanca.
+const GALLERY_SWIPE_JS: Asset = asset!("/assets/scripts/gallery-swipe.js");
 
 /// Una imatge de la galeria.
 #[derive(Clone, PartialEq)]
@@ -43,7 +45,9 @@ fn caption_of(image: &GalleryImage, index: usize, captions: &[(&str, &str)]) -> 
 
 /// Galeria d'imatges: miniatures en collage que s'amplien en un visor a
 /// pantalla completa (fletxes, teclat i tancament amb `Esc` o tocant el
-/// fons). Mostra totes les imatges de la carpeta `assets/{folder}/`, que
+/// fons). En pantalles tàctils (o amb el ratolí) també es pot lliscar a
+/// l'esquerra o a la dreta per anar a la foto següent o l'anterior, i avall
+/// per tancar-lo (`gallery-swipe.js`). Mostra totes les imatges de la carpeta `assets/{folder}/`, que
 /// `build.rs` ha de tenir a `GALLERY_DIRS`.
 ///
 /// Les miniatures conserven la proporció natural de cada imatge i es
@@ -163,6 +167,7 @@ pub fn Gallery(
 
     rsx! {
         document::Stylesheet { href: GALLERY_SCSS }
+        document::Script { src: GALLERY_SWIPE_JS, defer: true }
         div {
             class: "gallery",
             style: "--gallery-columns: {columns}; --gallery-columns-mobile: {mobile_columns}; --gallery-preview-rows: {preview_rows};",
@@ -212,6 +217,7 @@ pub fn Gallery(
                                     key: "{current.src}",
                                     class: "gallery__full",
                                     src: "{current.src}",
+                                    draggable: "false",
                                     alt: caption.clone(),
                                 }
                                 figcaption { class: "gallery__caption", {caption.clone()} }
