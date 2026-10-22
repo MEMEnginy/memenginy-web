@@ -292,7 +292,9 @@ mod server {
     use std::{
         env::{self, VarError},
         error::Error,
-        sync::LazyLock,
+        fmt::Display,
+        sync::{LazyLock, Mutex},
+        time::{Duration, Instant},
     };
 
     use mail_send::{
@@ -348,12 +350,54 @@ mod server {
         [HTML_HEAD, body, HTML_TAIL].concat()
     }
 
+    struct HourlyLimiter {
+        epoch: Instant,
+        n: u32,
+    }
+
+    static RATE_LIMIT: LazyLock<Mutex<HourlyLimiter>> =
+        LazyLock::new(|| Mutex::new(HourlyLimiter::new()));
     static MAIL_CONFIG: LazyLock<Result<(String, String), VarError>> =
         LazyLock::new(|| Ok((env::var("FORM_USER")?, env::var("FORM_PASS")?)));
 
     fn get_mail() -> Result<(&'static str, &'static str), VarError> {
         let (user, pass) = MAIL_CONFIG.as_ref().map_err(VarError::clone)?;
         Ok((user, pass))
+    }
+
+    impl HourlyLimiter {
+        const LIMIT: u32 = 60;
+        const WINDOW: Duration = Duration::from_secs(60 * 60);
+
+        fn new() -> Self {
+            Self {
+                epoch: Instant::now(),
+                n: 0,
+            }
+        }
+
+        fn limit(&mut self) -> Result<(), Box<dyn Error>> {
+            #[derive(Debug)]
+            struct RateLimitError;
+            impl Display for RateLimitError {
+                fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                    write!(f, "Rate limit reached!")
+                }
+            }
+            impl Error for RateLimitError {}
+
+            let now = Instant::now();
+            if now.duration_since(self.epoch) >= Self::WINDOW {
+                self.epoch = now;
+                self.n = 1;
+                Ok(())
+            } else if self.n < Self::LIMIT {
+                self.n += 1;
+                Ok(())
+            } else {
+                Err(RateLimitError.into())
+            }
+        }
     }
 
     /// Envia `lead` a `LEADS_INBOX`, amb `lead.mail_subject()`,
@@ -363,6 +407,7 @@ mod server {
     /// Al registre només hi va l'assumpte (el nom de l'empresa): les dades de
     /// contacte (nom, correu, telèfon, missatge) no s'han de guardar als logs.
     pub async fn send_mail(lead: &LeadRequest) -> Result<(), Box<dyn Error>> {
+        RATE_LIMIT.lock().unwrap().limit()?;
         let (user, pass) = get_mail()?;
 
         let form = lead.to_string();
