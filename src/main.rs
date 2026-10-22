@@ -63,7 +63,6 @@ enum Route {
         PageNotFound { segments: Vec<String> },
 }
 
-const FAVICON: Asset = asset!("/assets/favicon.ico");
 const MAIN_CSS: Asset = asset!("/assets/styles/main.scss");
 const LOGO: Asset = asset!("/assets/logo_gradient.svg");
 const HERO_IMG: Asset = asset!("/assets/banner-preparat-per-la-memenginy-uab-web-marc-2026.webp");
@@ -120,7 +119,6 @@ fn App() -> Element {
     rsx! {
         ImportFont { name: "Nunito", href: NUNITO, preload: true }
         ImportFont { name: "Nunito Italic", href: NUNITO_ITALIC }
-        document::Link { rel: "icon", href: FAVICON }
         document::Link { rel: "stylesheet", href: RESET_CSS }
         document::Link { rel: "stylesheet", href: MAIN_CSS }
         Router::<Route> {}
