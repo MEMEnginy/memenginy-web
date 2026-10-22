@@ -291,7 +291,10 @@ pub async fn submit_lead(lead: LeadRequest) -> Result<(), ServerFnError> {
 mod server {
     use std::{env, error::Error};
 
-    use mail_send::{mail_builder::MessageBuilder, Credentials, SmtpClientBuilder};
+    use mail_send::{
+        mail_builder::{headers::text::Text, MessageBuilder},
+        Credentials, SmtpClientBuilder,
+    };
 
     use super::{one_line, LeadRequest};
 
@@ -353,9 +356,10 @@ mod server {
         let (user, pass) = (&*env::var("FORM_USER")?, &*env::var("FORM_PASS")?);
         let form = lead.to_string();
         let msg_intern = MessageBuilder::new()
-            .from(("MEME de Web", "no-reply@memenginy.cat"))
+            .from(("MEME de Web", user))
             .to(("Comissió d'Empreses", user))
             .reply_to((lead.name.clone(), lead.email.clone()))
+            .header("Auto-Submitted", Text::new("auto-generated"))
             .subject(format!(
                 "Resposta formulari web: {}",
                 one_line(&lead.company)
@@ -370,6 +374,7 @@ mod server {
                 format!("{} - {}", one_line(&lead.name), one_line(&lead.company)),
                 lead.email.clone(),
             ))
+            .header("Auto-Submitted", Text::new("auto-generated"))
             .subject("Còpia resposta formulari web MEMEnginy")
             .html_body(html_page(&markdown::to_html(&form)))
             .text_body(form);
