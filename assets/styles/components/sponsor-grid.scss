@@ -1,4 +1,4 @@
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 // Les variables `--sponsor-*` les posa el component amb `style`; aquí només
 // es tria quantes columnes toquen segons l'amplada de la finestra (no es pot

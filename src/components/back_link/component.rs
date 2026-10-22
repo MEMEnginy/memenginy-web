@@ -4,8 +4,6 @@ use dioxus::prelude::*;
 
 use crate::Route;
 
-const BACK_LINK_SCSS: Asset = asset!("/assets/styles/back-link.scss");
-
 /// Les dues últimes pàgines per les quals s'ha navegat dins del web (vegeu
 /// `use_track_previous_route`). Només existeix al client: al servidor, i en
 /// obrir una adreça directament, `previous` és `None`.
@@ -69,7 +67,6 @@ pub fn BackLink(
     let navigator = use_navigator();
 
     rsx! {
-        document::Stylesheet { href: BACK_LINK_SCSS }
         Link {
             class: "back-link",
             to: to.clone(),

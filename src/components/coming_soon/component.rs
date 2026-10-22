@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-const COMING_SOON_STYLE: Asset = asset!("/assets/styles/coming-soon.scss");
 const CHAMELEON: Asset = asset!("/assets/proximament.webp");
 
 /// Bloc de «Pròximament» per a les pàgines que encara no tenen contingut: el
@@ -15,7 +14,6 @@ pub fn ComingSoon(
     #[props(default = VNode::empty())] children: Element,
 ) -> Element {
     rsx! {
-        document::Stylesheet { href: COMING_SOON_STYLE }
         div { class: "coming-soon",
             img {
                 class: "coming-soon__image",

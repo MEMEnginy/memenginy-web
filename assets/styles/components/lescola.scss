@@ -1,4 +1,4 @@
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 // Mapa de Google Maps de la pàgina de L'Escola: ocupa tota l'amplada del
 // contingut i és força més alt que l'iframe per defecte (300x150).

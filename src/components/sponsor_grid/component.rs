@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-const SPONSOR_GRID_SCSS: Asset = asset!("/assets/styles/sponsor-grid.scss");
 // Fa aparèixer els logos un darrere l'altre la primera vegada que es veuen.
 const SPONSOR_REVEAL_JS: Asset = asset!("/assets/scripts/sponsor-reveal.js");
 
@@ -71,7 +70,6 @@ pub fn SponsorGrid(
     let mobile_columns = mobile_columns.max(1);
 
     rsx! {
-        document::Stylesheet { href: SPONSOR_GRID_SCSS }
         document::Script { src: SPONSOR_REVEAL_JS, defer: true }
         div {
             class: "sponsor-grid",

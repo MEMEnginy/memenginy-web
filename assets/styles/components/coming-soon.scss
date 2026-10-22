@@ -1,5 +1,5 @@
 // Bloc «Pròximament» (`components::coming_soon`).
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 .coming-soon {
   display: flex;

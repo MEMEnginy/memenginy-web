@@ -2,7 +2,7 @@
 // en si (Input, Textarea, ToggleGroup, Checkbox, Button) porten l'estil dels
 // seus components, a `src/components/*/style.css`; aquí hi ha la disposició
 // i els detalls propis del formulari.
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 $error: rgb(200, 30, 60);
 

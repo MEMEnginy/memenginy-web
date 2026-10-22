@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 use super::not_found::NotFoundPage;
 use crate::components::back_link::BackLink;
 use crate::components::link_button::LinkButton;
-use crate::components::news_post::{PostByline, PostCategory, NEWS_POST_STYLE};
+use crate::components::news_post::{PostByline, PostCategory};
 use crate::components::seo::{absolute_url, JsonLd, Seo, SITE_NAME};
 use crate::components::title::Title;
 use crate::data::news_post::{news_asset_url, render_post, Post, PostCta};
@@ -22,7 +22,6 @@ const MAX_HEADLINE_CHARS: usize = 110;
 #[component]
 pub fn NewsPost(slug: ReadSignal<String>, from: ReadSignal<Option<String>>) -> Element {
     rsx! {
-        document::Stylesheet { href: NEWS_POST_STYLE }
         // Així no perdem tota la web mentre carrega la secció
         SuspenseBoundary {
             fallback: |_| rsx! { section { class: "section" } },

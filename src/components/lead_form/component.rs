@@ -13,8 +13,6 @@ use crate::components::{
 };
 use crate::data::company_lead::{submit_lead, Field, FieldErrors, Interest, LeadForm, LEADS_INBOX};
 
-const LEAD_FORM_STYLE: Asset = asset!("/assets/styles/lead-form.scss");
-
 /// Política de privacitat enllaçada a la casella. De moment, la mateixa
 /// pàgina de protecció de dades de la UAB que enllaça el peu de pàgina;
 /// pendent que l'Albert confirmi quina ha de ser.
@@ -76,7 +74,6 @@ pub fn LeadFormSection() -> Element {
 
     if status() == Status::Sent {
         return rsx! {
-            document::Stylesheet { href: LEAD_FORM_STYLE }
             div { class: "lead-form lead-form--sent", role: "status",
                 p { class: "lead-form__sent-title", "Rebut!" }
                 p {
@@ -99,7 +96,6 @@ pub fn LeadFormSection() -> Element {
     };
 
     rsx! {
-        document::Stylesheet { href: LEAD_FORM_STYLE }
         form {
             class: "lead-form",
             novalidate: true,

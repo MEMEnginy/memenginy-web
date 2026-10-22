@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::seo::Seo;
 
-const HUB_STYLE: Asset = asset!("/assets/styles/hub.scss");
 const HUB_URL: &str = "https://app.memenginy.cat";
 const HUB_ALLOW: &str = "clipboard-read; clipboard-write; fullscreen; \
     camera; microphone; display-capture; geolocation; autoplay; \
@@ -38,7 +37,6 @@ pub fn HubHost(visible: bool) -> Element {
     }
 
     rsx! {
-        document::Stylesheet { href: HUB_STYLE }
         div {
             class: if visible { "hub-page" } else { "hub-page hub-page--hidden" },
             "aria-hidden": (!visible).to_string(),

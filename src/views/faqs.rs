@@ -5,8 +5,6 @@ use crate::components::seo::Seo;
 use crate::components::title::Title;
 use crate::data::faqs::{FaqPage, Fragment, Lang};
 
-const FAQS_STYLE: Asset = asset!("/assets/styles/faqs.scss");
-
 /// Pàgina de FAQs en l'idioma per defecte (català).
 #[component]
 pub fn Faqs() -> Element {
@@ -35,7 +33,6 @@ pub fn FaqPageView(page: &'static FaqPage) -> Element {
         .collect();
 
     rsx! {
-        document::Stylesheet { href: FAQS_STYLE }
         section { class: "section",
             Title { title: "{page.title}",
                 p {

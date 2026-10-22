@@ -1,4 +1,4 @@
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 // Mateixa família visual que les targetes de novetats (`$radius`) i el
 // `$fosc` de la paleta per enfosquir. La graella ocupa l'amplada del pare

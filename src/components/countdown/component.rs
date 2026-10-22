@@ -2,8 +2,6 @@ use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
 use jiff::{Timestamp, Unit, Zoned, ZonedDifference};
 
-const COUNTDOWN_SCSS: Asset = asset!("/assets/styles/countdown.scss");
-
 /// Time left until the target, broken down into calendar units.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 struct TimeLeft {
@@ -82,8 +80,6 @@ pub fn Countdown(
     });
 
     rsx! {
-        document::Stylesheet { href: COUNTDOWN_SCSS }
-
         div {
             // `.countdown:not(.countdown--compact)` is also how
             // assets/scripts/countdown-visibility.js finds the "main" countdown.

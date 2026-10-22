@@ -1,4 +1,4 @@
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 // Text sota les notícies: el format ve de `.body` (main.scss); aquí només hi
 // afegim la separació respecte a les targetes.

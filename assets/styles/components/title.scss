@@ -1,4 +1,4 @@
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 // L'amplada la dóna la `.section` que el conté.
 div.title-div,

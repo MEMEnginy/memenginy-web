@@ -24,7 +24,7 @@ use views::*;
 use crate::components::back_link::{back_param, use_track_previous_route};
 use crate::components::gallery::Gallery;
 use crate::components::link_button::LinkButton;
-use crate::components::news_post::{PostGrid, NEWS_POST_STYLE};
+use crate::components::news_post::PostGrid;
 use crate::components::seo::{
     absolute_url, JsonLd, Seo, DEFAULT_IMAGE, SITE_ALTERNATE_NAME, SITE_NAME, SITE_URL,
 };
@@ -68,7 +68,6 @@ enum Route {
 const MAIN_CSS: Asset = asset!("/assets/styles/main.scss");
 const LOGO: Asset = asset!("/assets/logo_gradient.svg");
 const HERO_IMG: Asset = asset!("/assets/banner-preparat-per-la-memenginy-uab-web-marc-2026.webp");
-const RESET_CSS: Asset = asset!("/assets/styles/reset.css");
 const NUNITO: Asset = asset!("/assets/fonts/Nunito.woff2");
 const NUNITO_ITALIC: Asset = asset!("/assets/fonts/Nunito-Italic.woff2");
 const UAB_ESCOLA_LOGO: Asset = asset!("/assets/escola.svg");
@@ -119,7 +118,6 @@ fn App() -> Element {
     rsx! {
         ImportFont { name: "Nunito", href: NUNITO, preload: true }
         ImportFont { name: "Nunito Italic", href: NUNITO_ITALIC }
-        document::Link { rel: "stylesheet", href: RESET_CSS }
         document::Link { rel: "stylesheet", href: MAIN_CSS }
         Router::<Route> {}
     }
@@ -214,7 +212,6 @@ fn Home() -> Element {
             Countdown { target: &EVENT_START }
         }
         section { class: "section",
-            document::Stylesheet { href: NEWS_POST_STYLE }
             SubsecTitle { title: "Novetats",
                 // Així no perdem tota la pàgina d'inici mentre carreguen.
                 SuspenseBoundary {

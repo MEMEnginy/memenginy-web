@@ -4,7 +4,8 @@
 // Importa la paleta (`meme-de-idcorp.scss`), de manera que n'hi ha prou amb
 // aquest import.
 
-@import "./meme-de-idcorp.scss";
+@forward "./meme-de-idcorp.scss";
+@use "./meme-de-idcorp.scss" as *;
 
 // ── Mides ───────────────────────────────────────────────────
 

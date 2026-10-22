@@ -7,7 +7,6 @@ use crate::components::{
     title::{SubsecTitle, Title},
 };
 
-const LESCOLA_STYLE: Asset = asset!("/assets/styles/lescola.scss");
 const LESCOLA_IMAGE: Asset = asset!("/assets/lescola.webp");
 
 /// Peus de foto de `assets/lescola/`, per nom de fitxer sense extensió. Una
@@ -50,7 +49,6 @@ pub fn LEscola() -> Element {
             description: "Coneix l'Escola d'Enginyeria de la UAB: estudis d'intel·ligència artificial, informàtica, telecomunicacions, enginyeria química i més, al campus de la UAB.",
             image: LESCOLA_IMAGE.to_string(),
         }
-        document::Stylesheet { href: LESCOLA_STYLE }
         section { class: "section",
             Title { title: "L'Escola",
                 figure {

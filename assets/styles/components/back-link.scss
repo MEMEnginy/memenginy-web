@@ -1,4 +1,4 @@
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 // Enllaç de tornada de la capçalera de les pàgines fora de la barra de
 // navegació (galeria, notícies). El color, el pes i el subratllat en passar-hi

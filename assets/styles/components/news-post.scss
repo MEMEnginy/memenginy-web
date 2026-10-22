@@ -1,4 +1,4 @@
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 // Pàgines de novetats: article (`.news-post`) i llista (`.news-list`).
 // El cos de l'article (`.body`), la portada (`.cover`) i els missatges

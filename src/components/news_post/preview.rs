@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use dioxus::prelude::*;
 
-use super::{PostByline, PostCategory, NEWS_POST_STYLE};
 use crate::components::back_link::back_param;
+use crate::components::news_post::{PostByline, PostCategory};
 use crate::data::news_post::{news_asset_url, render_post_summary};
 use crate::Route;
 
@@ -28,7 +28,6 @@ pub fn PostPreview(slug: ReadSignal<String>, origin: Route) -> Element {
     let metadata = &post.metadata;
 
     rsx! {
-        document::Stylesheet { href: NEWS_POST_STYLE }
         article { class: "news-card",
             if let Some(src) = metadata.image.and_then(news_asset_url) {
                 // Mateix truc que la portada de l'article: la imatge sencera
@@ -78,7 +77,6 @@ pub fn PostPreview(slug: ReadSignal<String>, origin: Route) -> Element {
 #[component]
 pub fn PostGrid(slugs: Arc<[String]>, origin: Route) -> Element {
     rsx! {
-        document::Stylesheet { href: NEWS_POST_STYLE }
         div { class: "news-grid",
             for slug in slugs.iter() {
                 PostPreview { key: "{slug}", slug: slug.clone(), origin: origin.clone() }

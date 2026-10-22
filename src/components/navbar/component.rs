@@ -4,7 +4,6 @@ use dioxus_primitives::navbar::{
     self, NavbarContentProps, NavbarItemProps, NavbarNavProps, NavbarProps, NavbarTriggerProps,
 };
 
-const NAVBAR_SCSS: Asset = asset!("/assets/styles/navbar.scss");
 const NAVBAR_SCROLL_JS: Asset = asset!("/assets/scripts/navbar-scroll.js");
 const COUNTDOWN_VISIBILITY_JS: Asset = asset!("/assets/scripts/countdown-visibility.js");
 
@@ -28,7 +27,6 @@ pub fn Navbar(props: NavbarProps) -> Element {
     };
 
     rsx! {
-        document::Link { rel: "stylesheet", href: NAVBAR_SCSS }
         // Sets `data-nav-top` on <html> so the CSS can restyle the bar once scrolled.
         document::Script { src: NAVBAR_SCROLL_JS, defer: true }
         // Sets `data-countdown-in-view` on <html> so the CSS can fade the navbar's

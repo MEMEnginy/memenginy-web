@@ -7,7 +7,6 @@ use crate::components::link_button::{LinkButton, LinkButtonColor};
 /// Enroll button.
 ///
 /// Place `hero.css` and `hero.jpg` in your project's `assets/` folder.
-const HERO_SCSS: Asset = asset!("/assets/styles/hero.scss");
 /// Writes the scroll offset to `--hero-scroll` so the CSS can parallax the image.
 const HERO_PARALLAX_JS: Asset = asset!("/assets/scripts/hero-parallax.js");
 
@@ -31,7 +30,6 @@ pub fn Hero(
     children: Element,
 ) -> Element {
     rsx! {
-        document::Stylesheet { href: HERO_SCSS }
         document::Script { src: HERO_PARALLAX_JS, defer: true }
 
         section { class: "hero",

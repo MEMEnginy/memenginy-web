@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
 use jiff::civil::Date;
 
-use super::NEWS_POST_STYLE;
 use crate::data::news_post::{format_date, news_asset_url, PostAuthor};
 
 /// Autor, data i temps de lectura d'un article.
@@ -21,7 +20,6 @@ pub fn PostByline(
     let avatar_size = if compact { "24" } else { "32" };
 
     rsx! {
-        document::Stylesheet { href: NEWS_POST_STYLE }
         div {
             class: "news-post__meta",
             class: if compact { "news-post__meta--compact" },

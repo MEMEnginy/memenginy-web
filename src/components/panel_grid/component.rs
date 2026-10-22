@@ -1,7 +1,5 @@
 use dioxus::prelude::*;
 
-const PANEL_GRID_SCSS: Asset = asset!("/assets/styles/panel-grid.scss");
-
 /// Costat de la graella on va el panell vertical.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum VerticalSide {
@@ -60,7 +58,6 @@ pub fn PanelGrid(
     };
 
     rsx! {
-        document::Stylesheet { href: PANEL_GRID_SCSS }
         div { class: "panel-grid {side_class}",
             {panel_figure(vertical, "vertical")}
             {panel_figure(top, "top")}

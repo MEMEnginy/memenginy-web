@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-const GALLERY_SCSS: Asset = asset!("/assets/styles/gallery.scss");
 // Gestos del visor: lliscar a un costat canvia de foto, lliscar avall el tanca.
 const GALLERY_SWIPE_JS: Asset = asset!("/assets/scripts/gallery-swipe.js");
 
@@ -166,7 +165,6 @@ pub fn Gallery(
         .collect();
 
     rsx! {
-        document::Stylesheet { href: GALLERY_SCSS }
         document::Script { src: GALLERY_SWIPE_JS, defer: true }
         div {
             class: "gallery",

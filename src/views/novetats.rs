@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::news_post::{PostGrid, NEWS_POST_STYLE};
+use crate::components::news_post::PostGrid;
 use crate::components::seo::Seo;
 use crate::components::title::Title;
 use crate::data::news_post::list_posts;
@@ -13,7 +13,6 @@ pub fn Novetats() -> Element {
             title: "Novetats i notícies de la MEMEnginy",
             description: "Totes les novetats de la MEMEnginy: programa, empreses participants, formacions prèvies i notícies de les edicions de l'Escola d'Enginyeria de la UAB.",
         }
-        document::Stylesheet { href: NEWS_POST_STYLE }
         section { class: "section news-list",
             Title { title: "Novetats" }
             // Així no perdem tota la web mentre carrega la secció

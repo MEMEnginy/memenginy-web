@@ -1,7 +1,5 @@
 use dioxus::prelude::*;
 
-const FOOTER_SCSS: Asset = asset!("/assets/styles/footer.scss");
-
 #[derive(Clone, PartialEq)]
 pub struct Logo {
     pub src: Asset,
@@ -28,8 +26,6 @@ pub struct Notice {
 #[component]
 pub fn Footer(logo1: Logo, logo2: Logo, copy: String, legal: Notice, gdpr: Notice) -> Element {
     rsx! {
-        document::Stylesheet { href: FOOTER_SCSS }
-
         footer { class: "site-footer",
             div { class: "site-footer__inner",
                 div { class: "site-footer__logos",

@@ -1,5 +1,7 @@
 /* App-wide styling */
-@import "./shared.scss";
+@use "./shared.scss" as *;
+@use "./components" as *;
+@use "./reset.scss" as *;
 
 // Alçada de la finestra (`dvh` si el navegador el coneix) i la que queda sota
 // la barra de navegació (`--navbar-height`, vegeu `navbar.scss`).

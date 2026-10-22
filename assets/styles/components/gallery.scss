@@ -1,4 +1,4 @@
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 // Mateixa família visual que les targetes de novetats i `panel-grid.scss`
 // (`$radius`, `$border`, `$shadow-lift`). L'únic element propi és

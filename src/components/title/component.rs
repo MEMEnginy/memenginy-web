@@ -1,7 +1,5 @@
 use dioxus::prelude::*;
 
-const TITLE_STYLE: Asset = asset!("/assets/styles/title.scss");
-
 /// Capçalera d'una secció: el títol amb degradat, amb contingut opcional a
 /// sobre (`before`: enllaç de tornada, etiqueta de categoria...) i a sota
 /// (`children`: introducció, autor i data...).
@@ -16,7 +14,6 @@ pub fn Title(
     children: Element,
 ) -> Element {
     rsx! {
-        document::Stylesheet { href: TITLE_STYLE }
         div {
             class: "title-div",
             {before}
@@ -33,7 +30,6 @@ pub fn SubsecTitle(
     children: Element,
 ) -> Element {
     rsx! {
-        document::Stylesheet { href: TITLE_STYLE }
         div {
             class: "subsec-title-div",
             {before}

@@ -14,9 +14,6 @@ use crate::{
     Route,
 };
 
-const EMPRESES_STYLE: Asset = asset!("/assets/styles/empreses.scss");
-// El mateix full que carrega `LinkButton`, per al botó flotant.
-const LINK_BUTTON_STYLE: Asset = asset!("/assets/styles/link-button.scss");
 // Amaga el botó flotant mentre el formulari ja es veu.
 const LEAD_FORM_VISIBILITY_JS: Asset = asset!("/assets/scripts/lead-form-visibility.js");
 const MAILTO_LINK: &str = "mailto:empresas@memenginy.cat?subject=Atendre%20MEMEnginy%202027";
@@ -36,7 +33,6 @@ pub fn Empreses() -> Element {
             title: "Empreses: stand i entrevistes 1 a 1 – MEMEnginy",
             description: "Participa a la MEMEnginy27 amb un stand, entrevista estudiants de grau i màster 1 a 1 i connecta amb el talent de l'Escola d'Enginyeria de la UAB.",
         }
-        document::Stylesheet { href: EMPRESES_STYLE }
         section { class: "section",
             Title { title: "Per què no hi podeu faltar",
                 p {
@@ -119,7 +115,6 @@ pub fn Empreses() -> Element {
             // `Link` del router podria tractar `#formulari` com una ruta i
             // canviar de pàgina en lloc de desplaçar-se.
             div { class: "patrocini-fab",
-                document::Stylesheet { href: LINK_BUTTON_STYLE }
                 document::Script { src: LEAD_FORM_VISIBILITY_JS, defer: true }
                 a {
                     class: "link-button link-button-2",

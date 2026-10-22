@@ -1,4 +1,4 @@
-@import "./shared.scss";
+@use "../shared.scss" as *;
 
 // El component porta classes amb hash i `width: 15rem` inline,
 // així que ho ataquem per estructura des del nostre wrapper.

@@ -3,8 +3,6 @@ use std::fmt::{self, Debug, Formatter};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::ArrowRight;
 
-const LINK_BUTTON_SCSS: Asset = asset!("/assets/styles/link-button.scss");
-
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum LinkButtonColor {
     #[default]
@@ -28,8 +26,6 @@ pub fn LinkButton(
         "link-button-disabled".into()
     };
     rsx! {
-        document::Stylesheet { href: LINK_BUTTON_SCSS }
-
         Link {
             class: "link-button {class}",
             to: if enabled { to } else { "" },
