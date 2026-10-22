@@ -1,0 +1,10 @@
+target
+dist
+.git
+.gitignore
+.dockerignore
+Dockerfile
+node_modules
+*.zip
+.env
+.env.*
