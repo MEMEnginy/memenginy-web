@@ -64,7 +64,7 @@ const FAVICON: Asset = asset!("/assets/favicon.ico");
 const MAIN_CSS: Asset = asset!("/assets/styles/main.scss");
 const LOGO: Asset = asset!("/assets/logo_gradient.svg");
 const HERO_IMG: Asset = asset!("/assets/banner-preparat-per-la-memenginy-uab-web-marc-2026.webp");
-const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
+const RESET_CSS: Asset = asset!("/assets/styles/reset.css");
 const NUNITO: Asset = asset!("/assets/fonts/Nunito.woff2");
 const NUNITO_ITALIC: Asset = asset!("/assets/fonts/Nunito-Italic.woff2");
 const UAB_ESCOLA_LOGO: Asset = asset!("/assets/escola.svg");
@@ -118,8 +118,8 @@ fn App() -> Element {
         ImportFont { name: "Nunito", href: NUNITO, preload: true }
         ImportFont { name: "Nunito Italic", href: NUNITO_ITALIC }
         document::Link { rel: "icon", href: FAVICON }
+        document::Link { rel: "stylesheet", href: RESET_CSS }
         document::Link { rel: "stylesheet", href: MAIN_CSS }
-        document::Link { rel: "stylesheet", href: TAILWIND_CSS }
         Router::<Route> {}
     }
 }

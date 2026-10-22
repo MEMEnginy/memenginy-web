@@ -183,7 +183,7 @@ $content-offset: 0.5rem;
 .dx-navbar-logo {
   display: block;
   width: auto;
-  max-width: none; // Tailwind's preflight sets max-width: 100% on images
+  max-width: none; // the base reset (reset.css) sets max-width: 100% on images
   height: var(--navbar-logo-height);
   margin: auto;
   aspect-ratio: 600 / 130; // matches logotype (gradient).png

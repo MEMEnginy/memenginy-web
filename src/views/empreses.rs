@@ -119,7 +119,7 @@ pub fn Empreses() -> Element {
                 document::Stylesheet { href: LINK_BUTTON_STYLE }
                 document::Script { src: LEAD_FORM_VISIBILITY_JS, defer: true }
                 a {
-                    class: "link-button link-button-2 inline-block rounded-full px-9 py-3.5 text-lg font-bold",
+                    class: "link-button link-button-2",
                     href: "#formulari",
                     "Contacta'ns!"
                 }

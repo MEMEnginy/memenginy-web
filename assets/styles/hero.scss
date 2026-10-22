@@ -1,4 +1,11 @@
 .hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 28rem;
+  overflow: hidden;
+  color: #fff;
+
   // Full-bleed: break out of any centered/padded parent container
   width: 100vw;
   margin-inline: calc(50% - 50vw);
@@ -10,10 +17,24 @@
   // above and below the countdown is identical by construction (flex items
   // don't collapse margins).
   &__content {
+    position: relative;
+    z-index: 10;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 1.5rem;
+    width: 100%;
+    max-width: 72rem;
+    padding: 2rem 1.5rem;
+    text-align: left;
+
+    @media (min-width: 40rem) {
+      padding-inline: 3rem;
+    }
+
+    @media (min-width: 64rem) {
+      padding-inline: 5rem;
+    }
   }
 
   // HACK: The title's line box has empty space below the glyphs. With Nunito
@@ -24,17 +45,59 @@
   // text, giving the same spacing as countdown -> button. (`em` scales with the
   // title's responsive font size.)
   &__title {
+    max-width: 64rem;
     margin-bottom: -0.11em;
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+
+    @media (min-width: 40rem) {
+      font-size: 3rem;
+    }
+
+    @media (min-width: 64rem) {
+      font-size: 4.5rem;
+    }
+  }
+
+  // Optional supporting paragraph (`HeroText`).
+  &__text {
+    max-width: 36rem;
+    margin-bottom: 2rem;
+    font-size: 1rem;
+    line-height: 1.625;
+    color: rgba(255, 255, 255, 0.9);
+
+    @media (min-width: 40rem) {
+      font-size: 1.125rem;
+    }
+
+    @media (min-width: 64rem) {
+      font-size: 1.25rem;
+    }
   }
 
   // Extra breathing room above the CTA buttons. (Layout only: the buttons' own
   // look lives in `link-button.scss`.)
+  // Stacked on mobile, side by side from 40rem up.
   &__ctas {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
     margin-top: 0.5rem; // don't ask.
+
+    @media (min-width: 40rem) {
+      flex-direction: row;
+      align-items: center;
+    }
   }
 
   // Darker on the left, where the text sits
   &__overlay {
+    position: absolute;
+    inset: 0;
     background: linear-gradient(
       to right,
       rgba(15, 23, 42, 0.85) 0%,
@@ -50,9 +113,20 @@
   // up at only 60% of the page speed. It is also scaled a little so the
   // movement never exposes an edge. No script = no movement, still looks fine.
   &__bg {
+    position: absolute;
+    inset: 0;
     transform: translate3d(0, calc(var(--hero-scroll, 0) * 0.4px), 0) scale(1.08);
     transform-origin: center bottom;
     will-change: transform;
+  }
+
+  // It is the largest element above the fold (the LCP): fill the box, anchored
+  // to the bottom of the picture.
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: bottom;
   }
 
   // The text leaves slightly faster than the page and fades out.

@@ -14,6 +14,16 @@ $disabled: $text-fosc;
   }
 }
 
+// Forma de la pastilla. El pes de la lletra (600) ve de la regla global `a` de
+// `main.scss`, per això no es fixa aquí.
+.link-button {
+  display: inline-block;
+  padding: 0.875rem 2.25rem;
+  border-radius: 9999px;
+  font-size: 1.125rem;
+  line-height: 1.555556;
+}
+
 // Sense el subratllat que l'enllaç global mostra en passar-hi per sobre.
 .link-button:hover {
   text-decoration: none;

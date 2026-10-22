@@ -34,13 +34,13 @@ pub fn Hero(
         document::Stylesheet { href: HERO_SCSS }
         document::Script { src: HERO_PARALLAX_JS, defer: true }
 
-        section { class: "hero relative flex min-h-[28rem] items-center overflow-hidden text-white",
+        section { class: "hero",
             // Moves at a different speed than the page (see hero-parallax.js).
-            div { class: "hero__bg absolute inset-0",
+            div { class: "hero__bg",
                 // It is the largest element above the fold (the LCP), so the
                 // browser should fetch it first and never lazy-load it.
                 img {
-                    class: "h-full w-full object-cover object-bottom",
+                    class: "hero__image",
                     src: "{image}",
                     alt: &image_alt,
                     "aria-hidden": if image_alt.is_empty() { "true" },
@@ -48,16 +48,16 @@ pub fn Hero(
                     decoding: "async",
                 }
             }
-            div { class: "hero__overlay absolute inset-0" }
+            div { class: "hero__overlay" }
 
-            div { class: "hero__content relative z-10 w-full max-w-6xl px-6 py-8 text-left sm:px-12 lg:px-20",
-                h1 { class: "hero__title max-w-5xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-7xl",
+            div { class: "hero__content",
+                h1 { class: "hero__title",
                     {title}
                 }
                 {children}
                 if cta1.is_some() || cta2.is_some() {
                     // Stacked on mobile, side by side from `sm` up.
-                    div { class: "hero__ctas flex flex-col items-start gap-4 sm:flex-row sm:items-center",
+                    div { class: "hero__ctas",
                         if let Some(Cta { label, to }) = cta1 {
                             LinkButton { to, {label} }
                         }
@@ -77,7 +77,7 @@ pub fn Hero(
 #[component]
 pub fn HeroText(children: Element) -> Element {
     rsx! {
-        p { class: "mb-8 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg lg:text-xl",
+        p { class: "hero__text",
             {children}
         }
     }
