@@ -3,6 +3,7 @@ use std::sync::Arc;
 use dioxus::prelude::*;
 
 use super::not_found::respond_not_found;
+use crate::components::back_link::BackLink;
 use crate::components::link_button::LinkButton;
 use crate::components::news_post::{PostByline, PostCategory, NEWS_POST_STYLE};
 use crate::components::seo::{absolute_url, JsonLd, Seo, SITE_NAME};
@@ -15,34 +16,37 @@ const LOGO: Asset = asset!("/assets/logo_gradient.svg");
 /// Google recomana titulars de com a molt 110 caràcters.
 const MAX_HEADLINE_CHARS: usize = 110;
 
+/// `from` és el paràmetre d'URL `?from=` amb la pàgina des d'on s'ha enllaçat
+/// l'article (vegeu `back_param`); decideix on porta «←». Sense ell (o amb un
+/// valor no vàlid), a `Novetats`.
 #[component]
-pub fn NewsPost(slug: ReadSignal<String>) -> Element {
+pub fn NewsPost(slug: ReadSignal<String>, from: ReadSignal<Option<String>>) -> Element {
     rsx! {
         document::Stylesheet { href: NEWS_POST_STYLE }
         // Així no perdem tota la web mentre carrega la secció
         SuspenseBoundary {
             fallback: |_| rsx! { section { class: "section" } },
-            PostLoader { slug }
+            PostLoader { slug, from }
         }
     }
 }
 
 #[component]
-fn PostLoader(slug: ReadSignal<String>) -> Element {
+fn PostLoader(slug: ReadSignal<String>, from: ReadSignal<Option<String>>) -> Element {
     // Suspends until the server future resolves, so the match below only
     // ever sees a finished value.
     let post = use_server_future(move || render_post(slug()))?;
 
     match post() {
-        Some(Ok(post)) => rsx! { PostView { post, slug: slug() } },
-        Some(Err(_)) => rsx! { NotFound {} },
+        Some(Ok(post)) => rsx! { PostView { post, slug: slug(), from: from() } },
+        Some(Err(_)) => rsx! { NotFound { from: from() } },
         // Unreachable after the `?` above, but `Resource` still yields an `Option`.
         None => VNode::empty(),
     }
 }
 
 #[component]
-fn NotFound() -> Element {
+fn NotFound(from: Option<String>) -> Element {
     // Sense això la pàgina d'error sortiria amb un 200 (un «soft 404»).
     respond_not_found();
 
@@ -55,7 +59,7 @@ fn NotFound() -> Element {
         section { class: "section news-post",
             Title {
                 title: "No hem trobat aquesta notícia",
-                before: rsx! { BackLink {} },
+                before: rsx! { NewsBackLink { from } },
                 p { class: "status-text",
                     "Pot ser que l'enllaç sigui incorrecte o que la notícia ja no estigui disponible."
                 }
@@ -64,15 +68,18 @@ fn NotFound() -> Element {
     }
 }
 
+/// Les notícies tornen a la pàgina des d'on s'hi ha arribat (`from`) i, si no
+/// n'hi ha (adreça oberta directament, enllaç compartit, valor no vàlid), a
+/// `Novetats`.
 #[component]
-fn BackLink() -> Element {
+fn NewsBackLink(from: Option<String>) -> Element {
     rsx! {
-        Link { class: "news-post__back", to: Route::Novetats {}, "← Novetats" }
+        BackLink { fallback: Route::Novetats {}, from }
     }
 }
 
 #[component]
-fn PostView(post: Arc<Post>, slug: String) -> Element {
+fn PostView(post: Arc<Post>, slug: String, from: Option<String>) -> Element {
     let metadata = &post.metadata;
     let page_title = format!("{} – {SITE_NAME}", metadata.title);
     let description = metadata
@@ -84,7 +91,7 @@ fn PostView(post: Arc<Post>, slug: String) -> Element {
     let cover_alt = format!("Imatge de la notícia «{}»", metadata.title);
     let published = metadata.date.map(|date| date.to_string());
 
-    let url = absolute_url(&Route::NewsPost { slug }.to_string());
+    let url = absolute_url(&Route::NewsPost { slug, from: None }.to_string());
     let headline: String = metadata.title.chars().take(MAX_HEADLINE_CHARS).collect();
     let mut article = serde_json::json!({
         "@context": "https://schema.org",
@@ -148,7 +155,7 @@ fn PostView(post: Arc<Post>, slug: String) -> Element {
                 Title {
                     title: metadata.title.clone(),
                     before: rsx! {
-                        BackLink {}
+                        NewsBackLink { from }
                         if let Some(category) = &metadata.category {
                             PostCategory { category: category.clone() }
                         }

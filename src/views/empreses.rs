@@ -11,6 +11,7 @@ use crate::{
         title::{SubsecTitle, Title},
     },
     views::Sponsors2026,
+    Route,
 };
 
 const EMPRESES_STYLE: Asset = asset!("/assets/styles/empreses.scss");
@@ -48,7 +49,9 @@ pub fn Empreses() -> Element {
                 }
             }
             SubsecTitle { title: "Connectem empreses amb el personal del futur",
-                PostGrid { slugs: Arc::new([
+                PostGrid {
+                    origin: Route::Empreses {},
+                    slugs: Arc::new([
                         "la-memenginy-2026-reunira-80-empreses-1-500-participants-i-programara-1-000-entrevistes-rapides-de-feina".into(),
                         "programa-memenginy-2026-30-activitats-8-espais-enginyeria-uab".into()
                     ])

@@ -75,7 +75,10 @@ pub fn Seo(
     #[props(default)]
     noindex: bool,
 ) -> Element {
-    let url = absolute_url(&use_route::<Route>().to_string());
+    // Sense la cadena de consulta (`?from=...`): totes les variants d'una
+    // pàgina comparteixen la mateixa canònica.
+    let route = use_route::<Route>().to_string();
+    let url = absolute_url(route.split('?').next().unwrap_or(&route));
     // Només de la imatge per defecte en sabem les mides i la descripció.
     let default_image = image.is_empty();
     let image = if default_image {

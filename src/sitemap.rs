@@ -59,7 +59,7 @@ fn build(posts: Vec<(String, Option<Date>)>) -> String {
         Route::Activitats {},
         Route::LEscola {},
         Route::Novetats {},
-        Route::Galeria {},
+        Route::Galeria { from: None },
         Route::Faqs {},
         // `/hub` no hi és: el servidor només en renderitza un `<iframe>` buit
         // (el contingut és a `app.memenginy.cat`), i una pàgina gairebé buida
@@ -77,10 +77,11 @@ fn build(posts: Vec<(String, Option<Date>)>) -> String {
         let lastmod = matches!(route, Route::Home {} | Route::Novetats {})
             .then_some(newest)
             .flatten();
-        push_url(&mut xml, &route.to_string(), lastmod);
+        // `Galeria` porta un `?` final buit (el paràmetre `from` és opcional).
+        push_url(&mut xml, route.to_string().trim_end_matches('?'), lastmod);
     }
     for (slug, date) in posts {
-        push_url(&mut xml, &Route::NewsPost { slug }.to_string(), date);
+        push_url(&mut xml, &Route::NewsPost { slug, from: None }.to_string(), date);
     }
     xml.push_str("</urlset>\n");
     xml

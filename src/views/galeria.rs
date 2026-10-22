@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::{gallery::Gallery, seo::Seo, title::Title};
+use crate::components::{back_link::BackLink, gallery::Gallery, seo::Seo, title::Title};
 use crate::Route;
 
 /// Carpeta de la galeria (dins `assets/`); vegeu `GALLERY_DIRS` a `build.rs`.
@@ -117,8 +117,11 @@ pub const GALLERY_CAPTIONS: &[(&str, &str)] = &[
 
 /// Galeria completa de fotos de l'edició 2026. No és a la barra de
 /// navegació: s'hi arriba des de la previsualització de la pàgina d'inici.
+///
+/// `from` és el paràmetre d'URL `?from=` amb la pàgina des d'on s'ha enllaçat
+/// (vegeu `back_param`); decideix on porta «←». Sense ell, a l'inici.
 #[component]
-pub fn Galeria() -> Element {
+pub fn Galeria(from: Option<String>) -> Element {
     rsx! {
         Seo {
             title: "Galeria de fotos de la MEMEnginy 2026 – MEMEnginy",
@@ -128,7 +131,7 @@ pub fn Galeria() -> Element {
             Title {
                 title: "Galeria",
                 before: rsx! {
-                    Link { class: "gallery-back", to: Route::Home {}, "← Inici" }
+                    BackLink { fallback: Route::Home {}, from }
                 },
                 Gallery { folder: GALLERY_FOLDER, captions: GALLERY_CAPTIONS }
             }

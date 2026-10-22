@@ -3,6 +3,7 @@ use std::sync::Arc;
 use dioxus::prelude::*;
 
 use super::{PostByline, PostCategory, NEWS_POST_STYLE};
+use crate::components::back_link::back_param;
 use crate::data::news_post::{news_asset_url, render_post};
 use crate::Route;
 
@@ -12,8 +13,11 @@ use crate::Route;
 /// Carrega les metadades amb `render_post`, que està a la memòria cau del
 /// servidor, així que no cal una funció de servidor només per a la targeta.
 /// Suspèn mentre carrega: s'ha de fer servir dins d'un `SuspenseBoundary`.
+///
+/// `origin` és la pàgina on es mostra la targeta: l'article enllaçat hi
+/// tornarà amb «←» (vegeu `back_param`).
 #[component]
-pub fn PostPreview(slug: ReadSignal<String>) -> Element {
+pub fn PostPreview(slug: ReadSignal<String>, origin: Route) -> Element {
     let post = use_server_future(move || render_post(slug()))?;
 
     // Si un article no es pot carregar, no surt a la llista en lloc de deixar
@@ -47,7 +51,13 @@ pub fn PostPreview(slug: ReadSignal<String>) -> Element {
                 h2 { class: "news-card__title",
                     // L'únic enllaç de la targeta; amb CSS s'estén per tota la
                     // targeta, així s'hi pot clicar a qualsevol lloc.
-                    Link { to: Route::NewsPost { slug: slug() }, "{metadata.title}" }
+                    Link {
+                        to: Route::NewsPost {
+                            slug: slug(),
+                            from: back_param(origin.clone()),
+                        },
+                        "{metadata.title}"
+                    }
                 }
                 if let Some(description) = &metadata.description {
                     p { class: "news-card__excerpt", {description.clone()} }
@@ -63,14 +73,15 @@ pub fn PostPreview(slug: ReadSignal<String>) -> Element {
     }
 }
 
-/// Una targeta per article, de més nou a més antic.
+/// Una targeta per article, de més nou a més antic. `origin` és la pàgina on
+/// es mostra la graella (vegeu `PostPreview`).
 #[component]
-pub fn PostGrid(slugs: Arc<[String]>) -> Element {
+pub fn PostGrid(slugs: Arc<[String]>, origin: Route) -> Element {
     rsx! {
         document::Stylesheet { href: NEWS_POST_STYLE }
         div { class: "news-grid",
             for slug in slugs.iter() {
-                PostPreview { key: "{slug}", slug: slug.clone() }
+                PostPreview { key: "{slug}", slug: slug.clone(), origin: origin.clone() }
             }
         }
     }

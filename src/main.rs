@@ -3,10 +3,10 @@ use std::sync::LazyLock;
 
 use dioxus::prelude::*;
 
-mod components;
-mod data;
 #[cfg(feature = "server")]
 mod canonical_host;
+mod components;
+mod data;
 #[cfg(feature = "server")]
 mod sitemap;
 mod views;
@@ -21,6 +21,7 @@ use jiff::{
 };
 use views::*;
 
+use crate::components::back_link::{back_param, use_track_previous_route};
 use crate::components::gallery::Gallery;
 use crate::components::link_button::LinkButton;
 use crate::components::news_post::{PostGrid, NEWS_POST_STYLE};
@@ -44,12 +45,14 @@ enum Route {
         LEscola {},
         #[route("/novetats")]
         Novetats {},
-        #[route("/:slug")]
-        NewsPost { slug: String },
+        // `?from=` diu des d'on s'ha arribat a l'article (vegeu `back_param`);
+        // decideix on porta «←». Sense ell, a `Novetats`.
+        #[route("/:slug?:from")]
+        NewsPost { slug: String, from: Option<String> },
         // Fora de la barra de navegació: s'hi arriba des de la previsualització
         // de la pàgina d'inici.
-        #[route("/galeria")]
-        Galeria {},
+        #[route("/galeria?:from")]
+        Galeria { from: Option<String> },
         #[route("/faqs")]
         Faqs {},
         #[route("/hub")]
@@ -217,7 +220,11 @@ fn Home() -> Element {
                     preview_rows: 2,
                 }
                 div { class: "gallery-more",
-                    LinkButton { to: Route::Galeria {}, "Veure tota la galeria" }
+                    LinkButton {
+                        // Perquè «←» de la galeria torni aquí.
+                        to: Route::Galeria { from: back_param(Route::Home {}) },
+                        "Veure tota la galeria"
+                    }
                 }
             }
         }
@@ -243,7 +250,7 @@ fn LatestPosts() -> Element {
             // `list_posts` ja ordena de més nou a més antic.
             let latest: std::sync::Arc<[String]> = slugs.iter().take(2).cloned().collect();
             rsx! {
-                PostGrid { slugs: latest }
+                PostGrid { slugs: latest, origin: Route::Home {} }
             }
         }
         Some(Err(_)) => rsx! {
@@ -271,6 +278,7 @@ fn AppLayout() -> Element {
     // The navbar floats over the page. On the home page it sits on top of the
     // hero; elsewhere we reserve space for it so content isn't covered.
     let route = use_route::<Route>();
+    use_track_previous_route();
     let is_home = matches!(route, Route::Home {});
     let on_hub = matches!(route, Route::Hub {});
 

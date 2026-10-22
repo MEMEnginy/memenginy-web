@@ -415,20 +415,6 @@ body:has(.gallery__lightbox[open]) {
   }
 }
 
-// Enllaç de tornada a la capçalera de la pàgina de la galeria completa.
-.gallery-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-bottom: 1.5rem;
-  color: $lila-pissarra;
-  font-weight: 600;
-
-  &:focus-visible {
-    text-decoration: underline;
-  }
-}
-
 // Botó sota la previsualització de la galeria, centrat.
 .gallery-more {
   display: flex;

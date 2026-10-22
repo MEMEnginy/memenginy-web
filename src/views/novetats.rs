@@ -4,6 +4,7 @@ use crate::components::news_post::{PostGrid, NEWS_POST_STYLE};
 use crate::components::seo::Seo;
 use crate::components::title::Title;
 use crate::data::news_post::list_posts;
+use crate::Route;
 
 #[component]
 pub fn Novetats() -> Element {
@@ -33,7 +34,7 @@ fn AllPostsGrid() -> Element {
             p { class: "status-text", "Encara no hi ha cap novetat." }
         },
         Some(Ok(slugs)) => rsx! {
-            PostGrid { slugs }
+            PostGrid { slugs, origin: Route::Novetats {} }
         },
         Some(Err(_)) => rsx! {
             p { class: "status-text", "No s'han pogut carregar les novetats." }

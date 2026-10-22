@@ -1,0 +1,15 @@
+@import "./shared.scss";
+
+// Enllaç de tornada de la capçalera de les pàgines fora de la barra de
+// navegació (galeria, notícies). El color, el pes i el subratllat en passar-hi
+// per sobre vénen de l'enllaç global (`main.scss`).
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}

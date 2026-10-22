@@ -30,19 +30,6 @@ $tablet-breakpoint: 960px;
 .news-post {
   // ── Capçalera ─────────────────────────────────────────────
 
-  // El color, el pes i el subratllat en passar-hi per sobre vénen de
-  // l'enllaç global (`main.scss`).
-  &__back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-bottom: 1.5rem;
-
-    &:focus-visible {
-      text-decoration: underline;
-    }
-  }
-
   // Mateixa etiqueta que els títols de secció de les FAQs.
   &__category {
     @include eyebrow(0.75rem);
