@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use dioxus::prelude::*;
 
-use super::not_found::respond_not_found;
+use super::not_found::NotFoundPage;
 use crate::components::back_link::BackLink;
 use crate::components::link_button::LinkButton;
 use crate::components::news_post::{PostByline, PostCategory, NEWS_POST_STYLE};
@@ -39,32 +39,9 @@ fn PostLoader(slug: ReadSignal<String>, from: ReadSignal<Option<String>>) -> Ele
 
     match post() {
         Some(Ok(post)) => rsx! { PostView { post, slug: slug(), from: from() } },
-        Some(Err(_)) => rsx! { NotFound { from: from() } },
+        Some(Err(_)) => rsx! { NotFoundPage {} },
         // Unreachable after the `?` above, but `Resource` still yields an `Option`.
         None => VNode::empty(),
-    }
-}
-
-#[component]
-fn NotFound(from: Option<String>) -> Element {
-    // Sense això la pàgina d'error sortiria amb un 200 (un «soft 404»).
-    respond_not_found();
-
-    rsx! {
-        Seo {
-            title: "Notícia no trobada – MEMEnginy",
-            description: "L'enllaç és incorrecte o la notícia ja no està disponible.",
-            noindex: true,
-        }
-        section { class: "section news-post",
-            Title {
-                title: "No hem trobat aquesta notícia",
-                before: rsx! { NewsBackLink { from } },
-                p { class: "status-text",
-                    "Pot ser que l'enllaç sigui incorrecte o que la notícia ja no estigui disponible."
-                }
-            }
-        }
     }
 }
 
