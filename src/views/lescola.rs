@@ -95,9 +95,11 @@ pub fn LEscola() -> Element {
             }
             SubsecTitle { title: "Ubicació",
                 iframe {
+                    title: "Ubicació",
                     src: "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d8722.380832287214!2d2.1093114551874095!3d41.50035756871669!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12a495d5c73a87eb%3A0x21585445892b1413!2sUAB%20-%20Escola%20d'Enginyeria!5e0!3m2!1ses!2ses!4v1708844190228!5m2!1ses!2ses",
                     class: "lescola-map",
-                    referrerpolicy: "no-referrer-when-downgrade"
+                    referrerpolicy: "no-referrer-when-downgrade",
+                    "loading": "lazy"
                 }
             }
         }
