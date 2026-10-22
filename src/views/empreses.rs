@@ -59,9 +59,9 @@ pub fn Empreses() -> Element {
                 div { class: "body empreses-text",
                     p {
                         "Aquesta serà la tretzena edició de la MEMEnginy, el dia en què es coneix \
-                         el talent de l'escola d'enginyeria de la UAB; podràs tenir uns stand \
+                         el talent de l'escola d'enginyeria de la UAB; podràs tenir un stand \
                          propi, entrevistar 1 a 1 amb estudiants de grau i màster, i gaudir de \
-                         la cobertura mediàtica de l'escola. Es farà el dia 18 de marc a \
+                         la cobertura mediàtica de l'escola. Es farà el dia 18 de març a \
                          l'escola d'enginyeria. A l'edició del 2026 vam gaudir d'unes 80 \
                          empreses, unes 1000 entrevistes 1 a 1 en un sol dia, i havien repetit \
                          el 61% de les empreses."
