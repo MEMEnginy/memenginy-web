@@ -3,7 +3,7 @@
 [web.app]
 
 # HTML title tag content
-title = "meme-de-web"
+title = "MEMEnginy27 - Escola d'Enginyeria UAB"
 
 # Shrink the `.wasm` bundle further with `wasm-opt` (release builds only).
 [web.wasm_opt]

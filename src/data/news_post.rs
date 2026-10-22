@@ -83,6 +83,12 @@ pub async fn render_post(slug: String) -> Result<Arc<Post>, ServerFnError> {
         .ok_or_else(|| ServerFnError::new("Error"))
 }
 
+/// Slug and date of every post that parses, newest first, for the sitemap.
+#[cfg(feature = "server")]
+pub async fn list_entries() -> Option<Vec<(String, Option<Date>)>> {
+    server::list_entries().await
+}
+
 /// Slugs of every post that parses, newest first; undated posts go last.
 #[get("/api/news")]
 pub async fn list_posts() -> Result<Arc<[String]>, ServerFnError> {
@@ -96,6 +102,7 @@ mod server {
     use std::path::PathBuf;
     use std::sync::{Arc, LazyLock};
 
+    use jiff::civil::Date;
     use quick_cache::sync::Cache;
 
     use super::{Post, PostMetadata};
@@ -113,10 +120,15 @@ mod server {
             .ok()
     }
 
+    pub async fn list_slugs() -> Option<Arc<[String]>> {
+        let entries = list_entries().await?;
+        Some(entries.into_iter().map(|(slug, _)| slug).collect())
+    }
+
     /// Reads `CONTENT_DIR` and sorts by date. Each post goes through
     /// `get_post`, so the cards that load them next hit the cache, and a post
     /// that fails to parse is left out instead of becoming a broken card.
-    pub async fn list_slugs() -> Option<Arc<[String]>> {
+    pub async fn list_entries() -> Option<Vec<(String, Option<Date>)>> {
         let mut entries = tokio::fs::read_dir(CONTENT_DIR).await.ok()?;
         let mut posts = Vec::new();
 
@@ -135,7 +147,7 @@ mod server {
 
         // `None < Some(_)`, so sorting in reverse puts undated posts last.
         posts.sort_unstable_by(|a, b| b.cmp(a));
-        Some(posts.into_iter().map(|(_, slug)| slug).collect())
+        Some(posts.into_iter().map(|(date, slug)| (slug, date)).collect())
     }
 
     async fn fetch_post(slug: &str) -> Option<Arc<Post>> {
@@ -158,7 +170,7 @@ mod server {
         let mut metadata = yaml_serde::from_str::<PostMetadata>(front).ok()?;
 
         if let Some(cat) = metadata.category.as_mut() {
-            *cat = category_label(&cat);
+            *cat = category_label(cat);
         }
 
         let html = markdown::to_html_with_options(body, &markdown::Options::gfm()).ok()?;

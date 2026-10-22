@@ -23,6 +23,6 @@ Durante la primera parte del taller, [**Brais Moure**](https://www.linkedin.com/
 
 Tras la charla, Brais lanzará un desafío de programación, detalles de los cuales se revelarán durante el evento. Este reto está diseñado para poner a prueba las habilidades y la creatividad de los participantes, ofreciendo una oportunidad única para aprender haciendo, en un ambiente dinámico y estimulante.
 
-![](/__asset/9)
+![Cartel del taller «Live coding» en directo con Brais Moure (mouredev.com): plazas limitadas e inscripción previa mediante código QR](/__asset/9)
 
 **El taller tiene un número limitado de 160 plazas disponibles. El evento está principalmente dirigido a los estudiantes de primero y segundo de los Grados de Ingeniería Informática, Ingeniería de Datos, Inteligencia Artificial e Ingeniería de Sistemas y Electrónica de Telecomunicaciones que ya han cursado asignaturas de introducción a la programación.**

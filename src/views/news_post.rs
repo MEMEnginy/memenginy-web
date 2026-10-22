@@ -2,11 +2,18 @@ use std::sync::Arc;
 
 use dioxus::prelude::*;
 
+use super::not_found::respond_not_found;
 use crate::components::link_button::LinkButton;
 use crate::components::news_post::{PostByline, PostCategory, NEWS_POST_STYLE};
+use crate::components::seo::{absolute_url, JsonLd, Seo, SITE_NAME};
 use crate::components::title::Title;
 use crate::data::news_post::{news_asset_url, render_post, Post, PostCta};
 use crate::Route;
+
+/// Logo de la web, per a l'editor del JSON-LD.
+const LOGO: Asset = asset!("/assets/logo_gradient.svg");
+/// Google recomana titulars de com a molt 110 caràcters.
+const MAX_HEADLINE_CHARS: usize = 110;
 
 #[component]
 pub fn NewsPost(slug: ReadSignal<String>) -> Element {
@@ -27,7 +34,7 @@ fn PostLoader(slug: ReadSignal<String>) -> Element {
     let post = use_server_future(move || render_post(slug()))?;
 
     match post() {
-        Some(Ok(post)) => rsx! { PostView { post } },
+        Some(Ok(post)) => rsx! { PostView { post, slug: slug() } },
         Some(Err(_)) => rsx! { NotFound {} },
         // Unreachable after the `?` above, but `Resource` still yields an `Option`.
         None => VNode::empty(),
@@ -36,7 +43,15 @@ fn PostLoader(slug: ReadSignal<String>) -> Element {
 
 #[component]
 fn NotFound() -> Element {
+    // Sense això la pàgina d'error sortiria amb un 200 (un «soft 404»).
+    respond_not_found();
+
     rsx! {
+        Seo {
+            title: "Notícia no trobada – MEMEnginy",
+            description: "L'enllaç és incorrecte o la notícia ja no està disponible.",
+            noindex: true,
+        }
         section { class: "section news-post",
             Title {
                 title: "No hem trobat aquesta notícia",
@@ -57,22 +72,76 @@ fn BackLink() -> Element {
 }
 
 #[component]
-fn PostView(post: Arc<Post>) -> Element {
+fn PostView(post: Arc<Post>, slug: String) -> Element {
     let metadata = &post.metadata;
-    let page_title = format!("{} – MEMEnginy", metadata.title);
+    let page_title = format!("{} – {SITE_NAME}", metadata.title);
+    let description = metadata
+        .description
+        .clone()
+        .unwrap_or_else(|| format!("Notícia de la MEMEnginy: {}", metadata.title));
     let image = metadata.image.and_then(news_asset_url);
     let video = metadata.video.and_then(news_asset_url);
+    let cover_alt = format!("Imatge de la notícia «{}»", metadata.title);
+    let published = metadata.date.map(|date| date.to_string());
+
+    let url = absolute_url(&Route::NewsPost { slug }.to_string());
+    let headline: String = metadata.title.chars().take(MAX_HEADLINE_CHARS).collect();
+    let mut article = serde_json::json!({
+        "@context": "https://schema.org",
+        "@type": "NewsArticle",
+        "mainEntityOfPage": { "@type": "WebPage", "@id": url },
+        "headline": headline,
+        "description": description,
+        "author": { "@type": "Organization", "name": metadata.author.name },
+        "publisher": {
+            "@type": "Organization",
+            "name": SITE_NAME,
+            "logo": { "@type": "ImageObject", "url": absolute_url(&LOGO.to_string()) },
+        },
+    });
+    if let Some(fields) = article.as_object_mut() {
+        if let Some(date) = &published {
+            fields.insert("datePublished".into(), date.clone().into());
+        }
+        if let Some(image) = &image {
+            fields.insert("image".into(), vec![absolute_url(image)].into());
+        }
+        if let Some(lang) = &metadata.lang {
+            fields.insert("inLanguage".into(), lang.clone().into());
+        }
+    }
+    let breadcrumbs = serde_json::json!({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Inici",
+                "item": absolute_url(&Route::Home {}.to_string()),
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Novetats",
+                "item": absolute_url(&Route::Novetats {}.to_string()),
+            },
+            { "@type": "ListItem", "position": 3, "name": metadata.title },
+        ],
+    });
 
     rsx! {
-        document::Title { {page_title} }
-        if let Some(description) = &metadata.description {
-            document::Meta { name: "description", content: Some(description.clone()) }
-            document::Meta { property: "og:description", content: Some(description.clone()) }
+        Seo {
+            title: page_title,
+            description,
+            image: image.clone().unwrap_or_default(),
+            // Sense portada es fa servir la imatge per defecte i la seva descripció.
+            image_alt: if image.is_some() { cover_alt.clone() } else { String::new() },
+            kind: "article",
+            published: published.unwrap_or_default(),
         }
-        document::Meta { property: "og:title", content: Some(metadata.title.clone()) }
-        if let Some(image) = &image {
-            document::Meta { property: "og:image", content: Some(image.clone()) }
-        }
+        JsonLd { data: article }
+        JsonLd { data: breadcrumbs }
 
         article { class: "section news-post",
             header {
@@ -98,7 +167,7 @@ fn PostView(post: Arc<Post>) -> Element {
                 figure {
                     class: "cover",
                     style: "--cover: url(\"{src}\")",
-                    img { src, alt: "" }
+                    img { src, alt: cover_alt }
                 }
             }
             if let Some(src) = video {

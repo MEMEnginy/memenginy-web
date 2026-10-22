@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
 use crate::components::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};
+use crate::components::seo::Seo;
 use crate::components::title::Title;
 use crate::data::faqs::{FaqPage, Fragment, Lang};
 
@@ -10,6 +11,10 @@ const FAQS_STYLE: Asset = asset!("/assets/styles/faqs.scss");
 #[component]
 pub fn Faqs() -> Element {
     rsx! {
+        Seo {
+            title: "Preguntes freqüents – MEMEnginy",
+            description: "Resol els teus dubtes sobre la MEMEnginy: quan i on se celebra, com arribar-hi, inscripció, entrevistes 1 a 1 i participació d'empreses.",
+        }
         FaqPageView { page: Lang::default().faqs() }
     }
 }

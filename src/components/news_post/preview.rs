@@ -34,7 +34,7 @@ pub fn PostPreview(slug: ReadSignal<String>) -> Element {
                     style: "--cover: url(\"{src}\")",
                     img {
                         src,
-                        alt: "",
+                        alt: "Imatge de la notícia «{metadata.title}»",
                         loading: "lazy",
                         decoding: "async",
                     }

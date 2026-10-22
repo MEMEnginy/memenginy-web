@@ -39,7 +39,7 @@ Les sessions formatives es duran a terme en diferents dates del mes de març:
 - **27 de març**
   - *Webinar Talent + IA* (12:00 – 13:00 h)
 
-![](/__asset/16)
+![Cartell de les activitats prèvies a la MEMEnginy25: sessions de CV, elevator pitch i LinkedIn entre el 13 i el 27 de març, i un hackathon el 15 i 16 de març](/__asset/16)
 
 ## INSCRIPCIÓ
 

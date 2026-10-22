@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
 
+use crate::components::seo::Seo;
+
 const HUB_STYLE: Asset = asset!("/assets/styles/hub.scss");
 const HUB_URL: &str = "https://app.memenginy.cat";
 const HUB_ALLOW: &str = "clipboard-read; clipboard-write; fullscreen; \
@@ -20,7 +22,12 @@ pub fn Hub() -> Element {
             loaded.set(true);
         }
     });
-    rsx! {}
+    rsx! {
+        Seo {
+            title: "MEMEnginy Hub: inscripció i entrevistes 1 a 1",
+            description: "El MEMEnginy Hub és la plataforma per apuntar-te a la MEMEnginy, completar el teu perfil i gestionar les entrevistes 1 a 1 amb empreses.",
+        }
+    }
 }
 
 #[component]

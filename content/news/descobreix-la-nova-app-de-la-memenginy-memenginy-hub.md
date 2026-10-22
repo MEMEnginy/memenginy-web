@@ -25,7 +25,7 @@ Enguany, la Fira incorpora una nova eina pensada per millorar l’experiència d
 
 Per accedir-hi, cal utilitzar el correu institucional de la UAB (NIU@uab.cat). Un cop dins, l’estudiant troba un tauler personal amb compte enrere fins al dia de la fira i un sistema de seguiment del progrés dividit en quatre fases: registre, creació del perfil, selecció d’empreses i confirmació de preparació.
 
-![](/__asset/21)
+![Captura de la secció «Les meves habilitats» de l'app MEMEnginy Hub, amb etiquetes com Python, React, Docker o IA generativa](/__asset/21)
 
 ## Un perfil complet i personalitzable
 
@@ -37,7 +37,7 @@ A la secció d’empreses, els estudiants poden consultar el perfil de les compa
 
 Properament, el portal també incorporarà un mapa interactiu de l’espai i el codi QR personal per facilitar l’accés el dia de l’esdeveniment.
 
-![](/__asset/22)
+![Captura de la fitxa d'una empresa a l'app MEMEnginy Hub, amb les seves àrees, els perfils que busca i el botó «M'interessa?»](/__asset/22)
 
 ## Inscripcions obertes fins al 10 de març
 

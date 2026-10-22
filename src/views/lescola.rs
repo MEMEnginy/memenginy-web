@@ -3,6 +3,7 @@ use dioxus::prelude::*;
 use crate::components::{
     gallery::Gallery,
     link_button::LinkButton,
+    seo::Seo,
     title::{SubsecTitle, Title},
 };
 
@@ -44,6 +45,11 @@ const LESCOLA_CAPTIONS: &[(&str, &str)] = &[
 #[component]
 pub fn LEscola() -> Element {
     rsx! {
+        Seo {
+            title: "L'Escola d'Enginyeria de la UAB – MEMEnginy",
+            description: "Coneix l'Escola d'Enginyeria de la UAB: estudis d'intel·ligència artificial, informàtica, telecomunicacions, enginyeria química i més, al campus de la UAB.",
+            image: LESCOLA_IMAGE.to_string(),
+        }
         document::Stylesheet { href: LESCOLA_STYLE }
         section { class: "section",
             Title { title: "L'Escola",

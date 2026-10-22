@@ -7,6 +7,7 @@ use crate::{
         lead_form::LeadFormSection,
         news_post::PostGrid,
         panel_grid::{Panel, PanelGrid, VerticalSide},
+        seo::Seo,
         title::{SubsecTitle, Title},
     },
     views::Sponsors2026,
@@ -30,6 +31,10 @@ const WORKSHOPS: Asset = asset!("/assets/workshops.webp");
 #[component]
 pub fn Empreses() -> Element {
     rsx! {
+        Seo {
+            title: "Empreses: stand i entrevistes 1 a 1 – MEMEnginy",
+            description: "Participa a la MEMEnginy27 amb un stand, entrevista estudiants de grau i màster 1 a 1 i connecta amb el talent de l'Escola d'Enginyeria de la UAB.",
+        }
         document::Stylesheet { href: EMPRESES_STYLE }
         section { class: "section",
             Title { title: "Per què no hi podeu faltar",

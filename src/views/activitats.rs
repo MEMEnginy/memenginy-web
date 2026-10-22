@@ -5,6 +5,7 @@ use crate::{
         coming_soon::ComingSoon,
         link_button::LinkButton,
         panel_grid::{Panel, PanelGrid, VerticalSide},
+        seo::Seo,
         title::{SubsecTitle, Title},
     },
     Route,
@@ -17,6 +18,10 @@ const WORKSHOPS: Asset = asset!("/assets/workshops.webp");
 #[component]
 pub fn Activitats() -> Element {
     rsx! {
+        Seo {
+            title: "Activitats: ponències, escape room i workshops – MEMEnginy",
+            description: "Descobreix les activitats per a tothom de la MEMEnginy27, el 18 de març de 2027 a l'Escola d'Enginyeria de la UAB: ponències, escape room i workshops.",
+        }
         section { class: "section",
             Title { title: "Activitats" }
             SubsecTitle { title: "Activitats per tothom",

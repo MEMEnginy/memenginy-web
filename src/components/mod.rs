@@ -13,6 +13,7 @@ pub mod link_button;
 pub mod navbar;
 pub mod news_post;
 pub mod panel_grid;
+pub mod seo;
 pub mod sponsor_grid;
 pub mod tabs;
 pub mod textarea;

@@ -35,7 +35,7 @@ El programa inclou conferències amb professionals de referència en àmbits com
 
 **Jorge Cuadrado**, Hardware Engineer de SENER Aeroespacial, explicarà el disseny de hardware per a missions espacials, incloent sistemes electromecànics, antenes RF i sistemes de navegació (Stage IMEC, 10:30h).
 
-![](/__asset/24)
+![Un ponent presenta davant d'un grup d'estudiants asseguts en cadires, en un dels espais de la MEMEnginy](/__asset/24)
 
 ## Ciberseguretat i blockchain
 
@@ -59,7 +59,7 @@ La **Mini-DEIC Escape Room** (Open Labs, 10:00–14:00h) proposarà reptes gamif
 
 Les **visites als laboratoris d’Enginyeria Química** (13:00–15:00h) permetran conèixer els espais de recerca del centre en grups reduïts.
 
-![](/__asset/25)
+![Un estudiant somriu darrere de dos portàtils en una taula de la carpa de la MEMEnginy, amb altres persones treballant al voltant](/__asset/25)
 
 ## Entrevistes 1 a 1 amb empreses
 

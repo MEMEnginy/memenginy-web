@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::{gallery::Gallery, title::Title};
+use crate::components::{gallery::Gallery, seo::Seo, title::Title};
 use crate::Route;
 
 /// Carpeta de la galeria (dins `assets/`); vegeu `GALLERY_DIRS` a `build.rs`.
@@ -120,7 +120,10 @@ pub const GALLERY_CAPTIONS: &[(&str, &str)] = &[
 #[component]
 pub fn Galeria() -> Element {
     rsx! {
-        document::Title { "Galeria – MEMEnginy" }
+        Seo {
+            title: "Galeria de fotos de la MEMEnginy 2026 – MEMEnginy",
+            description: "Fotos de l'edició 2026 de la MEMEnginy: estands d'empreses, entrevistes 1 a 1, ponències i ambient a l'Escola d'Enginyeria de la UAB.",
+        }
         section { class: "section",
             Title {
                 title: "Galeria",

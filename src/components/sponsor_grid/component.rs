@@ -79,7 +79,7 @@ pub fn SponsorGrid(
                     --sponsor-gap: {gap}; --sponsor-logo-width: {logo_width}; \
                     --sponsor-logo-height: {logo_height};",
             if !label.is_empty() {
-                h3 { class: "sponsor-grid__label", "{label}" }
+                h3 { class: "sponsor-grid__label", {label} }
             }
             ul { class: "sponsor-grid__list",
                 for sponsor in logos.iter() {

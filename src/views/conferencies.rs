@@ -1,11 +1,17 @@
 use dioxus::prelude::*;
 
-use crate::components::{coming_soon::ComingSoon, link_button::LinkButton, title::Title};
+use crate::components::{
+    coming_soon::ComingSoon, link_button::LinkButton, seo::Seo, title::Title,
+};
 use crate::Route;
 
 #[component]
 pub fn Conferencies() -> Element {
     rsx! {
+        Seo {
+            title: "Conferències de la MEMEnginy27 – Escola d'Enginyeria UAB",
+            description: "Ponències i xerrades de la MEMEnginy27 a l'Escola d'Enginyeria de la UAB. Estem preparant el programa: segueix les novetats per conèixer-lo.",
+        }
         section { class: "section",
             Title { title: "Conferències" }
             ComingSoon {

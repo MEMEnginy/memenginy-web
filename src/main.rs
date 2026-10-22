@@ -5,6 +5,10 @@ use dioxus::prelude::*;
 
 mod components;
 mod data;
+#[cfg(feature = "server")]
+mod canonical_host;
+#[cfg(feature = "server")]
+mod sitemap;
 mod views;
 
 use components::countdown::*;
@@ -20,6 +24,7 @@ use views::*;
 use crate::components::gallery::Gallery;
 use crate::components::link_button::LinkButton;
 use crate::components::news_post::{PostGrid, NEWS_POST_STYLE};
+use crate::components::seo::{absolute_url, JsonLd, Seo, DEFAULT_IMAGE, SITE_NAME, SITE_URL};
 use crate::components::title::SubsecTitle;
 use crate::data::news_post::list_posts;
 
@@ -39,7 +44,7 @@ enum Route {
         LEscola {},
         #[route("/novetats")]
         Novetats {},
-        #[route("/novetats/:slug")]
+        #[route("/:slug")]
         NewsPost { slug: String },
         // Fora de la barra de navegació: s'hi arriba des de la previsualització
         // de la pàgina d'inici.
@@ -48,7 +53,11 @@ enum Route {
         #[route("/faqs")]
         Faqs {},
         #[route("/hub")]
-        Hub {}
+        Hub {},
+        // Qualsevol altra adreça (p. ex. `/a/b`): respon amb un 404 real.
+        // Ha de ser l'última ruta.
+        #[route("/:..segments")]
+        PageNotFound { segments: Vec<String> },
 }
 
 const FAVICON: Asset = asset!("/assets/favicon.ico");
@@ -65,15 +74,42 @@ const EVENT_DATE: DateTime = datetime(2027, 3, 18, 9, 0, 0, 0);
 const EVENT_TZ: TimeZone = tz::get!("Europe/Madrid");
 static EVENT_START: LazyLock<Zoned> = LazyLock::new(|| EVENT_DATE.to_zoned(EVENT_TZ).unwrap());
 
+// Hora de fi PROVISIONAL, només per al JSON-LD de la pàgina d'inici: l'edició
+// de 2026 va ser de 9 a 18 h. Cal confirmar-la amb l'organització i corregir-la
+// aquí si canvia.
+const EVENT_END_DATE: DateTime = datetime(2027, 3, 18, 18, 0, 0, 0);
+static EVENT_END: LazyLock<Zoned> = LazyLock::new(|| EVENT_END_DATE.to_zoned(EVENT_TZ).unwrap());
+
+const HOME_DESCRIPTION: &str = "La MEMEnginy és la fira de tecnologia i enginyeria de la UAB. \
+    Torna el 18 de març de 2027 amb stands d'empreses, entrevistes 1 a 1, ponències i activitats.";
+
 const UAB_LABEL: &str = "Universitat Autònoma de Barcelona";
 const CEEE_LABEL: &str = "Consell d'Estudiants de l'Escola d'Enginyeria";
 
+#[cfg(not(feature = "server"))]
 fn main() {
-    #[cfg(feature = "server")]
+    dioxus::launch(App);
+}
+
+/// Al servidor es munta l'aplicació sobre un router d'Axum propi per poder
+/// afegir-hi `/sitemap.xml`, que depèn dels articles de `content/news/`.
+#[cfg(feature = "server")]
+fn main() {
     rustls::crypto::aws_lc_rs::default_provider()
         .install_default()
         .unwrap();
-    dioxus::launch(App);
+    dioxus::serve(|| async move {
+        let router = dioxus::server::router(App)
+            .route(
+                "/sitemap.xml",
+                dioxus::server::axum::routing::get(sitemap::sitemap),
+            )
+            // Per a totes les rutes: `memenginy.cat` → `www.memenginy.cat`.
+            .layer(dioxus::server::axum::middleware::from_fn(
+                canonical_host::redirect_to_canonical,
+            ));
+        Ok(router)
+    });
 }
 
 #[component]
@@ -91,7 +127,60 @@ fn App() -> Element {
 /// Home page
 #[component]
 fn Home() -> Element {
+    // L'inici d'edició amb el desplaçament horari, p. ex. `2027-03-18T09:00:00+01:00`.
+    let start_date = EVENT_START.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string();
+    let end_date = EVENT_END.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string();
+    let event = serde_json::json!({
+        "@context": "https://schema.org",
+        "@type": "Event",
+        "name": "MEMEnginy27",
+        "description": HOME_DESCRIPTION,
+        "url": absolute_url("/"),
+        "image": [
+            absolute_url(&HERO_IMG.to_string()),
+            absolute_url(&DEFAULT_IMAGE.to_string()),
+        ],
+        "startDate": start_date,
+        "endDate": end_date,
+        "eventStatus": "https://schema.org/EventScheduled",
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "inLanguage": "ca",
+        "location": {
+            "@type": "Place",
+            "name": "Escola d'Enginyeria de la UAB",
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "Carrer de les Sitges, s/n (Edifici Q, Campus de la UAB)",
+                "postalCode": "08193",
+                "addressLocality": "Cerdanyola del Vallès",
+                "addressRegion": "Barcelona",
+                "addressCountry": "ES",
+            },
+        },
+        "organizer": {
+            "@type": "Organization",
+            "name": CEEE_LABEL,
+        },
+    });
+    let organization = serde_json::json!({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": SITE_NAME,
+        "url": SITE_URL,
+        "logo": absolute_url(&LOGO.to_string()),
+        "sameAs": [
+            "https://www.instagram.com/memenginyuab/",
+            "https://www.linkedin.com/company/memenginyuab",
+        ],
+    });
+
     rsx! {
+        Seo {
+            title: "MEMEnginy27 – 18 de març de 2027 | Escola d'Enginyeria UAB",
+            description: HOME_DESCRIPTION,
+        }
+        JsonLd { data: event }
+        JsonLd { data: organization }
         Hero {
             title: "MEMEnginy27 tindrà lloc el proper 18 de març de 2027",
             image: HERO_IMG,
