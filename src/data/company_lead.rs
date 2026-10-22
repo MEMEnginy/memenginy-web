@@ -289,7 +289,11 @@ pub async fn submit_lead(lead: LeadRequest) -> Result<(), ServerFnError> {
 
 #[cfg(feature = "server")]
 mod server {
-    use std::{env, error::Error};
+    use std::{
+        env::{self, VarError},
+        error::Error,
+        sync::LazyLock,
+    };
 
     use mail_send::{
         mail_builder::{headers::text::Text, MessageBuilder},
@@ -344,16 +348,23 @@ mod server {
         [HTML_HEAD, body, HTML_TAIL].concat()
     }
 
+    static MAIL_CONFIG: LazyLock<Result<(String, String), VarError>> =
+        LazyLock::new(|| Ok((env::var("FORM_USER")?, env::var("FORM_PASS")?)));
+
+    fn get_mail() -> Result<(&'static str, &'static str), VarError> {
+        let (user, pass) = MAIL_CONFIG.as_ref().map_err(VarError::clone)?;
+        Ok((user, pass))
+    }
+
     /// Envia `lead` a `LEADS_INBOX`, amb `lead.mail_subject()`,
     /// `lead.mail_body()` i `Reply-To: lead.email`, i una còpia a l'adreça
     /// que ha donat l'empresa.
     ///
-    /// PENDENT (Guillem): limitar els enviaments per IP.
-    ///
     /// Al registre només hi va l'assumpte (el nom de l'empresa): les dades de
     /// contacte (nom, correu, telèfon, missatge) no s'han de guardar als logs.
     pub async fn send_mail(lead: &LeadRequest) -> Result<(), Box<dyn Error>> {
-        let (user, pass) = (&*env::var("FORM_USER")?, &*env::var("FORM_PASS")?);
+        let (user, pass) = get_mail()?;
+
         let form = lead.to_string();
         let msg_intern = MessageBuilder::new()
             .from(("MEME de Web", user))
