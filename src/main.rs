@@ -25,7 +25,9 @@ use crate::components::back_link::{back_param, use_track_previous_route};
 use crate::components::gallery::Gallery;
 use crate::components::link_button::LinkButton;
 use crate::components::news_post::{PostGrid, NEWS_POST_STYLE};
-use crate::components::seo::{absolute_url, JsonLd, Seo, DEFAULT_IMAGE, SITE_NAME, SITE_URL};
+use crate::components::seo::{
+    absolute_url, JsonLd, Seo, DEFAULT_IMAGE, SITE_ALTERNATE_NAME, SITE_NAME, SITE_URL,
+};
 use crate::components::title::SubsecTitle;
 use crate::data::news_post::list_posts;
 
@@ -76,11 +78,9 @@ const EVENT_DATE: DateTime = datetime(2027, 3, 18, 9, 0, 0, 0);
 const EVENT_TZ: TimeZone = tz::get!("Europe/Madrid");
 static EVENT_START: LazyLock<Zoned> = LazyLock::new(|| EVENT_DATE.to_zoned(EVENT_TZ).unwrap());
 
-// Hora de fi PROVISIONAL, només per al JSON-LD de la pàgina d'inici: l'edició
-// de 2026 va ser de 9 a 18 h. Cal confirmar-la amb l'organització i corregir-la
-// aquí si canvia.
-const EVENT_END_DATE: DateTime = datetime(2027, 3, 18, 18, 0, 0, 0);
-static EVENT_END: LazyLock<Zoned> = LazyLock::new(|| EVENT_END_DATE.to_zoned(EVENT_TZ).unwrap());
+// El JSON-LD de la pàgina d'inici no du `endDate` a propòsit: l'hora de fi
+// encara no està confirmada i Google no l'exigeix. Quan ho estigui, afegiu-hi
+// la data de fi amb el mateix format que `startDate`.
 
 const HOME_DESCRIPTION: &str = "La MEMEnginy és la fira de tecnologia i enginyeria de la UAB. \
     Torna el 18 de març de 2027 amb stands d'empreses, entrevistes 1 a 1, ponències i activitats.";
@@ -130,7 +130,6 @@ fn App() -> Element {
 fn Home() -> Element {
     // L'inici d'edició amb el desplaçament horari, p. ex. `2027-03-18T09:00:00+01:00`.
     let start_date = EVENT_START.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string();
-    let end_date = EVENT_END.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string();
     let event = serde_json::json!({
         "@context": "https://schema.org",
         "@type": "Event",
@@ -142,7 +141,6 @@ fn Home() -> Element {
             absolute_url(&DEFAULT_IMAGE.to_string()),
         ],
         "startDate": start_date,
-        "endDate": end_date,
         "eventStatus": "https://schema.org/EventScheduled",
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "inLanguage": "ca",
@@ -162,6 +160,25 @@ fn Home() -> Element {
             "@type": "Organization",
             "name": CEEE_LABEL,
         },
+        // L'entrada és gratuïta: sense `offers`, Google marca l'esdeveniment
+        // com a incomplet.
+        "isAccessibleForFree": true,
+        "offers": {
+            "@type": "Offer",
+            "url": absolute_url(&Route::Hub {}.to_string()),
+            "price": "0",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+        },
+    });
+    // Perquè Google mostri «MEMEnginy» com a nom del lloc als resultats.
+    let website = serde_json::json!({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": SITE_NAME,
+        "alternateName": SITE_ALTERNATE_NAME,
+        "url": SITE_URL,
+        "inLanguage": "ca",
     });
     let organization = serde_json::json!({
         "@context": "https://schema.org",
@@ -182,6 +199,7 @@ fn Home() -> Element {
         }
         JsonLd { data: event }
         JsonLd { data: organization }
+        JsonLd { data: website }
         Hero {
             title: "MEMEnginy27 tindrà lloc el proper 18 de març de 2027",
             image: HERO_IMG,

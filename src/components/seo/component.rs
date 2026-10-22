@@ -15,6 +15,10 @@ use crate::Route;
 /// `www.memenginy.cat`).
 pub const SITE_URL: &str = "https://www.memenginy.cat";
 pub const SITE_NAME: &str = "MEMEnginy";
+/// Nom alternatiu del lloc per al JSON-LD `WebSite` (el que Google pot mostrar
+/// si no n'hi ha prou amb `SITE_NAME`). No hi poseu el nom de l'edició
+/// («MEMEnginy27»): canvia cada any.
+pub const SITE_ALTERNATE_NAME: &str = "MEMEnginy UAB";
 
 /// Imatge de previsualització quan la pàgina no en té una de pròpia, perquè
 /// cap enllaç compartit surti sense imatge. És un JPEG de 1200×630 (la mida

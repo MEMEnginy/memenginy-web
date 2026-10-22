@@ -4,21 +4,21 @@ use dioxus::prelude::*;
 
 use super::{PostByline, PostCategory, NEWS_POST_STYLE};
 use crate::components::back_link::back_param;
-use crate::data::news_post::{news_asset_url, render_post};
+use crate::data::news_post::{news_asset_url, render_post_summary};
 use crate::Route;
 
 /// Targeta d'un article per a la llista de novetats: portada, categoria,
 /// títol, entradeta, i autor i data.
 ///
-/// Carrega les metadades amb `render_post`, que està a la memòria cau del
-/// servidor, així que no cal una funció de servidor només per a la targeta.
+/// Carrega només les metadades amb `render_post_summary` (sense el cos de
+/// l'article, que faria créixer la pàgina i la hidratació amb cada article).
 /// Suspèn mentre carrega: s'ha de fer servir dins d'un `SuspenseBoundary`.
 ///
 /// `origin` és la pàgina on es mostra la targeta: l'article enllaçat hi
 /// tornarà amb «←» (vegeu `back_param`).
 #[component]
 pub fn PostPreview(slug: ReadSignal<String>, origin: Route) -> Element {
-    let post = use_server_future(move || render_post(slug()))?;
+    let post = use_server_future(move || render_post_summary(slug()))?;
 
     // Si un article no es pot carregar, no surt a la llista en lloc de deixar
     // una targeta trencada.

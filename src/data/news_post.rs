@@ -27,6 +27,26 @@ pub struct Post {
     pub reading_minutes: u32,
 }
 
+/// Tot el que necessita una targeta de la llista: les metadades i el temps de
+/// lectura, però no el cos de l'article. Així la llista no incrusta l'HTML de
+/// tots els articles a la pàgina (hidratació) ni els fa baixar en navegar.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PostSummary {
+    pub metadata: PostMetadata,
+    pub reading_minutes: u32,
+}
+
+#[cfg(feature = "server")]
+impl Post {
+    /// La versió sense cos d'aquest article, per a les targetes.
+    pub fn summary(&self) -> PostSummary {
+        PostSummary {
+            metadata: self.metadata.clone(),
+            reading_minutes: self.reading_minutes,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PostMetadata {
     pub title: String,
@@ -80,6 +100,16 @@ pub fn format_date(date: &Date) -> Option<String> {
 pub async fn render_post(slug: String) -> Result<Arc<Post>, ServerFnError> {
     server::get_post(&slug)
         .await
+        .ok_or_else(|| ServerFnError::new("Error"))
+}
+
+/// Les metadades d'un article sense el cos (vegeu `PostSummary`), per a les
+/// targetes de les llistes. Surt de la mateixa memòria cau que `render_post`.
+#[get("/api/news/:slug/summary")]
+pub async fn render_post_summary(slug: String) -> Result<PostSummary, ServerFnError> {
+    server::get_post(&slug)
+        .await
+        .map(|post| post.summary())
         .ok_or_else(|| ServerFnError::new("Error"))
 }
 
