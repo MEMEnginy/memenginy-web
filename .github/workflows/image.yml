@@ -131,5 +131,5 @@ jobs:
             echo '```'
             echo "${{ steps.img.outputs.ref }}@${{ steps.publicar.outputs.digest }}"
             echo '```'
-            echo "És el que es promou a pre i pro (hub-deploy, VAR \`WEB\`), no l'etiqueta."
+            echo "És el que es promou a pre i pro (hub-deploy, VAR \`MEMENGINY_WEB\`), no l'etiqueta."
           } >> "$GITHUB_STEP_SUMMARY"
