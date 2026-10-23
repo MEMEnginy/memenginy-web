@@ -83,18 +83,26 @@ jobs:
           falla() { echo "::error::$1"; docker logs candidata 2>&1 | tail -40; exit 1; }
           curl -sf --max-time 20 -o /tmp/index.html http://127.0.0.1:8080/ || falla "GET / no torna 200"
 
-          # La pàgina ha de carregar el client wasm: sense ell, el servidor viu pot
-          # estar servint un HTML sense hidratació.
-          grep -qE '\.wasm|wasm' /tmp/index.html || falla "/ no referencia el bundle wasm"
+          # Evidència al log: quins recursos porta la pàgina.
+          grep -oE '<(script|link)[^>]*>' /tmp/index.html | head -20 || true
 
-          # I els recursos que referencia s'han de servir des de la imatge (public/).
-          n=0
+          # Els recursos que referencia s'han de servir des de la imatge (public/).
+          # Es desen: el client wasm no surt a l'HTML, el carrega el loader JS.
+          mkdir -p /tmp/res; n=0
           for p in $(grep -oE '(src|href)="/[^"]+\.(js|css|wasm)"' /tmp/index.html | sed -E 's/^(src|href)="//; s/"$//' | sort -u | head -10); do
-            curl -sf --max-time 20 -o /dev/null "http://127.0.0.1:8080$p" || falla "el recurs $p no es serveix"
+            curl -sf --max-time 20 -o "/tmp/res/$n" "http://127.0.0.1:8080$p" || falla "el recurs $p no es serveix"
             n=$((n+1))
           done
           [ "$n" -gt 0 ] || falla "/ no referencia cap recurs .js/.css/.wasm amb ruta absoluta"
           echo "$n recursos servits"
+
+          # La pàgina ha de carregar el client wasm: sense ell, el servidor viu pot
+          # estar servint un HTML sense hidratació. Es busca a l'HTML i als recursos
+          # baixats, i el .wasm trobat també s'ha de servir.
+          w=$(cat /tmp/index.html /tmp/res/* | grep -aoE '/[A-Za-z0-9_./-]+\.wasm' | head -1 || true)
+          [ -n "$w" ] || falla "ni l'HTML ni els seus scripts referencien cap .wasm"
+          curl -sf --max-time 30 -o /dev/null "http://127.0.0.1:8080$w" || falla "el client $w no es serveix"
+          echo "client wasm servit: $w"
 
           for ruta in /empreses /sitemap.xml; do
             codi=$(curl -s -o /tmp/r -w '%{http_code}' --max-time 20 "http://127.0.0.1:8080$ruta")
