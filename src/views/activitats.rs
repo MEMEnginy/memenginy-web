@@ -33,7 +33,7 @@ pub fn Activitats() -> Element {
                 }
             }
             ComingSoon {
-                text: "Estem preparant el programa de conferències de la MEMEnginy 2027. \
+                text: "Estem preparant el programa d'activitats de la MEMEnginy 2027. \
                        Mentrestant, pots seguir nostres les novetats.",
                 LinkButton { to: Route::Novetats {}, "Veure les novetats" }
             }
