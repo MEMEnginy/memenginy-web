@@ -6,10 +6,10 @@ date: 2024-04-24
 author:
   name: "MEMEnginy 2026"
   slug: "enginyeriauab"
-  avatar: "https://www.memenginy.cat/wp-content/uploads/2024/04/Logo-MEMEnginy24-300x300.png"
+  avatar: 0
 category: "memenginy"
 description: "Barcelona, 24 d'abril de 2024 – La Càtedra UAB-Cruïlla de la Universitat Autònoma de Barcelona (catedrauabcruilla.cvc.uab.cat), dona suport a l'esdeveniment MEMEnginy 2024, una iniciativa destacada que promou la innovació i la creativitat en els sectors de l'enginyeria i la tecnologia. Aquest esdeveniment es durà a terme el proper dijous 25 d'abril de 2024, a l'Escola d'Enginyeria."
-image: "https://www.memenginy.cat/wp-content/uploads/2024/04/logo_catedra2.png"
+image: 27
 lang: "ca"
 ---
 
