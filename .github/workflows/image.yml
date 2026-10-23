@@ -119,6 +119,33 @@ jobs:
             *) echo "::error::esperava una redirecció permanent a https://www.memenginy.cat/empreses"; exit 1 ;;
           esac
 
+      - name: Les adreces del WordPress antic redirigeixen (src/legacy_redirects.rs)
+        run: |
+          # ruta antiga -> destí esperat. Els articles conserven el slug: han de donar 200, no 301.
+          falla=0
+          while read -r vella nova; do
+            r=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "http://127.0.0.1:8080$vella")
+            esperat="308 http://127.0.0.1:8080$nova"; [ "$nova" = "200" ] && esperat="200 "
+            case "$r" in
+              "$esperat"|"301 http://127.0.0.1:8080$nova") echo "ok   $vella -> $r" ;;
+              *) echo "::error::$vella -> $r (esperava $nova)"; falla=1 ;;
+            esac
+          done <<'LLISTA'
+          /soporte/ /faqs
+          /escola-enginyeria-uab/ /lescola
+          /los-10-anos/ /celebrant-els-10-anys-memenginy-a-la-uab
+          /edicions/v2026/empreses/ /empreses
+          /edicions/v2024/conferencias/ /conferencies
+          /edicions/v2025/activitats/tallers/ /activitats
+          /edicions/v2026/ /
+          /programa/entrevistes-1to1/ /empreses
+          /2026/03/ /novetats
+          /categoria/hub/ /novetats
+          /celebrant-els-10-anys-memenginy-a-la-uab/ 200
+          /empreses 200
+          LLISTA
+          exit $falla
+
       - name: Publicar (només des de neo-main i si tot l'anterior ha passat)
         id: publicar
         if: github.ref == 'refs/heads/neo-main'
