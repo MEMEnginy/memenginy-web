@@ -8,6 +8,8 @@ mod canonical_host;
 mod components;
 mod data;
 #[cfg(feature = "server")]
+mod legacy_redirects;
+#[cfg(feature = "server")]
 mod sitemap;
 mod views;
 
@@ -105,6 +107,10 @@ fn main() {
                 "/sitemap.xml",
                 dioxus::server::axum::routing::get(sitemap::sitemap),
             )
+            // Adreces del WordPress antic → pàgina nova (301).
+            .layer(dioxus::server::axum::middleware::from_fn(
+                legacy_redirects::redirect_legacy,
+            ))
             // Per a totes les rutes: `memenginy.cat` → `www.memenginy.cat`.
             .layer(dioxus::server::axum::middleware::from_fn(
                 canonical_host::redirect_to_canonical,
