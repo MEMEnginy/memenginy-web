@@ -1,0 +1,135 @@
+name: image — build, smoke test and publish
+
+# Construeix la imatge del Dockerfile, l'ARRENCA i només la publica a GHCR si el
+# contenidor serveix la web. Mateix patró que la resta del Hub (hub-events,
+# hub-crm): pre i pro no construeixen, promouen el MATEIX digest amb
+# MEMEnginy/hub-deploy. Per això el que importa d'aquest workflow és el digest que
+# deixa al resum, no l'etiqueta.
+#
+# El smoke test comprova el que ha de ser cert perquè el digest es pugui promoure:
+#   - el servidor arrenca SENSE FORM_USER / FORM_PASS (les llegeix en enviar el
+#     primer correu, no en arrencar: src/data/company_lead.rs), així una imatge
+#     sense secrets també serveix la web;
+#   - `/`, `/empreses` i `/sitemap.xml` responen 200, i la pàgina porta el bundle
+#     wasm que el `dx bundle` ha deixat a `public/`;
+#   - `memenginy.cat` redirigeix a `www.memenginy.cat` (src/canonical_host.rs).
+#
+# El Dockerfile no declara HEALTHCHECK (la imatge `debian-slim` no porta curl), així
+# que el smoke pregunta des del runner, no amb `docker inspect`.
+
+on:
+  push:
+    branches:
+      - neo-main
+      # Una branca `ci/...` executa el workflow sencer però NO publica (condició
+      # del pas de publicar): serveix per validar-lo sense moure res de GHCR.
+      - 'ci/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build, smoke test and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Nom de la imatge, en minúscules
+        id: img
+        run: echo "ref=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build (sense publicar encara)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: candidata:${{ github.sha }}
+          # Les capes de cargo-chef (dependències del servidor i del wasm) són les
+          # cares; amb mode=max es desen també les de les fases intermèdies.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Arrencar la imatge sense secrets
+        run: |
+          docker run -d --name candidata -p 127.0.0.1:8080:8080 candidata:${{ github.sha }}
+          for i in $(seq 1 60); do
+            codi=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:8080/ || true)
+            [ "$codi" = "200" ] && { echo "serveix / tras ${i}s"; ok=1; break; }
+            [ "$(docker inspect -f '{{.State.Running}}' candidata)" = "true" ] || break
+            sleep 1
+          done
+          if [ "${ok:-0}" != "1" ]; then
+            echo "::error::el contenidor no serveix / (últim codi: ${codi:-cap})"
+            docker inspect -f '{{json .State}}' candidata || true
+            docker logs candidata 2>&1 | tail -60
+            exit 1
+          fi
+
+      - name: La web es serveix sencera
+        run: |
+          set -u
+          falla() { echo "::error::$1"; docker logs candidata 2>&1 | tail -40; exit 1; }
+          curl -sf --max-time 20 -o /tmp/index.html http://127.0.0.1:8080/ || falla "GET / no torna 200"
+
+          # La pàgina ha de carregar el client wasm: sense ell, el servidor viu pot
+          # estar servint un HTML sense hidratació.
+          grep -qE '\.wasm|wasm' /tmp/index.html || falla "/ no referencia el bundle wasm"
+
+          # I els recursos que referencia s'han de servir des de la imatge (public/).
+          n=0
+          for p in $(grep -oE '(src|href)="/[^"]+\.(js|css|wasm)"' /tmp/index.html | sed -E 's/^(src|href)="//; s/"$//' | sort -u | head -10); do
+            curl -sf --max-time 20 -o /dev/null "http://127.0.0.1:8080$p" || falla "el recurs $p no es serveix"
+            n=$((n+1))
+          done
+          [ "$n" -gt 0 ] || falla "/ no referencia cap recurs .js/.css/.wasm amb ruta absoluta"
+          echo "$n recursos servits"
+
+          for ruta in /empreses /sitemap.xml; do
+            codi=$(curl -s -o /tmp/r -w '%{http_code}' --max-time 20 "http://127.0.0.1:8080$ruta")
+            [ "$codi" = "200" ] || falla "GET $ruta -> $codi"
+          done
+          grep -q '<urlset' /tmp/r || falla "/sitemap.xml no és un sitemap"
+
+      - name: memenginy.cat redirigeix a www
+        run: |
+          loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 -H 'Host: memenginy.cat' http://127.0.0.1:8080/empreses)
+          echo "Host: memenginy.cat -> $loc"
+          case "$loc" in
+            30[178]\ https://www.memenginy.cat/empreses) ;;
+            *) echo "::error::esperava una redirecció permanent a https://www.memenginy.cat/empreses"; exit 1 ;;
+          esac
+
+      - name: Publicar (només des de neo-main i si tot l'anterior ha passat)
+        id: publicar
+        if: github.ref == 'refs/heads/neo-main'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.img.outputs.ref }}:sha-${{ github.sha }}
+            ${{ steps.img.outputs.ref }}:neo-main
+          cache-from: type=gha
+
+      - name: Deixar el digest a la vista
+        if: github.ref == 'refs/heads/neo-main'
+        run: |
+          {
+            echo "### Imatge publicada"
+            echo '```'
+            echo "${{ steps.img.outputs.ref }}@${{ steps.publicar.outputs.digest }}"
+            echo '```'
+            echo "És el que es promou a pre i pro (hub-deploy, VAR \`WEB\`), no l'etiqueta."
+          } >> "$GITHUB_STEP_SUMMARY"
