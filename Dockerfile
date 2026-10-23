@@ -3,7 +3,10 @@
 # Debian release shared by the build and runtime images. Both must match so the
 # `server` binary finds the glibc it was linked against (`rust:1` alone now
 # tracks a newer Debian than `debian:bookworm-slim`).
-ARG DEBIAN=bookworm
+# trixie, not bookworm: the prebuilt `dx` 0.7.10 that cargo-binstall downloads
+# needs GLIBC_2.39 and bookworm ships 2.36 (`dx: ... GLIBC_2.39' not found`,
+# first CI run, 23/10/2026). trixie has 2.41.
+ARG DEBIAN=trixie
 
 # Must match the `dioxus` version in Cargo.lock (0.7.10), otherwise `dx` and the
 # library disagree on the bundle format.
