@@ -4,6 +4,7 @@ $navbar-padding: 0.25rem;
 $navbar-radius: 0.5rem;
 $item-radius: $navbar-radius - $navbar-padding;
 $content-offset: 0.5rem;
+$nav-breakpoint: 64rem; // see "Mobile" section below
 
 @mixin highlight {
   background-color: color-mix(in srgb, $lila-electric, transparent 90%);
@@ -28,8 +29,19 @@ $content-offset: 0.5rem;
   transition: background-color 100ms ease-out;
 }
 
+// No `:hover` highlight in the mobile layout (hamburger menu, at or below
+// `$nav-breakpoint`): on touch screens a tap leaves `:hover` stuck on the
+// element, so the highlight would look stale. `not all and (max-width: ...)` is
+// the exact complement of the mobile media query further down, so there is no
+// width where both or neither apply.
 @mixin item-hover-focus {
-  &:hover:not([data-disabled="true"]),
+  @media not all and (max-width: $nav-breakpoint) {
+    &:hover:not([data-disabled="true"]) {
+      @include highlight;
+      outline: none;
+    }
+  }
+
   &:focus-visible {
     @include highlight;
     outline: none;
@@ -345,8 +357,6 @@ html:not([data-nav-top="false"]) .site-header--hero .dx-navbar-countdown {
 // Below this width the 8 links plus the countdown no longer fit in one row.
 // Zooming in the browser shrinks the viewport in CSS px, so this kicks in when
 // zoomed too.
-$nav-breakpoint: 64rem;
-
 @media (max-width: $nav-breakpoint) {
   .dx-navbar {
     flex-wrap: wrap; // only matters when open: links stack on rows under the first
