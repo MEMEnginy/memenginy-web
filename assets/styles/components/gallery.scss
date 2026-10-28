@@ -22,8 +22,19 @@
 // com a la resta de graelles (`$grid-gap` / `$grid-gap-wide`).
 //
 // `--gallery-preview-rows` el posa el component amb `style`.
+//
+// Showcase (`.gallery--showcase`, prop `showcase`): disposició alternativa per
+// a galeries amb poques fotos, que en el collage quedarien massa petites. Són
+// columnes CSS (`column-count`) amb cada miniatura a la seva proporció natural
+// (vegeu `&--showcase` al final de `.gallery`). Comparteix miniatura, anell,
+// visor i esvaïment amb el collage; només canvia com es reparteixen les
+// miniatures. Les columnes (`--gallery-columns*`) les posa el component amb
+// `style` i es trien segons l'amplada de la finestra.
 
 $gallery-ring: 3px;
+// Showcase: proporció que s'hi reserva mentre la imatge encara no s'ha carregat
+// (`loading="lazy"` no funcionaria amb una alçada de zero).
+$gallery-placeholder-ratio: #{3} / #{2};
 // Amplada del contenidor a partir de la qual hi ha 4 i 6 columnes.
 $collage-cols-4: 34rem;
 $collage-cols-6: 62rem;
@@ -75,9 +86,7 @@ body:has(.gallery__lightbox[open]) {
 // Esvaïment de l'última fila d'una previsualització (`preview_rows`): una
 // sola màscara sobre l'últim tram de la llista (la
 // `--gallery-preview-rows + 1`-èsima part), sense dependre del color del
-// fons. La llista es fa una mica més ampla (farciment i marge negatiu que es
-// compensen) perquè el retall de la previsualització no talli l'ombra de les
-// miniatures de les vores en passar-hi per sobre.
+// fons.
 $rows: var(--gallery-preview-rows);
 $fade-mask: linear-gradient(
   to bottom,
@@ -89,6 +98,16 @@ $fade-mask: linear-gradient(
 @mixin fade-list {
   -webkit-mask-image: $fade-mask;
   mask-image: $fade-mask;
+}
+
+// La llista d'una previsualització s'eixampla una mica (farciment i marge
+// negatiu que es compensen) perquè el retall o la màscara no tallin l'ombra
+// de les miniatures de les vores en passar-hi per sobre.
+@mixin shadow-bleed {
+  margin-top: -0.5rem;
+  margin-right: -1rem;
+  margin-left: -1rem;
+  padding: 0.5rem 1rem 0;
 }
 
 .gallery {
@@ -168,8 +187,8 @@ $fade-mask: linear-gradient(
       (var(--gallery-preview-rows) + 1) * #{$cell-fallback} +
         var(--gallery-preview-rows) * var(--gallery-gap)
     );
-    margin: -0.5rem -1rem 0;
-    padding: 0.5rem 1rem 0;
+    margin-bottom: 0;
+    @include shadow-bleed;
 
     @supports (width: 1cqw) {
       max-height: calc(
@@ -452,6 +471,83 @@ $fade-mask: linear-gradient(
 
     @media (prefers-reduced-motion: reduce) {
       transition: none;
+    }
+  }
+
+  // ── Showcase (`.gallery--showcase`) ───────────────────────
+  //
+  // Columnes CSS amb cada miniatura a la seva proporció natural. Cap proporció
+  // es calcula ni s'emmagatzema: `<img>` fa `aspect-ratio: auto <provisional>`,
+  // de manera que, un cop carregada, el navegador usa la proporció real de la
+  // imatge i, abans, reserva la provisional perquè `loading="lazy"` continuï
+  // funcionant.
+  //
+  // Va després de totes les regles del collage i té més especificitat, així que
+  // només cal desfer-ne el que no li toca. No fa servir `--gallery-cols` (que
+  // el collage defineix a la llista, i taparia el de l'arrel) sinó
+  // `--showcase-cols`.
+
+  &--showcase {
+    --showcase-cols: var(--gallery-columns-mobile);
+    --gallery-gap: #{$grid-gap};
+
+    @media (min-width: $bp-mobile) {
+      --showcase-cols: var(--gallery-columns);
+      --gallery-gap: #{$grid-gap-wide};
+    }
+
+    .gallery__list {
+      display: block;
+      column-count: var(--showcase-cols);
+      column-gap: var(--gallery-gap);
+      // L'últim element de cada columna porta el seu marge inferior: es treu
+      // d'aquí perquè no sobri un espai sota el collage.
+      margin: 0 0 calc(-1 * var(--gallery-gap));
+    }
+
+    .gallery__item {
+      // Una miniatura mai es parteix entre dues columnes.
+      -webkit-column-break-inside: avoid;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      margin: 0 0 var(--gallery-gap);
+    }
+
+    // Alçada automàtica: la miniatura pren la proporció de la imatge.
+    .gallery__thumb {
+      height: auto;
+    }
+
+    .gallery__image {
+      height: auto;
+      aspect-ratio: auto $gallery-placeholder-ratio;
+      object-fit: fill;
+    }
+
+    // Previsualització: les miniatures que sobren en una de les dues
+    // disposicions (estreta / ampla) s'amaguen. Les columnes s'equilibren, així
+    // que totes acaben més o menys a la mateixa alçada: l'esvaïment és una sola
+    // màscara sobre l'últim tram de la llista.
+    @media (max-width: #{$bp-mobile - 0.02px}) {
+      .gallery__item--hidden-narrow {
+        display: none;
+      }
+
+      .gallery__list--fade-narrow {
+        @include shadow-bleed;
+        @include fade-list;
+      }
+    }
+
+    @media (min-width: $bp-mobile) {
+      .gallery__item--hidden-wide {
+        display: none;
+      }
+
+      .gallery__list--fade-wide {
+        @include shadow-bleed;
+        @include fade-list;
+      }
     }
   }
 }

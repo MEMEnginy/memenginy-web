@@ -19,6 +19,13 @@ const MAX_COLS: usize = LAYOUT_COLS[2];
 /// De cada tants fotos horitzontals, una és destacada (2×2).
 const FEATURE_EVERY: usize = 7;
 
+/// Columnes de la disposició «showcase» (vegeu [`GalleryView`]) a partir de
+/// 600px d'amplada de la finestra i per sota. El component les passa al CSS
+/// com a variables (`--gallery-columns*`), així que no cal tocar `gallery.scss`
+/// per canviar-les.
+const SHOWCASE_COLS: usize = 3;
+const SHOWCASE_COLS_MOBILE: usize = 2;
+
 /// Les imatges d'una carpeta de `GALLERY_DIRS` (vegeu `build.rs`).
 pub struct GalleryFolder {
     /// Ruta de la carpeta dins `assets/` (`lescola`, `2026/gallery`...).
@@ -140,12 +147,103 @@ impl Tile {
     }
 }
 
+/// Classes CSS de la llista de miniatures i de les que es dibuixen (índex a
+/// `photos` i classe del `<li>`). És el que canvia d'una disposició a l'altra;
+/// la resta de `GalleryView` (miniatura, visor, estat) és comuna.
+struct Layout {
+    list_class: String,
+    items: Vec<(usize, String)>,
+}
+
+/// Disposició en collage (la per defecte): graella densa amb cel·les de
+/// diferent forma (vegeu [`Tile`]).
+///
+/// En mode previsualització només es dibuixen les miniatures que hi poden cabre
+/// (com a molt una per cel·la de les `rows + 1` files, a l'amplada que en té
+/// més), i la llista porta, per a cada nombre de columnes en què no hi caben
+/// totes, una classe que n'esvaeix el final.
+fn collage_layout(photos: &[AlbumPhoto], preview_rows: usize) -> Layout {
+    let total = photos.len();
+    let tiles: Vec<(usize, Tile)> = photos
+        .iter()
+        .enumerate()
+        .map(|(i, photo)| (i, Tile::of(i, total, photo)))
+        .collect();
+    let shown = if preview_rows == 0 {
+        total
+    } else {
+        ((preview_rows + 1) * MAX_COLS).min(total)
+    };
+
+    let mut list_class = String::from("gallery__list");
+    if preview_rows > 0 {
+        list_class.push_str(" gallery__list--preview");
+        let cells: usize = tiles.iter().map(|(_, tile)| tile.cells()).sum();
+        for cols in LAYOUT_COLS {
+            if cells > (preview_rows + 1) * cols {
+                list_class.push_str(&format!(" gallery__list--fade-{cols}"));
+            }
+        }
+    }
+
+    Layout {
+        list_class,
+        items: tiles
+            .into_iter()
+            .take(shown)
+            .map(|(i, tile)| (i, tile.class().to_string()))
+            .collect(),
+    }
+}
+
+/// Disposició «showcase»: columnes `SHOWCASE_COLS` (`SHOWCASE_COLS_MOBILE` en
+/// pantalles estretes) amb cada foto a la seva proporció natural.
+///
+/// En mode previsualització es dibuixen `rows + 1` files (l'última, esvaïda) i,
+/// com que el nombre de columnes canvia amb l'amplada de la finestra, cada
+/// miniatura porta classes que diuen en quina de les dues disposicions
+/// s'amaga, i la llista en quines s'ha d'esvair per sota (només si hi ha més
+/// imatges de les que es veuen sense esvaïment).
+fn showcase_layout(total: usize, preview_rows: usize) -> Layout {
+    let layouts = [("wide", SHOWCASE_COLS), ("narrow", SHOWCASE_COLS_MOBILE)];
+    let shown = if preview_rows == 0 {
+        total
+    } else {
+        ((preview_rows + 1) * SHOWCASE_COLS.max(SHOWCASE_COLS_MOBILE)).min(total)
+    };
+
+    let mut list_class = String::from("gallery__list");
+    if preview_rows > 0 {
+        for (layout, cols) in layouts {
+            if total > preview_rows * cols {
+                list_class.push_str(&format!(" gallery__list--fade-{layout}"));
+            }
+        }
+    }
+
+    let items = (0..shown)
+        .map(|i| {
+            let mut class = String::from("gallery__item");
+            if preview_rows > 0 {
+                for (layout, cols) in layouts {
+                    if i >= (preview_rows + 1) * cols {
+                        class.push_str(&format!(" gallery__item--hidden-{layout}"));
+                    }
+                }
+            }
+            (i, class)
+        })
+        .collect();
+
+    Layout { list_class, items }
+}
+
 /// Galeria d'una carpeta d'`assets/` (`GALLERY_DIRS` a `build.rs`).
 ///
 /// * `folder`: ruta de la carpeta dins `assets/` (`"lescola"`).
 /// * `captions`: peus de foto `(nom del fitxer sense extensió, text)`; les
 ///   que no hi són surten com a «Foto N».
-/// * `preview_rows`: vegeu [`GalleryView`].
+/// * `preview_rows`, `showcase`: vegeu [`GalleryView`].
 ///
 /// Si la carpeta no té cap imatge no es dibuixa res.
 #[component]
@@ -153,6 +251,7 @@ pub fn Gallery(
     #[props(into)] folder: String,
     #[props(default)] captions: &'static [(&'static str, &'static str)],
     #[props(default = 0)] preview_rows: u8,
+    #[props(default)] showcase: bool,
 ) -> Element {
     // Les `String` de cada `AlbumPhoto` es calculen un sol cop per carpeta
     // (i només es recalculen si canvia `folder`), no a cada render.
@@ -163,6 +262,7 @@ pub fn Gallery(
             id: format!("gallery-{}", folder.replace('/', "-")),
             photos: photos(),
             preview_rows,
+            showcase,
         }
     }
 }
@@ -173,7 +273,7 @@ pub fn Gallery(
 /// * `album`: identificador del `photoset` de Flickr.
 ///
 /// El peu de cada foto és el seu títol de Flickr.
-/// * `preview_rows`: vegeu [`GalleryView`].
+/// * `preview_rows`, `showcase`: vegeu [`GalleryView`].
 ///
 /// Es carrega al servidor (SSR) i es hidrata al client. Mentre es carrega o
 /// si l'àlbum és buit no es dibuixa res; si falla, un missatge d'error.
@@ -181,6 +281,7 @@ pub fn Gallery(
 pub fn FlickrGallery(
     #[props(into)] album: String,
     #[props(default = 0)] preview_rows: u8,
+    #[props(default)] showcase: bool,
 ) -> Element {
     let photos = use_server_future(use_reactive!(|album| get_album(album)))?;
     let id = format!("gallery-flickr-{album}");
@@ -192,6 +293,7 @@ pub fn FlickrGallery(
                 id,
                 photos: photos.clone(),
                 preview_rows,
+                showcase,
             }
         },
         Some(Err(_)) => rsx! {
@@ -238,6 +340,20 @@ pub fn FlickrGallery(
 ///   amplades en què hi ha més fotos de les que caben. `0` (per defecte)
 ///   mostra la galeria sencera.
 ///
+/// * `showcase`: canvia el collage per una disposició d'aparador, pensada per
+///   a galeries amb poques fotos que, en el collage, quedarien massa petites:
+///   `SHOWCASE_COLS` columnes (`SHOWCASE_COLS_MOBILE` en pantalles estretes)
+///   en què cada foto conserva la seva proporció natural i es reparteix en
+///   estil «masonry», sense forats. La proporció la treu el navegador de la
+///   pròpia imatge (`aspect-ratio: auto`), i mentre es descarrega s'hi reserva
+///   un espai provisional (vegeu `gallery.scss`). Les imatges van omplint les
+///   columnes de dalt a baix. Les columnes depenen de l'amplada de la finestra,
+///   no de la del contenidor. `preview_rows` hi compta files de
+///   `SHOWCASE_COLS` (o `SHOWCASE_COLS_MOBILE`) imatges i l'esvaïment
+///   s'aplica a l'últim tram de tot el collage, no imatge per imatge, perquè
+///   les alçades varien. El visor és el mateix. `false` (per defecte) és el
+///   collage.
+///
 /// Si la carpeta no té cap imatge no es dibuixa res.
 ///
 /// Va dins d'un element amb la classe `section`, que en fixa l'amplada.
@@ -247,6 +363,7 @@ pub fn GalleryView(
     id: String,
     photos: Arc<[AlbumPhoto]>,
     #[props(default = 0)] preview_rows: u8,
+    #[props(default)] showcase: bool,
 ) -> Element {
     let images = photos;
     let total = images.len();
@@ -281,51 +398,34 @@ pub fn GalleryView(
         return VNode::empty();
     }
 
-    // Forma de cada miniatura. En mode previsualització només es dibuixen les
-    // que hi poden cabre (com a molt una per cel·la de les `rows + 1` files, a
-    // l'amplada que en té més), i la llista porta, per a cada nombre de
-    // columnes en què no hi caben totes, una classe que n'esvaeix el final.
     let preview_rows = usize::from(preview_rows);
-    let tiles: Vec<(usize, Tile)> = images
-        .iter()
-        .enumerate()
-        .map(|(i, image)| (i, Tile::of(i, total, image)))
-        .collect();
-    let shown = if preview_rows == 0 {
-        total
+    let layout = if showcase {
+        showcase_layout(total, preview_rows)
     } else {
-        ((preview_rows + 1) * MAX_COLS).min(total)
+        collage_layout(&images, preview_rows)
     };
-    let mut list_class = String::from("gallery__list");
-    if preview_rows > 0 {
-        list_class.push_str(" gallery__list--preview");
-        let cells: usize = tiles.iter().map(|(_, tile)| tile.cells()).sum();
-        for cols in LAYOUT_COLS {
-            if cells > (preview_rows + 1) * cols {
-                list_class.push_str(&format!(" gallery__list--fade-{cols}"));
-            }
-        }
-    }
-
-    let thumbs: Vec<(usize, AlbumPhoto, String, &'static str)> = tiles
+    let list_class = layout.list_class;
+    let thumbs: Vec<(usize, AlbumPhoto, String, String)> = layout
+        .items
         .into_iter()
-        .take(shown)
-        .map(|(i, tile)| {
-            (
-                i,
-                images[i].clone(),
-                caption_of(&images[i], i),
-                tile.class(),
-            )
-        })
+        .map(|(i, class)| (i, images[i].clone(), caption_of(&images[i], i), class))
         .collect();
+
+    let (gallery_class, style) = if showcase {
+        (
+            "gallery gallery--showcase",
+            format!(
+                "--gallery-columns: {SHOWCASE_COLS}; --gallery-columns-mobile: {SHOWCASE_COLS_MOBILE}; --gallery-preview-rows: {preview_rows};"
+            ),
+        )
+    } else {
+        ("gallery", format!("--gallery-preview-rows: {preview_rows};"))
+    };
 
     rsx! {
         document::Script { src: GALLERY_SWIPE_JS, defer: true }
         document::Script { src: GALLERY_REVEAL_JS, defer: true }
-        div {
-            class: "gallery",
-            style: "--gallery-preview-rows: {preview_rows};",
+        div { class: gallery_class, style,
             // Contenidor de mida: el collage tria columnes i alçada de fila
             // segons la seva amplada.
             div { class: "gallery__collage",

@@ -89,7 +89,7 @@ pub fn LEscola() -> Element {
                 }
             }
             SubsecTitle { title: "Un tomb per l'Escola",
-                Gallery { folder: "lescola", captions: LESCOLA_CAPTIONS }
+                Gallery { folder: "lescola", captions: LESCOLA_CAPTIONS, showcase: true }
             }
             SubsecTitle { title: "Ubicació",
                 iframe {
