@@ -1,53 +1,142 @@
+use std::sync::Arc;
+
 use dioxus::prelude::*;
+
+use crate::data::flickr::{get_album, AlbumPhoto};
 
 // Gestos del visor: lliscar a un costat canvia de foto, lliscar avall el tanca.
 const GALLERY_SWIPE_JS: Asset = asset!("/assets/scripts/gallery-swipe.js");
-
-/// Una imatge de la galeria.
-#[derive(Clone, PartialEq)]
-pub struct GalleryImage {
-    /// Nom del fitxer sense extensió; és la clau dels peus de foto.
-    pub name: &'static str,
-    pub src: Asset,
-}
 
 /// Les imatges d'una carpeta de `GALLERY_DIRS` (vegeu `build.rs`).
 pub struct GalleryFolder {
     /// Ruta de la carpeta dins `assets/` (`lescola`, `2026/gallery`...).
     pub name: &'static str,
-    pub images: &'static [GalleryImage],
+    /// `(nom del fitxer sense extensió, recurs)`. Es manté `const` perquè
+    /// `asset!` ho és; el pas a `AlbumPhoto` (que té `String`) es fa en
+    /// execució a `gallery_photos`.
+    pub images: &'static [(&'static str, Asset)],
 }
 
 // `GALLERY_FOLDERS`, generat per `build.rs` amb un `asset!` per imatge.
 include!(concat!(env!("OUT_DIR"), "/gallery.rs"));
 
-/// Les imatges d'una carpeta, en ordre natural pel nom de fitxer (`2.webp`
-/// abans de `10.webp`). Buit si la carpeta no existeix o no té imatges.
-pub fn gallery_images(folder: &str) -> &'static [GalleryImage] {
+/// Les imatges d'una carpeta com a `AlbumPhoto`, en ordre natural pel nom de
+/// fitxer (`2.webp` abans de `10.webp`). Buit si la carpeta no existeix o no
+/// té imatges.
+///
+/// `title` és el peu de foto: el de `captions` (clau = nom del fitxer sense
+/// extensió) o buit si no n'hi ha. `thumb` i `large` són la mateixa ruta de
+/// l'`Asset`, ja formatada.
+fn gallery_photos(folder: &str, captions: &[(&str, &str)]) -> Arc<[AlbumPhoto]> {
     GALLERY_FOLDERS
         .iter()
         .find(|f| f.name == folder)
-        .map_or(&[], |f| f.images)
+        .map(|f| {
+            f.images
+                .iter()
+                .map(|(name, src)| {
+                    let src = src.to_string();
+                    AlbumPhoto {
+                        title: captions
+                            .iter()
+                            .find(|(key, _)| key == name)
+                            .map(|(_, text)| (*text).to_string())
+                            .unwrap_or_default(),
+                        thumb: src.clone(),
+                        large: src,
+                    }
+                })
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default()
+        .into()
 }
 
-/// Peu de foto d'una imatge: el de `captions` (clau = nom del fitxer sense
-/// extensió) o, si no n'hi ha, un text genèric amb el número.
-fn caption_of(image: &GalleryImage, index: usize, captions: &[(&str, &str)]) -> String {
-    captions
-        .iter()
-        .find(|(name, _)| *name == image.name)
-        .map_or_else(
-            || format!("Foto {}", index + 1),
-            |(_, text)| (*text).to_string(),
-        )
+/// Peu de foto: el `title` de la foto o, si és buit, un text genèric amb el
+/// número.
+fn caption_of(photo: &AlbumPhoto, index: usize) -> String {
+    if photo.title.trim().is_empty() {
+        format!("Foto {}", index + 1)
+    } else {
+        photo.title.clone()
+    }
 }
 
-/// Galeria d'imatges: miniatures en collage que s'amplien en un visor a
+/// Galeria d'una carpeta d'`assets/` (`GALLERY_DIRS` a `build.rs`).
+///
+/// * `folder`: ruta de la carpeta dins `assets/` (`"lescola"`).
+/// * `captions`: peus de foto `(nom del fitxer sense extensió, text)`; les
+///   que no hi són surten com a «Foto N».
+/// * `columns`, `mobile_columns`, `preview_rows`: vegeu [`GalleryView`].
+///
+/// Si la carpeta no té cap imatge no es dibuixa res.
+#[component]
+pub fn Gallery(
+    #[props(into)] folder: String,
+    #[props(default)] captions: &'static [(&'static str, &'static str)],
+    #[props(default = 3)] columns: u8,
+    #[props(default = 2)] mobile_columns: u8,
+    #[props(default = 0)] preview_rows: u8,
+) -> Element {
+    // Les `String` de cada `AlbumPhoto` es calculen un sol cop per carpeta
+    // (i només es recalculen si canvia `folder`), no a cada render.
+    let photos = use_memo(use_reactive!(|folder| gallery_photos(&folder, captions)));
+
+    rsx! {
+        GalleryView {
+            id: format!("gallery-{}", folder.replace('/', "-")),
+            photos: photos(),
+            columns,
+            mobile_columns,
+            preview_rows,
+        }
+    }
+}
+
+/// Galeria d'un àlbum de Flickr (`get_album`), amb el mateix collage i visor
+/// que [`Gallery`].
+///
+/// * `album`: identificador del `photoset` de Flickr.
+///
+/// El peu de cada foto és el seu títol de Flickr.
+/// * `columns`, `mobile_columns`, `preview_rows`: vegeu [`GalleryView`].
+///
+/// Es carrega al servidor (SSR) i es hidrata al client. Mentre es carrega o
+/// si l'àlbum és buit no es dibuixa res; si falla, un missatge d'error.
+#[component]
+pub fn FlickrGallery(
+    #[props(into)] album: String,
+    #[props(default = 3)] columns: u8,
+    #[props(default = 2)] mobile_columns: u8,
+    #[props(default = 0)] preview_rows: u8,
+) -> Element {
+    let photos = use_server_future(use_reactive!(|album| get_album(album)))?;
+    let id = format!("gallery-flickr-{album}");
+
+    let read = &*photos.read();
+    match read {
+        Some(Ok(photos)) => rsx! {
+            GalleryView {
+                id,
+                photos: photos.clone(),
+                columns,
+                mobile_columns,
+                preview_rows,
+            }
+        },
+        Some(Err(_)) => rsx! {
+            p { class: "gallery__status", "No s'han pogut carregar les fotos." }
+        },
+        None => VNode::empty(),
+    }
+}
+
+/// Galeria d'imatges (disposició compartida per [`Gallery`] i [`FlickrGallery`]): miniatures en collage que s'amplien en un visor a
 /// pantalla completa (fletxes, teclat i tancament amb `Esc` o tocant el
 /// fons). En pantalles tàctils (o amb el ratolí) també es pot lliscar a
 /// l'esquerra o a la dreta per anar a la foto següent o l'anterior, i avall
-/// per tancar-lo (`gallery-swipe.js`). Mostra totes les imatges de la carpeta `assets/{folder}/`, que
-/// `build.rs` ha de tenir a `GALLERY_DIRS`.
+/// per tancar-lo (`gallery-swipe.js`). Mostra totes les `photos` que rep,
+/// vinguin d'una carpeta local o d'un àlbum de Flickr.
 ///
 /// Les miniatures conserven la proporció natural de cada imatge i es
 /// reparteixen en columnes (estil «masonry») sense forats entre elles. La
@@ -57,9 +146,10 @@ fn caption_of(image: &GalleryImage, index: usize, captions: &[(&str, &str)]) -> 
 /// columnes de dalt a baix, de manera que el DOM i el visor segueixen
 /// l'ordre natural dels fitxers.
 ///
-/// * `folder`: ruta de la carpeta dins `assets/` (`"lescola"`).
-/// * `captions`: peus de foto `(nom del fitxer sense extensió, text)`. Fan de
-///   text alternatiu de la miniatura i surten sota la foto al visor.
+/// * `id`: `id` del `<dialog>` del visor (únic a la pàgina).
+/// * `photos`: les fotos; `thumb` es dibuixa al collage i `large` al visor.
+///   El `title` de cada foto és el seu peu: fa de text alternatiu de la
+///   miniatura i surt sota la foto al visor (si és buit, «Foto N»).
 /// * `columns` / `mobile_columns`: columnes del collage a partir de 600px
 ///   d'amplada i per sota.
 /// * `preview_rows`: si és més gran que 0, només es dibuixen les miniatures
@@ -74,14 +164,15 @@ fn caption_of(image: &GalleryImage, index: usize, captions: &[(&str, &str)]) -> 
 ///
 /// Va dins d'un element amb la classe `section`, que en fixa l'amplada.
 #[component]
-pub fn Gallery(
-    #[props(into)] folder: String,
-    #[props(default)] captions: &'static [(&'static str, &'static str)],
+pub fn GalleryView(
+    // Identificador del `<dialog>` del visor; ha de ser únic a la pàgina.
+    id: String,
+    photos: Arc<[AlbumPhoto]>,
     #[props(default = 3)] columns: u8,
     #[props(default = 2)] mobile_columns: u8,
     #[props(default = 0)] preview_rows: u8,
 ) -> Element {
-    let images = gallery_images(&folder);
+    let images = photos;
     let total = images.len();
 
     // Índex de la imatge oberta al visor (`None` = tancat).
@@ -90,7 +181,7 @@ pub fn Gallery(
     // El visor és un `<dialog>` natiu: `showModal()` s'encarrega de la
     // capa superior, de bloquejar la resta de la pàgina, de tancar amb `Esc`
     // i de tornar el focus a la miniatura en tancar-lo.
-    let dialog_id = format!("gallery-{}", folder.replace('/', "-"));
+    let dialog_id = id;
     let effect_id = dialog_id.clone();
     use_effect(move || {
         let script = if open().is_some() {
@@ -150,18 +241,11 @@ pub fn Gallery(
         }
     }
 
-    let thumbs: Vec<(usize, GalleryImage, String, String)> = images
+    let thumbs: Vec<(usize, AlbumPhoto, String, String)> = images
         .iter()
         .enumerate()
         .take(shown)
-        .map(|(i, image)| {
-            (
-                i,
-                image.clone(),
-                caption_of(image, i, captions),
-                thumb_class(i),
-            )
-        })
+        .map(|(i, image)| (i, image.clone(), caption_of(image, i), thumb_class(i)))
         .collect();
 
     rsx! {
@@ -171,7 +255,7 @@ pub fn Gallery(
             style: "--gallery-columns: {columns}; --gallery-columns-mobile: {mobile_columns}; --gallery-preview-rows: {preview_rows};",
             ul { class: list_class,
                 for (i, image, caption, class) in thumbs {
-                    li { key: "{image.src}", class,
+                    li { key: "{image.thumb}", class,
                         button {
                             class: "gallery__thumb",
                             r#type: "button",
@@ -179,10 +263,11 @@ pub fn Gallery(
                             onclick: move |_| open.set(Some(i)),
                             img {
                                 class: "gallery__image",
-                                src: "{image.src}",
+                                src: "{image.thumb}",
                                 alt: caption,
                                 loading: "lazy",
                                 decoding: "async",
+                                referrerpolicy: "no-referrer"
                             }
                         }
                     }
@@ -206,17 +291,18 @@ pub fn Gallery(
                     {
                         let i = i.min(total - 1);
                         let current = &images[i];
-                        let caption = &caption_of(current, i, captions);
+                        let caption = &caption_of(current, i);
                         rsx! {
                             // El fons tanca el visor; la foto i els botons hi van per sobre.
                             div { class: "gallery__backdrop", onclick: move |_| open.set(None) }
                             figure { class: "gallery__stage",
                                 img {
-                                    key: "{current.src}",
+                                    key: "{current.large}",
                                     class: "gallery__full",
-                                    src: "{current.src}",
+                                    src: "{current.large}",
                                     draggable: "false",
                                     alt: caption.clone(),
+                                    referrerpolicy: "no-referrer"
                                 }
                                 figcaption { class: "gallery__caption", {caption.clone()} }
                             }

@@ -7,8 +7,9 @@
 //! * `sponsors.rs`: un `asset!` per cada logo trobat a
 //!   `assets/2026/sponsors/<categoria>/*`. Cada subcarpeta és una categoria
 //!   (`platinum`, `gold`, `silver`, `bronce`, o qualsevol altra que s'hi afegeixi).
-//! * `gallery.rs`: un `asset!` per cada imatge de les carpetes de
-//!   `GALLERY_DIRS` (p. ex. `assets/lescola/*`), per al component `Gallery`.
+//! * `gallery.rs`: un `(nom, asset!(..))` per cada imatge de les carpetes de
+//!   `GALLERY_DIRS` (p. ex. `assets/lescola/*`), per al component `Gallery`,
+//!   que les converteix en `AlbumPhoto`.
 //! * `news_assets.rs`: `NEWS_ASSETS`, una llista global d'`Asset` amb tots els
 //!   fitxers (imatges, vídeos...) de `assets/news`, recorreguts de forma
 //!   recursiva. Les novetats (`content/news/*.md`) no n'esmenten mai la ruta:
@@ -28,15 +29,16 @@ use std::{
 const SPONSORS_DIR: &str = "assets/2026/sponsors";
 /// Carpetes (relatives al projecte i a la ruta dels `asset!`) que són una
 /// galeria d'imatges. Es passa a `Gallery` la ruta sense el prefix `assets/`
-/// (`lescola`, `2026/gallery`).
-const GALLERY_DIRS: &[&str] = &["assets/lescola", "assets/2026/gallery"];
+/// (`lescola`).
+const GALLERY_DIRS: &[&str] = &["assets/lescola"];
 /// Carpeta (relativa al projecte i a la ruta dels `asset!`) amb els recursos
 /// de les novetats. Es recorre de forma recursiva.
 const NEWS_ASSETS_DIR: &str = "assets/news";
 const IMAGE_EXTENSIONS: &[&str] = &["svg", "png", "jpg", "jpeg", "webp", "avif", "gif"];
 
 fn main() {
-    let manifest_dir = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
+    let manifest_dir =
+        PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let out_dir = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR"));
     let root = manifest_dir.join(SPONSORS_DIR);
 
@@ -56,13 +58,23 @@ fn main() {
             continue;
         }
 
-        writeln!(out, "    SponsorCategory {{\n        name: {category_name:?},\n        logos: &[").unwrap();
-        for file in sorted_entries(&category).into_iter().filter(|p| is_image(p)) {
+        writeln!(
+            out,
+            "    SponsorCategory {{\n        name: {category_name:?},\n        logos: &["
+        )
+        .unwrap();
+        for file in sorted_entries(&category)
+            .into_iter()
+            .filter(|p| is_image(p))
+        {
             let (Some(file_name), Some(stem)) = (
                 file.file_name().and_then(|n| n.to_str()),
                 file.file_stem().and_then(|n| n.to_str()),
             ) else {
-                println!("cargo:warning=nom de fitxer no UTF-8 ignorat: {}", file.display());
+                println!(
+                    "cargo:warning=nom de fitxer no UTF-8 ignorat: {}",
+                    file.display()
+                );
                 continue;
             };
             let asset_path = format!("/{SPONSORS_DIR}/{category_name}/{file_name}");
@@ -107,7 +119,12 @@ fn generate_news_assets(manifest_dir: &Path, out_dir: &Path) {
             .map(|c| c.as_os_str().to_string_lossy().into_owned())
             .collect::<Vec<_>>()
             .join("/");
-        writeln!(out, "    // {index}\n    asset!({:?}),", format!("/{relative}")).unwrap();
+        writeln!(
+            out,
+            "    // {index}\n    asset!({:?}),",
+            format!("/{relative}")
+        )
+        .unwrap();
     }
     out.push_str("];\n");
     fs::write(out_dir.join("news_assets.rs"), out).expect("write news_assets.rs");
@@ -146,21 +163,27 @@ fn generate_galleries(manifest_dir: &Path, out_dir: &Path) {
             .collect();
         files.sort_by(|a, b| natural_cmp(&file_name_of(a), &file_name_of(b)));
 
-        writeln!(out, "    GalleryFolder {{\n        name: {folder_name:?},\n        images: &[").unwrap();
+        writeln!(
+            out,
+            "    GalleryFolder {{\n        name: {folder_name:?},\n        images: &["
+        )
+        .unwrap();
         for file in files {
             let (Some(file_name), Some(stem)) = (
                 file.file_name().and_then(|n| n.to_str()),
                 file.file_stem().and_then(|n| n.to_str()),
             ) else {
-                println!("cargo:warning=nom de fitxer no UTF-8 ignorat: {}", file.display());
+                println!(
+                    "cargo:warning=nom de fitxer no UTF-8 ignorat: {}",
+                    file.display()
+                );
                 continue;
             };
             let asset_path = format!("/{dir}/{file_name}");
-            writeln!(
-                out,
-                "            GalleryImage {{ name: {stem:?}, src: asset!({asset_path:?}) }},"
-            )
-            .unwrap();
+            // Tupla `(nom, Asset)`: `asset!` és `const`, però `AlbumPhoto` té
+            // `String` i no pot viure en un `const`. `gallery_photos` (al
+            // component) fa la conversió en execució.
+            writeln!(out, "            ({stem:?}, asset!({asset_path:?})),").unwrap();
         }
         out.push_str("        ],\n    },\n");
     }
@@ -241,5 +264,9 @@ fn display_name(stem: &str) -> String {
         _ => stem,
     };
     let name = unprefixed.replace(['-', '_'], " ");
-    if name.trim().is_empty() { stem.to_string() } else { name }
+    if name.trim().is_empty() {
+        stem.to_string()
+    } else {
+        name
+    }
 }

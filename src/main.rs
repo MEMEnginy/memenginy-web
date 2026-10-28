@@ -24,7 +24,7 @@ use jiff::{
 use views::*;
 
 use crate::components::back_link::{back_param, use_track_previous_route};
-use crate::components::gallery::Gallery;
+use crate::components::gallery::FlickrGallery;
 use crate::components::link_button::LinkButton;
 use crate::components::news_post::PostGrid;
 use crate::components::seo::{
@@ -233,9 +233,8 @@ fn Home() -> Element {
             SubsecTitle { title: "Galeria",
                 // Només les primeres files, la darrera esvaïda; el visor
                 // funciona igual que a la galeria completa.
-                Gallery {
-                    folder: GALLERY_FOLDER,
-                    captions: GALLERY_CAPTIONS,
+                FlickrGallery {
+                    album: FLICKR_ALBUM,
                     preview_rows: 2,
                 }
                 div { class: "gallery-more",
