@@ -3,12 +3,12 @@
 $navbar-padding: 0.25rem;
 $navbar-radius: 0.5rem;
 $item-radius: $navbar-radius - $navbar-padding;
+$btn-radius: 16px;
 $content-offset: 0.5rem;
 $nav-breakpoint: 64rem; // see "Mobile" section below
 
 @mixin highlight {
   background-color: color-mix(in srgb, $lila-electric, transparent 90%);
-  border-radius: 16px;
   color: $lila-pissarra;
 }
 
@@ -65,6 +65,10 @@ $nav-breakpoint: 64rem; // see "Mobile" section below
 .dx-navbar-item {
   @include nav-control;
   padding: 8px 12px;
+}
+
+.dx-navbar-item {
+  border-radius: $btn-radius;
 }
 
 .dx-navbar-trigger,
