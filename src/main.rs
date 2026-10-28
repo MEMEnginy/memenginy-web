@@ -212,7 +212,7 @@ fn Home() -> Element {
             // `#formulari` en carregar la pàgina d'empreses.
             cta2: Cta {
                 label: "Ets empresa? Prem aquí!",
-                to: NavigationTarget::External("/empreses#formulari".into()),
+                to: Route::Empreses {}.into(),
             },
             // Sits between the title and the button.
             Countdown { target: &EVENT_START }
