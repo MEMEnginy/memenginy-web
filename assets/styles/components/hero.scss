@@ -6,9 +6,11 @@
   overflow: hidden;
   color: #fff;
 
-  // Full-bleed: break out of any centered/padded parent container
-  width: 100vw;
-  margin-inline: calc(50% - 50vw);
+  // Full-bleed: the hero is rendered directly inside `.app-layout__main`, a
+  // plain full-width block, so `100%` already spans the whole page. Don't use
+  // `100vw` here: it includes the vertical scrollbar's width, which made the
+  // page a few pixels wider than the viewport (horizontal scroll) on desktop.
+  width: 100%;
 
   // Fill the whole screen; the navbar floats on top of the hero
   height: var(--viewport-height);
