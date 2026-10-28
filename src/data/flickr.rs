@@ -26,10 +26,7 @@ pub async fn get_album(id: String) -> Result<Arc<[AlbumPhoto]>, ServerFnError> {
 mod server {
     use std::{
         env::{self, VarError},
-        error::Error,
-        fmt::Display,
         sync::{Arc, LazyLock},
-        time::{Duration, Instant},
     };
 
     use reqwest::Client;
@@ -52,7 +49,6 @@ mod server {
 
     #[derive(Deserialize)]
     struct Photo {
-        id: String,
         title: String,
         url_t: String,
         url_m: Option<String>,
