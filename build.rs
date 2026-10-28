@@ -7,9 +7,12 @@
 //! * `sponsors.rs`: un `asset!` per cada logo trobat a
 //!   `assets/2026/sponsors/<categoria>/*`. Cada subcarpeta és una categoria
 //!   (`platinum`, `gold`, `silver`, `bronce`, o qualsevol altra que s'hi afegeixi).
-//! * `gallery.rs`: un `(nom, asset!(..))` per cada imatge de les carpetes de
-//!   `GALLERY_DIRS` (p. ex. `assets/lescola/*`), per al component `Gallery`,
-//!   que les converteix en `AlbumPhoto`.
+//! * `gallery.rs`: un `(nom, asset!(..), amplada, alçada)` per cada imatge de
+//!   les carpetes de `GALLERY_DIRS` (p. ex. `assets/lescola/*`), per al
+//!   component `Gallery`, que les converteix en `AlbumPhoto`. La mida en
+//!   píxels es llegeix de la capçalera del fitxer (vegeu `image_size`) perquè
+//!   el collage sàpiga si cada foto és horitzontal, vertical o panoràmica
+//!   sense haver-la de carregar.
 //! * `news_assets.rs`: `NEWS_ASSETS`, una llista global d'`Asset` amb tots els
 //!   fitxers (imatges, vídeos...) de `assets/news`, recorreguts de forma
 //!   recursiva. Les novetats (`content/news/*.md`) no n'esmenten mai la ruta:
@@ -146,7 +149,9 @@ fn collect_files(dir: &Path, files: &mut Vec<PathBuf>) {
 /// Escriu `$OUT_DIR/gallery.rs`: una `GalleryFolder` per carpeta de
 /// `GALLERY_DIRS`, amb les imatges en ordre natural (`2.jpg` abans de
 /// `10.jpg`). El nom de cada imatge és el del fitxer sense extensió, i és la
-/// clau per posar-hi peus de foto des de la vista.
+/// clau per posar-hi peus de foto des de la vista. Cada imatge porta també la
+/// seva mida en píxels (`0, 0` si no s'ha pogut llegir: el collage la tracta
+/// aleshores com una foto horitzontal normal).
 fn generate_galleries(manifest_dir: &Path, out_dir: &Path) {
     let mut out = String::from("// @generated per build.rs; no editar.\n\n");
     out.push_str("pub const GALLERY_FOLDERS: &[GalleryFolder] = &[\n");
@@ -180,16 +185,77 @@ fn generate_galleries(manifest_dir: &Path, out_dir: &Path) {
                 continue;
             };
             let asset_path = format!("/{dir}/{file_name}");
-            // Tupla `(nom, Asset)`: `asset!` és `const`, però `AlbumPhoto` té
-            // `String` i no pot viure en un `const`. `gallery_photos` (al
-            // component) fa la conversió en execució.
-            writeln!(out, "            ({stem:?}, asset!({asset_path:?})),").unwrap();
+            let (width, height) = image_size(&file).unwrap_or_else(|| {
+                println!(
+                    "cargo:warning=no s'ha pogut llegir la mida de {}",
+                    file.display()
+                );
+                (0, 0)
+            });
+            // Tupla `(nom, Asset, amplada, alçada)`: `asset!` és `const`, però
+            // `AlbumPhoto` té `String` i no pot viure en un `const`.
+            // `gallery_photos` (al component) fa la conversió en execució.
+            writeln!(
+                out,
+                "            ({stem:?}, asset!({asset_path:?}), {width}, {height}),"
+            )
+            .unwrap();
         }
         out.push_str("        ],\n    },\n");
     }
 
     out.push_str("];\n");
     fs::write(out_dir.join("gallery.rs"), out).expect("write gallery.rs");
+}
+
+/// Mida en píxels `(amplada, alçada)` d'una imatge, llegida només de la
+/// capçalera. Admet WebP (`VP8 `, `VP8L` i `VP8X`), PNG, JPEG i GIF; `None` per
+/// a qualsevol altre format (SVG inclòs) o un fitxer malmès.
+fn image_size(path: &Path) -> Option<(u32, u32)> {
+    let b = fs::read(path).ok()?;
+    let le16 =
+        |i: usize| -> Option<u32> { Some(u32::from(*b.get(i)?) | u32::from(*b.get(i + 1)?) << 8) };
+    let be16 =
+        |i: usize| -> Option<u32> { Some(u32::from(*b.get(i)?) << 8 | u32::from(*b.get(i + 1)?)) };
+    let be32 = |i: usize| -> Option<u32> { Some(be16(i)? << 16 | be16(i + 2)?) };
+    let le24 = |i: usize| -> Option<u32> { Some(le16(i)? | u32::from(*b.get(i + 2)?) << 16) };
+
+    let size = if b.starts_with(b"RIFF") && b.get(8..12) == Some(b"WEBP") {
+        match b.get(12..16)? {
+            // Amb pèrdua: dues mides de 14 bits darrere del codi d'inici.
+            b"VP8 " => (le16(26)? & 0x3fff, le16(28)? & 0x3fff),
+            // Sense pèrdua: mides de 14 bits (menys 1) empaquetades en 28 bits.
+            b"VP8L" => {
+                let bits = le16(21)? | le16(23)? << 16;
+                ((bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1)
+            }
+            // Format estès (animació, canal alfa...): mides de 24 bits (menys 1).
+            b"VP8X" => (le24(24)? + 1, le24(27)? + 1),
+            _ => return None,
+        }
+    } else if b.starts_with(b"\x89PNG\r\n\x1a\n") {
+        (be32(16)?, be32(20)?)
+    } else if b.starts_with(b"GIF8") {
+        (le16(6)?, le16(8)?)
+    } else if b.starts_with(&[0xff, 0xd8]) {
+        // JPEG: es salten els segments fins al primer «start of frame».
+        let mut i = 2;
+        loop {
+            while *b.get(i)? == 0xff {
+                i += 1;
+            }
+            let marker = *b.get(i)?;
+            let is_frame = (0xc0..=0xcf).contains(&marker) && ![0xc4, 0xc8, 0xcc].contains(&marker);
+            if is_frame {
+                break (be16(i + 6)?, be16(i + 4)?);
+            }
+            i += 1 + be16(i + 1)? as usize;
+        }
+    } else {
+        return None;
+    };
+
+    (size.0 > 0 && size.1 > 0).then_some(size)
 }
 
 fn file_name_of(path: &Path) -> String {

@@ -99,6 +99,17 @@ $grid-gap-wide: 1.5rem;
   }
 }
 
+// Columna ampla d'una `.section` (`$page-width-wide` en lloc de
+// `$page-width`), sense separació extra sota el títol i amb aire al final de
+// la pàgina: Novetats i la galeria completa. S'inclou en un selector doble
+// (`.section.nom`) perquè guanyi a `.section` sigui quin sigui l'ordre dels
+// fulls d'estils.
+@mixin wide-section {
+  --title-gap: 0;
+  max-width: $page-width-wide;
+  padding-bottom: 5rem;
+}
+
 // Llista de cel·les centrades amb un nombre fix de columnes. `$gap` i `$cols`
 // són expressions CSS (p. ex. `var(--gallery-gap)`): el component les posa amb
 // `style` i el full tria quantes columnes toquen segons l'amplada.

@@ -17,14 +17,17 @@ pub fn Galeria(from: Option<String>) -> Element {
             title: "Galeria de fotos de la MEMEnginy 2026 – MEMEnginy",
             description: "Fotos de l'edició 2026 de la MEMEnginy: estands d'empreses, entrevistes 1 a 1, ponències i ambient a l'Escola d'Enginyeria de la UAB.",
         }
-        section { class: "section",
+        // Mateixa columna ampla i mateix espaiat que Novetats (`wide-section`,
+        // vegeu `gallery.scss`); per això la galeria va sota el títol i no a
+        // dins.
+        section { class: "section gallery-page",
             Title {
                 title: "Galeria",
                 before: rsx! {
                     BackLink { fallback: Route::Home {}, from }
                 },
-                FlickrGallery { album: FLICKR_ALBUM }
             }
+            FlickrGallery { album: FLICKR_ALBUM }
         }
     }
 }

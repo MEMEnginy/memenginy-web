@@ -12,19 +12,14 @@ $tablet-breakpoint: 960px;
 // `main.scss`; la capçalera, del component `Title`). Aquí només hi ha el que
 // les diferencia. El doble selector guanya a `.section` sigui quin sigui
 // l'ordre dels fulls d'estils.
-.section.news-post,
-.section.news-list {
-  padding-bottom: 5rem;
-}
-
 .section.news-post {
   --title-gap: 1.25rem;
   --title-line-height: 1.15;
+  padding-bottom: 5rem;
 }
 
 .section.news-list {
-  --title-gap: 0;
-  max-width: $page-width-wide;
+  @include wide-section;
 }
 
 .news-post {

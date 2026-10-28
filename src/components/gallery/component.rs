@@ -6,15 +6,28 @@ use crate::data::flickr::{get_album, AlbumPhoto};
 
 // Gestos del visor: lliscar a un costat canvia de foto, lliscar avall el tanca.
 const GALLERY_SWIPE_JS: Asset = asset!("/assets/scripts/gallery-swipe.js");
+// Fa aparèixer les miniatures amb el mateix fos en cascada que els logos dels
+// patrocinadors, un cop la imatge s'ha carregat (`sponsor-reveal.js`).
+const GALLERY_REVEAL_JS: Asset = asset!("/assets/scripts/sponsor-reveal.js");
+
+/// Columnes del collage a cada amplada del contenidor (de més estret a més
+/// ample). Han de coincidir amb els punts de tall de `gallery.scss`
+/// (`$collage-cols-*`).
+const LAYOUT_COLS: [usize; 3] = [2, 4, 6];
+/// El màxim de `LAYOUT_COLS`: cap fila de cel·les té més miniatures.
+const MAX_COLS: usize = LAYOUT_COLS[2];
+/// De cada tants fotos horitzontals, una és destacada (2×2).
+const FEATURE_EVERY: usize = 7;
 
 /// Les imatges d'una carpeta de `GALLERY_DIRS` (vegeu `build.rs`).
 pub struct GalleryFolder {
     /// Ruta de la carpeta dins `assets/` (`lescola`, `2026/gallery`...).
     pub name: &'static str,
-    /// `(nom del fitxer sense extensió, recurs)`. Es manté `const` perquè
-    /// `asset!` ho és; el pas a `AlbumPhoto` (que té `String`) es fa en
-    /// execució a `gallery_photos`.
-    pub images: &'static [(&'static str, Asset)],
+    /// `(nom del fitxer sense extensió, recurs, amplada, alçada)`; la mida és
+    /// en píxels i `0, 0` si `build.rs` no ha pogut llegir-la. Es manté
+    /// `const` perquè `asset!` ho és; el pas a `AlbumPhoto` (que té `String`)
+    /// es fa en execució a `gallery_photos`.
+    pub images: &'static [(&'static str, Asset, u32, u32)],
 }
 
 // `GALLERY_FOLDERS`, generat per `build.rs` amb un `asset!` per imatge.
@@ -34,7 +47,7 @@ fn gallery_photos(folder: &str, captions: &[(&str, &str)]) -> Arc<[AlbumPhoto]> 
         .map(|f| {
             f.images
                 .iter()
-                .map(|(name, src)| {
+                .map(|(name, src, width, height)| {
                     let src = src.to_string();
                     AlbumPhoto {
                         title: captions
@@ -44,6 +57,8 @@ fn gallery_photos(folder: &str, captions: &[(&str, &str)]) -> Arc<[AlbumPhoto]> 
                             .unwrap_or_default(),
                         thumb: src.clone(),
                         large: src,
+                        width: *width,
+                        height: *height,
                     }
                 })
                 .collect::<Vec<_>>()
@@ -62,20 +77,81 @@ fn caption_of(photo: &AlbumPhoto, index: usize) -> String {
     }
 }
 
+/// Forma d'una miniatura al collage, en cel·les de la graella base (cada
+/// cel·la és 3:2, com la majoria de fotos).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Tile {
+    /// 1×1: la foto horitzontal corrent.
+    Single,
+    /// 2×2, a l'esquerra del collage.
+    Feature,
+    /// 2×2, a la dreta del collage.
+    FeatureEnd,
+    /// 1×2: foto vertical.
+    Tall,
+    /// 2×1: foto panoràmica.
+    Wide,
+}
+
+impl Tile {
+    /// La forma que li toca a la foto `index` de `total`: la dicta la seva
+    /// proporció (una vertical s'hi estira, una panoràmica s'hi allarga) i,
+    /// per a les horitzontals, una de cada `FEATURE_EVERY` surt gran,
+    /// alternant costat, llevat de les últimes d'una fila plena (`MAX_COLS`),
+    /// perquè una foto gran al final deixaria forats a l'última fila.
+    /// Sense mida coneguda es tracta com una horitzontal 3:2.
+    fn of(index: usize, total: usize, photo: &AlbumPhoto) -> Self {
+        let ratio = if photo.width > 0 && photo.height > 0 {
+            photo.width as f32 / photo.height as f32
+        } else {
+            1.5
+        };
+        if ratio < 0.9 {
+            Tile::Tall
+        } else if ratio > 2.0 {
+            Tile::Wide
+        } else if index % FEATURE_EVERY != 0 || index + MAX_COLS >= total {
+            Tile::Single
+        } else if (index / FEATURE_EVERY) % 2 == 0 {
+            Tile::Feature
+        } else {
+            Tile::FeatureEnd
+        }
+    }
+
+    /// Cel·les que ocupa.
+    fn cells(self) -> usize {
+        match self {
+            Tile::Single => 1,
+            Tile::Tall | Tile::Wide => 2,
+            Tile::Feature | Tile::FeatureEnd => 4,
+        }
+    }
+
+    /// Classe CSS del `<li>`.
+    fn class(self) -> &'static str {
+        match self {
+            Tile::Single => "gallery__item",
+            Tile::Feature => "gallery__item gallery__item--feature",
+            Tile::FeatureEnd => "gallery__item gallery__item--feature-end",
+            Tile::Tall => "gallery__item gallery__item--tall",
+            Tile::Wide => "gallery__item gallery__item--wide",
+        }
+    }
+}
+
 /// Galeria d'una carpeta d'`assets/` (`GALLERY_DIRS` a `build.rs`).
 ///
 /// * `folder`: ruta de la carpeta dins `assets/` (`"lescola"`).
 /// * `captions`: peus de foto `(nom del fitxer sense extensió, text)`; les
 ///   que no hi són surten com a «Foto N».
-/// * `columns`, `mobile_columns`, `preview_rows`: vegeu [`GalleryView`].
+/// * `preview_rows`: vegeu [`GalleryView`].
 ///
 /// Si la carpeta no té cap imatge no es dibuixa res.
 #[component]
 pub fn Gallery(
     #[props(into)] folder: String,
     #[props(default)] captions: &'static [(&'static str, &'static str)],
-    #[props(default = 3)] columns: u8,
-    #[props(default = 2)] mobile_columns: u8,
     #[props(default = 0)] preview_rows: u8,
 ) -> Element {
     // Les `String` de cada `AlbumPhoto` es calculen un sol cop per carpeta
@@ -86,8 +162,6 @@ pub fn Gallery(
         GalleryView {
             id: format!("gallery-{}", folder.replace('/', "-")),
             photos: photos(),
-            columns,
-            mobile_columns,
             preview_rows,
         }
     }
@@ -99,15 +173,13 @@ pub fn Gallery(
 /// * `album`: identificador del `photoset` de Flickr.
 ///
 /// El peu de cada foto és el seu títol de Flickr.
-/// * `columns`, `mobile_columns`, `preview_rows`: vegeu [`GalleryView`].
+/// * `preview_rows`: vegeu [`GalleryView`].
 ///
 /// Es carrega al servidor (SSR) i es hidrata al client. Mentre es carrega o
 /// si l'àlbum és buit no es dibuixa res; si falla, un missatge d'error.
 #[component]
 pub fn FlickrGallery(
     #[props(into)] album: String,
-    #[props(default = 3)] columns: u8,
-    #[props(default = 2)] mobile_columns: u8,
     #[props(default = 0)] preview_rows: u8,
 ) -> Element {
     let photos = use_server_future(use_reactive!(|album| get_album(album)))?;
@@ -119,8 +191,6 @@ pub fn FlickrGallery(
             GalleryView {
                 id,
                 photos: photos.clone(),
-                columns,
-                mobile_columns,
                 preview_rows,
             }
         },
@@ -138,27 +208,35 @@ pub fn FlickrGallery(
 /// per tancar-lo (`gallery-swipe.js`). Mostra totes les `photos` que rep,
 /// vinguin d'una carpeta local o d'un àlbum de Flickr.
 ///
-/// Les miniatures conserven la proporció natural de cada imatge i es
-/// reparteixen en columnes (estil «masonry») sense forats entre elles. La
-/// proporció no es coneix ni es calcula enlloc: el navegador la treu de la
-/// pròpia imatge (`aspect-ratio: auto`), i mentre es descarrega s'hi reserva
-/// un espai provisional (vegeu `gallery.scss`). Les imatges van omplint les
-/// columnes de dalt a baix, de manera que el DOM i el visor segueixen
-/// l'ordre natural dels fitxers.
+/// El collage és una graella densa (`grid-auto-flow: dense`) de cel·les 3:2
+/// on cada foto ocupa una o diverses cel·les segons la seva forma (vegeu
+/// [`Tile`]): les horitzontals, 1×1 i de tant en tant 2×2 (alternant
+/// esquerra i dreta); les verticals, 1×2; les panoràmiques, 2×1. La forma
+/// surt de `width` i `height` de cada foto, que ja són a les dades, així que
+/// el collage no es mou mentre les imatges es carreguen. Les fotos omplen la
+/// seva cel·la (`object-fit: cover`) i la graella no deixa forats entre
+/// elles: les cel·les petites s'enfilen per sota de les grans, de manera que
+/// l'ordre visual segueix l'ordre dels fitxers només de forma aproximada (el
+/// DOM i el visor, exactament).
+///
+/// El nombre de columnes (2, 4 o 6) i l'alçada de les cel·les depenen de
+/// l'amplada del contenidor (no de la finestra), així que el mateix collage
+/// s'adapta tant a una columna de 820px com a una de 1200px (vegeu
+/// `gallery.scss`). Les miniatures es carreguen en diferit i apareixen amb un
+/// fos un cop carregades (`sponsor-reveal.js`).
 ///
 /// * `id`: `id` del `<dialog>` del visor (únic a la pàgina).
 /// * `photos`: les fotos; `thumb` es dibuixa al collage i `large` al visor.
 ///   El `title` de cada foto és el seu peu: fa de text alternatiu de la
 ///   miniatura i surt sota la foto al visor (si és buit, «Foto N»).
-/// * `columns` / `mobile_columns`: columnes del collage a partir de 600px
-///   d'amplada i per sota.
-/// * `preview_rows`: si és més gran que 0, només es dibuixen les miniatures
-///   de les primeres `preview_rows` «files» (`preview_rows * columns`
-///   imatges), més una fila addicional que es va esvaint cap avall per
-///   convidar a veure'n més. Com que les alçades varien, l'esvaïment
-///   s'aplica a l'últim tram de tot el collage, no imatge per imatge. El visor continua sent
-///   ple: s'hi poden recórrer totes les imatges de la carpeta. `0` (per
-///   defecte) mostra la galeria sencera.
+/// * `preview_rows`: si és més gran que 0, el collage es limita a
+///   `preview_rows` files de cel·les més una d'addicional que s'esvaeix cap
+///   avall per convidar a veure'n més. Com que les fotos grans en ocupen
+///   diverses, el nombre de miniatures visibles varia amb l'amplada. Només es
+///   dibuixen les miniatures que hi poden cabre; el visor continua sent ple:
+///   s'hi poden recórrer totes les imatges. L'esvaïment només es posa a les
+///   amplades en què hi ha més fotos de les que caben. `0` (per defecte)
+///   mostra la galeria sencera.
 ///
 /// Si la carpeta no té cap imatge no es dibuixa res.
 ///
@@ -168,8 +246,6 @@ pub fn GalleryView(
     // Identificador del `<dialog>` del visor; ha de ser únic a la pàgina.
     id: String,
     photos: Arc<[AlbumPhoto]>,
-    #[props(default = 3)] columns: u8,
-    #[props(default = 2)] mobile_columns: u8,
     #[props(default = 0)] preview_rows: u8,
 ) -> Element {
     let images = photos;
@@ -205,69 +281,70 @@ pub fn GalleryView(
         return VNode::empty();
     }
 
-    let columns = columns.max(1);
-    let mobile_columns = mobile_columns.max(1);
-
-    // Mode previsualització: es dibuixen `rows + 1` files (l'última, esvaïda)
-    // i, com que el nombre de columnes canvia amb l'amplada, cada miniatura
-    // porta classes que diuen en quina de les dues disposicions s'amaga, i la
-    // llista en quines s'ha d'esvair per sota (només si hi ha més imatges de
-    // les que es veuen sense esvaïment).
+    // Forma de cada miniatura. En mode previsualització només es dibuixen les
+    // que hi poden cabre (com a molt una per cel·la de les `rows + 1` files, a
+    // l'amplada que en té més), i la llista porta, per a cada nombre de
+    // columnes en què no hi caben totes, una classe que n'esvaeix el final.
     let preview_rows = usize::from(preview_rows);
-    let (wide, narrow) = (usize::from(columns), usize::from(mobile_columns));
+    let tiles: Vec<(usize, Tile)> = images
+        .iter()
+        .enumerate()
+        .map(|(i, image)| (i, Tile::of(i, total, image)))
+        .collect();
     let shown = if preview_rows == 0 {
         total
     } else {
-        ((preview_rows + 1) * wide.max(narrow)).min(total)
-    };
-    let thumb_class = |i: usize| -> String {
-        let mut class = String::from("gallery__item");
-        if preview_rows > 0 {
-            for (layout, cols) in [("wide", wide), ("narrow", narrow)] {
-                let visible = (preview_rows + 1) * cols;
-                if i >= visible {
-                    class.push_str(&format!(" gallery__item--hidden-{layout}"));
-                }
-            }
-        }
-        class
+        ((preview_rows + 1) * MAX_COLS).min(total)
     };
     let mut list_class = String::from("gallery__list");
     if preview_rows > 0 {
-        for (layout, cols) in [("wide", wide), ("narrow", narrow)] {
-            if total > preview_rows * cols {
-                list_class.push_str(&format!(" gallery__list--fade-{layout}"));
+        list_class.push_str(" gallery__list--preview");
+        let cells: usize = tiles.iter().map(|(_, tile)| tile.cells()).sum();
+        for cols in LAYOUT_COLS {
+            if cells > (preview_rows + 1) * cols {
+                list_class.push_str(&format!(" gallery__list--fade-{cols}"));
             }
         }
     }
 
-    let thumbs: Vec<(usize, AlbumPhoto, String, String)> = images
-        .iter()
-        .enumerate()
+    let thumbs: Vec<(usize, AlbumPhoto, String, &'static str)> = tiles
+        .into_iter()
         .take(shown)
-        .map(|(i, image)| (i, image.clone(), caption_of(image, i), thumb_class(i)))
+        .map(|(i, tile)| {
+            (
+                i,
+                images[i].clone(),
+                caption_of(&images[i], i),
+                tile.class(),
+            )
+        })
         .collect();
 
     rsx! {
         document::Script { src: GALLERY_SWIPE_JS, defer: true }
+        document::Script { src: GALLERY_REVEAL_JS, defer: true }
         div {
             class: "gallery",
-            style: "--gallery-columns: {columns}; --gallery-columns-mobile: {mobile_columns}; --gallery-preview-rows: {preview_rows};",
-            ul { class: list_class,
-                for (i, image, caption, class) in thumbs {
-                    li { key: "{image.thumb}", class,
-                        button {
-                            class: "gallery__thumb",
-                            r#type: "button",
-                            "aria-haspopup": "dialog",
-                            onclick: move |_| open.set(Some(i)),
-                            img {
-                                class: "gallery__image",
-                                src: "{image.thumb}",
-                                alt: caption,
-                                loading: "lazy",
-                                decoding: "async",
-                                referrerpolicy: "no-referrer"
+            style: "--gallery-preview-rows: {preview_rows};",
+            // Contenidor de mida: el collage tria columnes i alçada de fila
+            // segons la seva amplada.
+            div { class: "gallery__collage",
+                ul { class: list_class,
+                    for (i, image, caption, class) in thumbs {
+                        li { key: "{image.thumb}", class,
+                            button {
+                                class: "gallery__thumb",
+                                r#type: "button",
+                                "aria-haspopup": "dialog",
+                                onclick: move |_| open.set(Some(i)),
+                                img {
+                                    class: "gallery__image",
+                                    src: "{image.thumb}",
+                                    alt: caption,
+                                    loading: "lazy",
+                                    decoding: "async",
+                                    referrerpolicy: "no-referrer"
+                                }
                             }
                         }
                     }

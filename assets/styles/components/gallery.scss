@@ -4,20 +4,31 @@
 // (`$radius`, `$border`, `$shadow-lift`). L'únic element propi és
 // l'anell amb el degradat de marca (el dels títols) en passar-hi per sobre.
 //
-// Les variables `--gallery-columns*` i `--gallery-preview-rows` les posa el
-// component amb `style`; aquí només es tria quantes columnes toquen segons
-// l'amplada de la finestra.
+// Collage: graella CSS densa (`grid-auto-flow: dense`) de cel·les 3:2 on cada
+// miniatura n'ocupa una o diverses segons la forma de la foto (vegeu `Tile` a
+// `component.rs`): normal 1×1, destacada 2×2, vertical 1×2, panoràmica 2×1.
+// Les fotos omplen la seva cel·la (`object-fit: cover`), així que el collage
+// és estable abans que es carreguin (cal per a `loading="lazy"`) i no deixa
+// forats: les cel·les petites s'enfilen per sota de les grans.
 //
-// Collage: columnes CSS (`column-count`) amb cada miniatura a la seva
-// proporció natural. Cap proporció es calcula ni s'emmagatzema: `<img>` fa
-// `aspect-ratio: auto <provisional>`, de manera que, un cop carregada,
-// el navegador usa la proporció real de la imatge i, abans, reserva un espai
-// provisional perquè `loading="lazy"` continuï funcionant (una imatge sense
-// carregar i sense alçada les carregaria totes alhora).
+// Les columnes (2, 4 o 6) les tria l'amplada del CONTENIDOR del collage
+// (`.gallery__collage`, `container-type: inline-size`) i no la de la finestra,
+// perquè el mateix collage s'adapti a la columna de 820px de la pàgina d'inici
+// i a la de 1200px de la galeria. L'alçada d'una cel·la en surt (2/3 de la
+// seva amplada, `cqw`). Els punts de tall han de coincidir amb `LAYOUT_COLS`
+// de `component.rs`.
+//
+// L'espai entre miniatures (`--gallery-gap`) sí que depèn de la finestra,
+// com a la resta de graelles (`$grid-gap` / `$grid-gap-wide`).
+//
+// `--gallery-preview-rows` el posa el component amb `style`.
 
 $gallery-ring: 3px;
-// Proporció que s'hi reserva mentre la imatge encara no s'ha carregat.
-$gallery-placeholder-ratio: #{3} / #{2};
+// Amplada del contenidor a partir de la qual hi ha 4 i 6 columnes.
+$collage-cols-4: 34rem;
+$collage-cols-6: 62rem;
+// Alçada d'una cel·la quan el navegador no coneix `cqw`.
+$cell-fallback: 8rem;
 $lightbox-bg: rgba($fosc, 0.94);
 $control-size: 2.75rem;
 
@@ -61,79 +72,110 @@ body:has(.gallery__lightbox[open]) {
   overflow: hidden;
 }
 
+// Esvaïment de l'última fila d'una previsualització (`preview_rows`): una
+// sola màscara sobre l'últim tram de la llista (la
+// `--gallery-preview-rows + 1`-èsima part), sense dependre del color del
+// fons. La llista es fa una mica més ampla (farciment i marge negatiu que es
+// compensen) perquè el retall de la previsualització no talli l'ombra de les
+// miniatures de les vores en passar-hi per sobre.
+$rows: var(--gallery-preview-rows);
+$fade-mask: linear-gradient(
+  to bottom,
+  #000 calc(100% * #{$rows} / (#{$rows} + 1)),
+  rgba(#000, 0.55) calc(100% - 55% / (#{$rows} + 1)),
+  transparent 100%
+);
+
+@mixin fade-list {
+  -webkit-mask-image: $fade-mask;
+  mask-image: $fade-mask;
+}
+
 .gallery {
-  --gallery-cols: var(--gallery-columns-mobile);
   --gallery-gap: #{$grid-gap};
 
   @media (min-width: $bp-mobile) {
-    --gallery-cols: var(--gallery-columns);
-    --gallery-gap: #{$grid-gap-wide};
+    --gallery-gap: calc(2 * #{$grid-gap-wide} / 3);
   }
 
-  // ── Miniatures ────────────────────────────────────────────
+  // ── Collage ───────────────────────────────────────────────
+
+  // Contenidor de mida: `cqw` i les `@container` de sota en prenen l'amplada.
+  &__collage {
+    container: gallery / inline-size;
+  }
 
   &__list {
-    column-count: var(--gallery-cols);
-    column-gap: var(--gallery-gap);
-    // L'últim element de cada columna porta el seu marge inferior: es treu
-    // d'aquí perquè no sobri un espai sota el collage.
-    margin: 0 0 calc(-1 * var(--gallery-gap));
+    --gallery-cols: 2;
+
+    display: grid;
+    grid-template-columns: repeat(var(--gallery-cols), minmax(0, 1fr));
+    grid-auto-flow: dense;
+    grid-auto-rows: $cell-fallback;
+    gap: var(--gallery-gap);
+    margin: 0;
     padding: 0;
     list-style: none;
+
+    // Cel·la 3:2: l'alçada és 2/3 de l'amplada d'una columna.
+    @supports (width: 1cqw) {
+      --gallery-cell: calc(
+        (100cqw - (var(--gallery-cols) - 1) * var(--gallery-gap)) /
+          var(--gallery-cols) * 2 / 3
+      );
+
+      grid-auto-rows: var(--gallery-cell);
+    }
   }
 
   &__item {
-    // Una miniatura mai es parteix entre dues columnes.
-    -webkit-column-break-inside: avoid;
-    page-break-inside: avoid;
-    break-inside: avoid;
-    margin: 0 0 var(--gallery-gap);
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+
+    // Destacada: 2×2, a l'esquerra o a la dreta (l'última columna menys una:
+    // amb dues columnes tampoc no sobresurt).
+    &--feature {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    &--feature-end {
+      grid-column: -3 / span 2;
+      grid-row: span 2;
+    }
+
+    &--tall {
+      grid-row: span 2;
+    }
+
+    &--wide {
+      grid-column: span 2;
+    }
   }
 
   // ── Previsualització (`preview_rows`) ─────────────────────
   //
-  // Les miniatures que sobren en una de les dues disposicions s'amaguen. Les
-  // columnes s'equilibren, així que totes acaben més o menys a la mateixa
-  // alçada: l'esvaïment és una sola màscara sobre l'últim tram de la llista
-  // (la `--gallery-preview-rows + 1`-èsima part), sense dependre del color del
-  // fons. La llista es fa una mica més ampla (farciment i marge negatiu que
-  // es compensen) perquè la màscara no retalli l'ombra de les miniatures de
-  // les vores en passar-hi per sobre.
+  // El collage es retalla a `preview_rows` files de cel·les més una
+  // d'addicional, que és la que s'esvaeix (`--fade-*`, vegeu més avall). Les
+  // miniatures de sota queden fora de l'àrea visible, així que el navegador
+  // no n'inicia la càrrega en diferit.
 
-  $rows: var(--gallery-preview-rows);
-  $fade-mask: linear-gradient(
-    to bottom,
-    #000 calc(100% * #{$rows} / (#{$rows} + 1)),
-    rgba(#000, 0.55) calc(100% - 55% / (#{$rows} + 1)),
-    transparent 100%
-  );
-
-  @mixin fade-list {
-    margin-top: -0.5rem;
-    margin-right: -1rem;
-    margin-left: -1rem;
+  &__list--preview {
+    box-sizing: content-box;
+    overflow: hidden;
+    max-height: calc(
+      (var(--gallery-preview-rows) + 1) * #{$cell-fallback} +
+        var(--gallery-preview-rows) * var(--gallery-gap)
+    );
+    margin: -0.5rem -1rem 0;
     padding: 0.5rem 1rem 0;
-    -webkit-mask-image: $fade-mask;
-    mask-image: $fade-mask;
-  }
 
-  @media (max-width: #{$bp-mobile - 0.02px}) {
-    &__item--hidden-narrow {
-      display: none;
-    }
-
-    &__list--fade-narrow {
-      @include fade-list;
-    }
-  }
-
-  @media (min-width: $bp-mobile) {
-    &__item--hidden-wide {
-      display: none;
-    }
-
-    &__list--fade-wide {
-      @include fade-list;
+    @supports (width: 1cqw) {
+      max-height: calc(
+        (var(--gallery-preview-rows) + 1) * var(--gallery-cell) +
+          var(--gallery-preview-rows) * var(--gallery-gap)
+      );
     }
   }
 
@@ -142,6 +184,7 @@ body:has(.gallery__lightbox[open]) {
     display: block;
     box-sizing: border-box;
     width: 100%;
+    height: 100%;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -217,14 +260,12 @@ body:has(.gallery__lightbox[open]) {
     }
   }
 
-  // Alçada automàtica: la miniatura pren la proporció de la imatge. El
-  // `auto` de `aspect-ratio` la fa servir en tenir-la; abans de carregar,
-  // reserva la provisional.
+  // La foto omple la cel·la, retallada pels costats que sobren.
   &__image {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: auto $gallery-placeholder-ratio;
+    height: 100%;
+    object-fit: cover;
   }
 
   // ── Visor ─────────────────────────────────────────────────
@@ -413,6 +454,78 @@ body:has(.gallery__lightbox[open]) {
       transition: none;
     }
   }
+}
+
+// ── Columnes segons l'amplada del contenidor ────────────────
+//
+// Fora de `.gallery { ... }` perquè `@container` es queda a l'arrel. Van
+// després de la regla base (`--gallery-cols: 2`) i tenen la mateixa
+// especificitat.
+
+@container gallery (min-width: #{$collage-cols-4}) {
+  .gallery__list {
+    --gallery-cols: 4;
+  }
+}
+
+@container gallery (min-width: #{$collage-cols-6}) {
+  .gallery__list {
+    --gallery-cols: 6;
+  }
+}
+
+// L'esvaïment només a les amplades en què hi ha més miniatures de les que
+// caben (el component posa una classe `--fade-N` per a cada nombre de
+// columnes N en què passa).
+@container gallery (max-width: #{$collage-cols-4 - 0.01rem}) {
+  .gallery__list--fade-2 {
+    @include fade-list;
+  }
+}
+
+@container gallery (min-width: #{$collage-cols-4}) and (max-width: #{$collage-cols-6 - 0.01rem}) {
+  .gallery__list--fade-4 {
+    @include fade-list;
+  }
+}
+
+@container gallery (min-width: #{$collage-cols-6}) {
+  .gallery__list--fade-6 {
+    @include fade-list;
+  }
+}
+
+// ── Entrada en fos ──────────────────────────────────────────
+//
+// Les miniatures apareixen en cascada, igual que els logos dels
+// patrocinadors, quan entren a la pantalla i la seva imatge ja s'ha carregat:
+// així no es veuen caixes buides ni imatges que surten a trossos.
+// `sponsor-reveal.js` (el mateix script) posa `sponsor-reveal` a <html> i
+// `data-revealed` a cada miniatura; sense JS o amb «reduir moviment», es
+// veuen sempre. La transició només és a l'estat revelat, de manera que
+// l'amagatall inicial és instantani (no es veu una miniatura que s'esvaeix
+// abans d'aparèixer).
+@media (prefers-reduced-motion: no-preference) {
+  html.sponsor-reveal .gallery__item {
+    &:not([data-revealed]) {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+
+    &[data-revealed] {
+      transition:
+        opacity 0.6s ease-out var(--reveal-delay, 0s),
+        transform 0.6s ease-out var(--reveal-delay, 0s);
+    }
+  }
+}
+
+// ── Pàgina de la galeria completa ───────────────────────────
+//
+// La mateixa columna ampla i el mateix espaiat que la llista de Novetats
+// (`wide-section`, a `shared.scss`).
+.section.gallery-page {
+  @include wide-section;
 }
 
 // Botó sota la previsualització de la galeria, centrat.
