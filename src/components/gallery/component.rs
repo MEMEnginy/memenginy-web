@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use dioxus::prelude::*;
 
-use crate::data::flickr::{get_album, AlbumPhoto};
+use crate::data::flickr::{get_album, AlbumPhoto, FlickrAlbum};
 
 // Gestos del visor: lliscar a un costat canvia de foto, lliscar avall el tanca.
 const GALLERY_SWIPE_JS: Asset = asset!("/assets/scripts/gallery-swipe.js");
@@ -279,7 +279,7 @@ pub fn Gallery(
 /// si l'àlbum és buit no es dibuixa res; si falla, un missatge d'error.
 #[component]
 pub fn FlickrGallery(
-    #[props(into)] album: String,
+    #[props(into)] album: FlickrAlbum,
     #[props(default = 0)] preview_rows: u8,
     #[props(default)] showcase: bool,
 ) -> Element {
@@ -419,7 +419,10 @@ pub fn GalleryView(
             ),
         )
     } else {
-        ("gallery", format!("--gallery-preview-rows: {preview_rows};"))
+        (
+            "gallery",
+            format!("--gallery-preview-rows: {preview_rows};"),
+        )
     };
 
     rsx! {

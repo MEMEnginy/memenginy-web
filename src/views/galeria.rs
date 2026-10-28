@@ -1,9 +1,8 @@
 use dioxus::prelude::*;
 
 use crate::components::{back_link::BackLink, gallery::FlickrGallery, seo::Seo, title::Title};
+use crate::data::flickr::FlickrAlbum;
 use crate::Route;
-
-pub const FLICKR_ALBUM: &str = "72177720332951933";
 
 /// Galeria completa de fotos de l'edició 2026. No és a la barra de
 /// navegació: s'hi arriba des de la previsualització de la pàgina d'inici.
@@ -27,7 +26,7 @@ pub fn Galeria(from: Option<String>) -> Element {
                     BackLink { fallback: Route::Home {}, from }
                 },
             }
-            FlickrGallery { album: FLICKR_ALBUM }
+            FlickrGallery { album: FlickrAlbum::Meme2026 }
         }
     }
 }

@@ -31,6 +31,7 @@ use crate::components::seo::{
     absolute_url, JsonLd, Seo, DEFAULT_IMAGE, SITE_ALTERNATE_NAME, SITE_NAME, SITE_URL,
 };
 use crate::components::title::SubsecTitle;
+use crate::data::flickr::FlickrAlbum;
 use crate::data::news_post::list_posts;
 
 #[derive(Debug, Clone, Routable, PartialEq)]
@@ -234,7 +235,7 @@ fn Home() -> Element {
                 // Només les primeres files, la darrera esvaïda; el visor
                 // funciona igual que a la galeria completa.
                 FlickrGallery {
-                    album: FLICKR_ALBUM,
+                    album: FlickrAlbum::Meme2026,
                     preview_rows: 2,
                 }
                 div { class: "gallery-more",

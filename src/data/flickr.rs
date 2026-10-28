@@ -1,4 +1,8 @@
-use std::sync::Arc;
+use std::{
+    fmt::{self, Display},
+    hash::Hash,
+    sync::Arc,
+};
 
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -17,8 +21,13 @@ pub struct AlbumPhoto {
     pub height: u32,
 }
 
-#[get("/api/album/:id")]
-pub async fn get_album(id: String) -> Result<Arc<[AlbumPhoto]>, ServerFnError> {
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum FlickrAlbum {
+    Meme2026,
+}
+
+#[get("/api/album/:album")]
+pub async fn get_album(album: FlickrAlbum) -> Result<Arc<[AlbumPhoto]>, ServerFnError> {
     use std::{
         sync::OnceLock,
         time::{Duration, Instant},
@@ -26,12 +35,12 @@ pub async fn get_album(id: String) -> Result<Arc<[AlbumPhoto]>, ServerFnError> {
 
     use quick_cache::sync::{Cache, EntryAction, EntryResult};
 
-    static CACHE: OnceLock<Cache<String, (Instant, Arc<[AlbumPhoto]>)>> = OnceLock::new();
-    const TTL: Duration = Duration::from_hours(12);
+    static CACHE: OnceLock<Cache<FlickrAlbum, (Instant, Arc<[AlbumPhoto]>)>> = OnceLock::new();
+    const TTL: Duration = Duration::from_secs(12 * 3600);
 
     let res = CACHE
         .get_or_init(|| Cache::new(4))
-        .entry_async(&id, |_key, (created, photo)| {
+        .entry_async(&album, |_key, (created, photo)| {
             if created.elapsed() < TTL {
                 EntryAction::Retain(photo.clone())
             } else {
@@ -43,7 +52,7 @@ pub async fn get_album(id: String) -> Result<Arc<[AlbumPhoto]>, ServerFnError> {
     match res {
         EntryResult::Retained(album) => Ok(album),
         EntryResult::Replaced(guard, _) | EntryResult::Vacant(guard) => {
-            let album = server::get_album(id).await?;
+            let album = server::get_album(album).await?;
             let _ = guard.insert((Instant::now(), album.clone()));
             Ok(album)
         }
@@ -62,6 +71,14 @@ mod server {
     use serde::Deserializer;
 
     use super::*;
+
+    impl FlickrAlbum {
+        fn as_id(&self) -> &'static str {
+            match self {
+                Self::Meme2026 => "72177720332951933",
+            }
+        }
+    }
 
     #[derive(Deserialize)]
     struct Resp {
@@ -111,21 +128,22 @@ mod server {
         })
     }
 
-    static FLICKR_API_CONFIG: LazyLock<Result<(String, String), VarError>> =
-        LazyLock::new(|| Ok((env::var("FLICKR_API_NSID")?, env::var("FLICKR_API_KEY")?)));
+    const FLICK_API_NSID: &str = "199676282@N08";
+    static FLICKR_API_KEY: LazyLock<Result<String, VarError>> =
+        LazyLock::new(|| env::var("FLICKR_API_KEY"));
 
     fn get_flickr() -> Result<(&'static str, &'static str), VarError> {
-        let (user, key) = FLICKR_API_CONFIG.as_ref().map_err(VarError::clone)?;
-        Ok((user, key))
+        let key = FLICKR_API_KEY.as_ref().map_err(VarError::clone)?;
+        Ok((FLICK_API_NSID, key))
     }
 
-    pub async fn get_album(id: String) -> Result<Arc<[AlbumPhoto]>, ServerFnError> {
+    pub async fn get_album(album: FlickrAlbum) -> Result<Arc<[AlbumPhoto]>, ServerFnError> {
         let client = Client::new();
         let mut out = Vec::new();
         let (mut page, mut pages) = (1u32, 1u32);
 
         while page <= pages {
-            let set = fetch_album_page(&client, &id, page).await?;
+            let set = fetch_album_page(&client, album, page).await?;
             pages = set.pages;
 
             out.extend(set.photo.into_iter().map(|p| {
@@ -151,7 +169,7 @@ mod server {
 
     async fn fetch_album_page(
         client: &Client,
-        id: &str,
+        album: FlickrAlbum,
         page: u32,
     ) -> Result<Photoset, ServerFnError> {
         let (user_id, key) = get_flickr().map_err(|e| ServerFnError::new(e.to_string()))?;
@@ -160,7 +178,7 @@ mod server {
             .query(&[
                 ("method", "flickr.photosets.getPhotos"),
                 ("api_key", key),
-                ("photoset_id", id),
+                ("photoset_id", album.as_id()),
                 ("user_id", user_id),
                 (
                     "extras",
@@ -185,5 +203,11 @@ mod server {
         }
         resp.photoset
             .ok_or_else(|| ServerFnError::new("missing photoset"))
+    }
+}
+
+impl Display for FlickrAlbum {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        <Self as fmt::Debug>::fmt(self, f)
     }
 }
