@@ -19,7 +19,36 @@ pub struct AlbumPhoto {
 
 #[get("/api/album/:id")]
 pub async fn get_album(id: String) -> Result<Arc<[AlbumPhoto]>, ServerFnError> {
-    server::get_album(id).await
+    use std::{
+        sync::OnceLock,
+        time::{Duration, Instant},
+    };
+
+    use quick_cache::sync::{Cache, EntryAction, EntryResult};
+
+    static CACHE: OnceLock<Cache<String, (Instant, Arc<[AlbumPhoto]>)>> = OnceLock::new();
+    const TTL: Duration = Duration::from_hours(12);
+
+    let res = CACHE
+        .get_or_init(|| Cache::new(4))
+        .entry_async(&id, |_key, (created, photo)| {
+            if created.elapsed() < TTL {
+                EntryAction::Retain(photo.clone())
+            } else {
+                EntryAction::ReplaceWithGuard
+            }
+        })
+        .await;
+
+    match res {
+        EntryResult::Retained(album) => Ok(album),
+        EntryResult::Replaced(guard, _) | EntryResult::Vacant(guard) => {
+            let album = server::get_album(id).await?;
+            let _ = guard.insert((Instant::now(), album.clone()));
+            Ok(album)
+        }
+        EntryResult::Removed(..) | EntryResult::Timeout => unreachable!(),
+    }
 }
 
 #[cfg(feature = "server")]
