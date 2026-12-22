@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::{
+use web_components::{
     gallery::Gallery,
     link_button::LinkButton,
     seo::Seo,

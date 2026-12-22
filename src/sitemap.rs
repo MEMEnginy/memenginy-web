@@ -10,7 +10,10 @@ use std::{
 use dioxus::server::axum::{http::header, response::IntoResponse};
 use jiff::civil::Date;
 
-use crate::{components::seo::absolute_url, data::news_post::list_entries, Route};
+use web_components::seo::absolute_url;
+use web_data::news_post::list_entries;
+
+use crate::Route;
 
 /// Quant de temps es reaprofita el sitemap abans de tornar a llegir
 /// `content/news/`.

@@ -1,9 +1,9 @@
 use dioxus::prelude::*;
 
-use crate::components::news_post::PostGrid;
-use crate::components::seo::Seo;
-use crate::components::title::Title;
-use crate::data::news_post::list_posts;
+use web_components::news_post::PostGrid;
+use web_components::seo::Seo;
+use web_components::title::Title;
+use web_data::news_post::list_posts;
 use crate::Route;
 
 #[component]

@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::sponsor_grid::SponsorGrid;
+use web_components::sponsor_grid::SponsorGrid;
 
 #[component]
 pub fn Sponsors2026() -> Element {

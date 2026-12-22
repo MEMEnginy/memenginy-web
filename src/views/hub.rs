@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::seo::Seo;
+use web_components::seo::Seo;
 
 const HUB_URL: &str = "https://app.memenginy.cat";
 const HUB_ALLOW: &str = "clipboard-read; clipboard-write; fullscreen; \

@@ -1,15 +1,14 @@
 use dioxus::prelude::*;
 
-use crate::{
-    components::{
-        coming_soon::ComingSoon,
-        link_button::LinkButton,
-        panel_grid::{Panel, PanelGrid, VerticalSide},
-        seo::Seo,
-        title::{SubsecTitle, Title},
-    },
-    Route,
+use web_components::{
+    coming_soon::ComingSoon,
+    link_button::LinkButton,
+    panel_grid::{Panel, PanelGrid, VerticalSide},
+    seo::Seo,
+    title::{SubsecTitle, Title},
 };
+
+use crate::Route;
 
 const PONENCIES: Asset = asset!("/assets/ponencies.webp");
 const ESCAPE_ROOM: Asset = asset!("/assets/escape_room.webp");

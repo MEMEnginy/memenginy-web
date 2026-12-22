@@ -1,0 +1,10 @@
+[package]
+name = "web-components-styles"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+dioxus.workspace = true
+
+[build-dependencies]
+web-styles-common.workspace = true

@@ -1,9 +1,9 @@
 use dioxus::prelude::*;
 
-use crate::components::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};
-use crate::components::seo::Seo;
-use crate::components::title::Title;
-use crate::data::faqs::{FaqPage, Fragment, Lang};
+use web_components::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};
+use web_components::seo::Seo;
+use web_components::title::Title;
+use web_data::faqs::{FaqPage, Fragment, Lang};
 
 /// Pàgina de FAQs en l'idioma per defecte (català).
 #[component]

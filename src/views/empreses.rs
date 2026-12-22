@@ -2,17 +2,15 @@ use std::sync::Arc;
 
 use dioxus::prelude::*;
 
-use crate::{
-    components::{
-        lead_form::LeadFormSection,
-        news_post::PostGrid,
-        panel_grid::{Panel, PanelGrid, VerticalSide},
-        seo::Seo,
-        title::{SubsecTitle, Title},
-    },
-    views::Sponsors2026,
-    Route,
+use web_components::{
+    lead_form::LeadFormSection,
+    news_post::PostGrid,
+    panel_grid::{Panel, PanelGrid, VerticalSide},
+    seo::Seo,
+    title::{SubsecTitle, Title},
 };
+
+use crate::{views::Sponsors2026, Route};
 
 // Amaga el botó flotant mentre el formulari ja es veu.
 const LEAD_FORM_VISIBILITY_JS: Asset = asset!("/assets/scripts/lead-form-visibility.js");

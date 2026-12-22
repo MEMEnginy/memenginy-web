@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::{
+use web_components::{
     coming_soon::ComingSoon, link_button::LinkButton, seo::Seo, title::Title,
 };
 use crate::Route;

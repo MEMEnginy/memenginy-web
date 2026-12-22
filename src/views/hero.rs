@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::link_button::{LinkButton, LinkButtonColor};
+use web_components::link_button::{LinkButton, LinkButtonColor};
 
 /// Full-viewport hero: background image fitted to the bottom of the screen,
 /// a dark overlay for legibility, and a title above supporting text and an

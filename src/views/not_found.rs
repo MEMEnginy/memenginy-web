@@ -1,7 +1,7 @@
 use dioxus::fullstack::FullstackContext;
 use dioxus::prelude::*;
 
-use crate::components::{link_button::LinkButton, seo::Seo, title::Title};
+use web_components::{link_button::LinkButton, seo::Seo, title::Title};
 use crate::Route;
 
 /// Fa que el servidor respongui amb un 404 real en comptes d'un 200 amb el

@@ -3,12 +3,12 @@ use std::sync::Arc;
 use dioxus::prelude::*;
 
 use super::not_found::NotFoundPage;
-use crate::components::back_link::BackLink;
-use crate::components::link_button::LinkButton;
-use crate::components::news_post::{PostByline, PostCategory};
-use crate::components::seo::{absolute_url, JsonLd, Seo, SITE_NAME};
-use crate::components::title::Title;
-use crate::data::news_post::{news_asset_url, render_post, Post, PostCta};
+use web_components::back_link::BackLink;
+use web_components::link_button::LinkButton;
+use web_components::news_post::{PostByline, PostCategory};
+use web_components::seo::{absolute_url, JsonLd, Seo, SITE_NAME};
+use web_components::title::Title;
+use web_data::news_post::{news_asset_url, render_post, Post, PostCta};
 use crate::Route;
 
 /// Logo de la web, per a l'editor del JSON-LD.

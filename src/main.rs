@@ -2,37 +2,47 @@
 use std::sync::LazyLock;
 
 use dioxus::prelude::*;
+use jiff::{
+    civil::{datetime, DateTime},
+    tz::{self, TimeZone},
+    Zoned,
+};
+use web_styles::MAIN_SCSS;
 
 #[cfg(feature = "server")]
 mod canonical_host;
-mod components;
-mod data;
 #[cfg(feature = "server")]
 mod legacy_redirects;
 #[cfg(feature = "server")]
 mod sitemap;
 mod views;
 
-use components::countdown::*;
-use components::footer::*;
-use components::navbar::*;
-use jiff::{
-    civil::{datetime, DateTime},
-    tz::{self, TimeZone},
-    Zoned,
-};
 use views::*;
 
-use crate::components::back_link::{back_param, use_track_previous_route};
-use crate::components::gallery::FlickrGallery;
-use crate::components::link_button::LinkButton;
-use crate::components::news_post::PostGrid;
-use crate::components::seo::{
+use web_components::back_link::{back_param, use_track_previous_route, BackRoute};
+use web_components::countdown::*;
+use web_components::footer::*;
+use web_components::gallery::{register_gallery_folders, FlickrGallery, GalleryFolder};
+use web_components::link_button::LinkButton;
+use web_components::navbar::*;
+use web_components::news_post::{NewsPostRoute, PostGrid};
+use web_components::seo::{
     absolute_url, JsonLd, Seo, DEFAULT_IMAGE, SITE_ALTERNATE_NAME, SITE_NAME, SITE_URL,
 };
-use crate::components::title::SubsecTitle;
-use crate::data::flickr::FlickrAlbum;
-use crate::data::news_post::list_posts;
+use web_components::sponsor_grid::{register_sponsor_categories, Sponsor, SponsorCategory};
+use web_components::title::SubsecTitle;
+use web_data::flickr::FlickrAlbum;
+use web_data::news_post::{list_posts, register_news_assets};
+
+include!(concat!(env!("OUT_DIR"), "/gallery.rs"));
+include!(concat!(env!("OUT_DIR"), "/news_assets.rs"));
+include!(concat!(env!("OUT_DIR"), "/sponsors.rs"));
+
+fn register_assets() {
+    register_gallery_folders(GALLERY_FOLDERS);
+    register_news_assets(NEWS_ASSETS);
+    register_sponsor_categories(SPONSOR_CATEGORIES);
+}
 
 #[derive(Debug, Clone, Routable, PartialEq)]
 #[rustfmt::skip]
@@ -68,7 +78,28 @@ enum Route {
         PageNotFound { segments: Vec<String> },
 }
 
-const MAIN_CSS: Asset = asset!("/assets/styles/main.scss");
+impl BackRoute for Route {
+    fn back_label(&self) -> Option<&'static str> {
+        match self {
+            Route::Home {} => Some("Inici"),
+            Route::Conferencies {} => Some("Conferències"),
+            Route::Activitats {} => Some("Activitats"),
+            Route::Empreses {} => Some("Empreses"),
+            Route::LEscola {} => Some("L’Escola"),
+            Route::Novetats {} => Some("Novetats"),
+            Route::Faqs {} => Some("FAQs"),
+            Route::Hub {} => Some("Hub"),
+            Route::NewsPost { .. } | Route::Galeria { .. } | Route::PageNotFound { .. } => None,
+        }
+    }
+}
+
+impl NewsPostRoute for Route {
+    fn news_post(slug: String, from: Option<String>) -> Self {
+        Route::NewsPost { slug, from }
+    }
+}
+
 const LOGO: Asset = asset!("/assets/logo_gradient.svg");
 const HERO_IMG: Asset = asset!("/assets/banner-preparat-per-la-memenginy-uab-web-marc-2026.webp");
 const NUNITO: Asset = asset!("/assets/fonts/Nunito.woff2");
@@ -92,6 +123,7 @@ const CEEE_LABEL: &str = "Consell d'Estudiants de l'Escola d'Enginyeria";
 
 #[cfg(not(feature = "server"))]
 fn main() {
+    register_assets();
     dioxus::launch(App);
 }
 
@@ -99,9 +131,8 @@ fn main() {
 /// afegir-hi `/sitemap.xml`, que depèn dels articles de `content/news/`.
 #[cfg(feature = "server")]
 fn main() {
-    rustls::crypto::aws_lc_rs::default_provider()
-        .install_default()
-        .unwrap();
+    register_assets();
+    web_data::install_default_crypto_provider();
     dioxus::serve(|| async move {
         let router = dioxus::server::router(App)
             .route(
@@ -125,7 +156,7 @@ fn App() -> Element {
     rsx! {
         ImportFont { name: "Nunito", href: NUNITO, preload: true }
         ImportFont { name: "Nunito Italic", href: NUNITO_ITALIC }
-        document::Link { rel: "stylesheet", href: MAIN_CSS }
+        document::Link { rel: "stylesheet", href: MAIN_SCSS }
         Router::<Route> {}
     }
 }
@@ -297,7 +328,7 @@ fn AppLayout() -> Element {
     // The navbar floats over the page. On the home page it sits on top of the
     // hero; elsewhere we reserve space for it so content isn't covered.
     let route = use_route::<Route>();
-    use_track_previous_route();
+    use_track_previous_route::<Route>();
     let is_home = matches!(route, Route::Home {});
     let on_hub = matches!(route, Route::Hub {});
 

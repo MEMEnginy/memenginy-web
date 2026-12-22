@@ -3825,15 +3825,11 @@ dependencies = [
  "dioxus-primitives",
  "gloo-timers",
  "jiff",
- "mail-send",
- "markdown",
- "quick_cache",
- "reqwest 0.13.5",
- "rustls",
  "serde",
  "serde_json",
- "tokio",
- "yaml_serde",
+ "web-components",
+ "web-data",
+ "web-styles",
 ]
 
 [[package]]
@@ -6845,6 +6841,58 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
 ]
+
+[[package]]
+name = "web-components"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "dioxus-icons",
+ "dioxus-primitives",
+ "gloo-timers",
+ "jiff",
+ "serde",
+ "serde_json",
+ "web-data",
+]
+
+[[package]]
+name = "web-components-styles"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "web-styles-common",
+]
+
+[[package]]
+name = "web-data"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "jiff",
+ "mail-send",
+ "markdown",
+ "quick_cache",
+ "reqwest 0.13.5",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tokio",
+ "yaml_serde",
+]
+
+[[package]]
+name = "web-styles"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "web-components-styles",
+ "web-styles-common",
+]
+
+[[package]]
+name = "web-styles-common"
+version = "0.1.0"
 
 [[package]]
 name = "web-sys"
