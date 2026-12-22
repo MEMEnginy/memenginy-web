@@ -1168,7 +1168,7 @@ dependencies = [
 [[package]]
 name = "dioxus-attributes"
 version = "0.1.0"
-source = "git+https://github.com/DioxusLabs/components#9a758255ea26e2b20c8cecf4c1c946feb9e71da7"
+source = "git+https://github.com/DioxusLabs/components?rev=origin%2Fv0.7#8db95e8d6e024f3181547100ba74724db0793780"
 dependencies = [
  "dioxus-rsx",
  "proc-macro2",
@@ -1595,7 +1595,7 @@ dependencies = [
 [[package]]
 name = "dioxus-primitives"
 version = "0.0.1"
-source = "git+https://github.com/DioxusLabs/components#9a758255ea26e2b20c8cecf4c1c946feb9e71da7"
+source = "git+https://github.com/DioxusLabs/components?rev=origin%2Fv0.7#8db95e8d6e024f3181547100ba74724db0793780"
 dependencies = [
  "dioxus",
  "dioxus-attributes",

@@ -27,7 +27,7 @@ gloo-timers = { version = "0.3", features = ["futures"] }
 # `tz::get!` macro, which embeds just the one time zone we need at compile time
 # (wasm has no system zoneinfo, and this avoids bundling the whole database).
 jiff = { version = "0.2", features = ["js", "static", "serde"] }
-dioxus-primitives = { git = "https://github.com/DioxusLabs/components", version = "0.0.1", default-features = false, features = ["router"] }
+dioxus-primitives = { git = "https://github.com/DioxusLabs/components", rev = "origin/v0.7", default-features = false, features = ["router"] }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 

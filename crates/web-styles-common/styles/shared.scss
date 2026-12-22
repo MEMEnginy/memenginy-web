@@ -36,6 +36,18 @@ $grid-gap-wide: 1.5rem;
   backdrop-filter: $value;
 }
 
+// Superfície flotant de vidre esmerilat (barra inferior i botons flotants en
+// mòbil): mateix fons, difuminat, vora i ombra que la barra de navegació de la
+// web quan fa scroll (`header-tinted` al `navbar.scss` de la web).
+@mixin glass-surface {
+  border: 1px solid rgb(0 0 0 / 6%);
+  background-color: color-mix(in srgb, #fff, transparent 30%);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 6%);
+  color: var(--dx-sidebar-foreground, #{$fosc});
+
+  @include backdrop-filter(blur(14px) saturate(1.4));
+}
+
 // La imatge es veu sencera (`contain`) i la mateixa imatge, difuminada,
 // omple els costats, així serveix qualsevol proporció sense retallar.
 // L'element ha de tenir `--cover: url(...)` a l'estil inline.
