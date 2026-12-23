@@ -12,6 +12,7 @@ use jiff::civil::Date;
 
 use web_components::seo::absolute_url;
 use web_data::news_post::list_entries;
+use hub_frontend::HubRoutes;
 
 use crate::Route;
 
@@ -64,9 +65,7 @@ fn build(posts: Vec<(String, Option<Date>)>) -> String {
         Route::Novetats {},
         Route::Galeria { from: None },
         Route::Faqs {},
-        // `/hub` no hi és: el servidor només en renderitza un `<iframe>` buit
-        // (el contingut és a `app.memenginy.cat`), i una pàgina gairebé buida
-        // al sitemap acaba com a «rastrejada, no indexada».
+        Route::Hub { child: HubRoutes::Home {} },
     ];
 
     // La pàgina d'inici i la llista de novetats canvien quan surt un article.
