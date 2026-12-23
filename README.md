@@ -24,11 +24,11 @@ L'estructura del codi és la següent, i està dissenyada per poder-se reutilitz
 
 ## Desenvolupament
 
-Heu de tenir instal·lada la [toolchain de Rust](https://rust-lang.org/download) i les [eines de Dioxus](https://dioxuslabs.com/learn/0.7/getting_started/). Per veure la web, podeu fer servir aquesta comanda:
+Heu de tenir instal·lada la [toolchain de Rust](https://rust-lang.org/tools/install/) i les [eines de Dioxus](https://dioxuslabs.com/learn/0.7/getting_started/). Per veure la web, podeu fer servir aquesta comanda:
 ```sh
 dx serve
 ```
 
 S'haurien d'autorecarregar els canvis al codi Rust, però en aquests moments no és possible amb el SCSS.
 
-També s'inclou una Dockerfile per poder provar el desplegament al servidor.
+També s'inclou una `Dockerfile` per poder provar el desplegament al servidor.
