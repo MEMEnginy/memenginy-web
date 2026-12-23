@@ -1,50 +1,34 @@
-# Development
+# MEMEnginy Web
 
-Your new bare-bones project includes minimal organization with a single `main.rs` file and a few assets.
+Aquest repositori conté el codi de la [web de la MEMEnginy](https://memenginy.cat). Aquesta fa servir el framework de [Dioxus](https://dioxuslabs.com). El llenguatge principal és [Rust](https://rust-lang.org), amb estils escrits en [SCSS](https://sass-lang.com/).
 
-```
-project/
-├─ assets/ # Any assets that are used by the app should be placed here
-├─ src/
-│  ├─ main.rs # main.rs is the entry point to your application and currently contains all components for the app
-├─ Cargo.toml # The Cargo.toml file defines the dependencies and feature flags for your project
-```
+## Tour
 
-### Automatic Tailwind (Dioxus 0.7+)
+L'estructura del codi és la següent, i està dissenyada per poder-se reutilitzar molt codi al MEMEnginy HUB (l'app interna per participants i empreses).
 
-As of Dioxus 0.7, there no longer is a need to manually install tailwind. Simply `dx serve` and you're good to go!
+- `src/`: El codi únic per a la web.
+  - `main.rs`: el punt d'entrada de la web.
+  - `views/`: les "vistes" de la web; és a dir, pàgines senceres.
+  - `components/`: trossos de la web reutilitzables que depenen del servidor de la web.
+  - `*.rs`: la resta d'arxius incorporen temes de SEO, principalment.
+- `crates/`: paquets reutilitzables.
+  - `web-components/`: trossos reutilitzables a la web i al HUB. Coses com botons, per exemple.
+  - `web-components-styles/`: el SCSS dels components a `web-components`.
+  - `web-styles-common/`: el SCSS compartit per la web i el HUB.
+  - `web-styles/`: ajunta tot el SCSS de la web en un fitxer únic.
+  - `web-data/`: on resideix (o hauria de residir) el contingut de la web que s'ha de traduir i pot dependre del servidor.
+- `assets/`: fitxers que fa servir la web i no tenen una URL pública.
+- `public/`: fitxers amb una URL pública. S'ha de fer neteja i ficar aquí les fotos dels articles.
+- `content/news/`: els [articles](https://memenginy.cat/novetats) de la web. Es pot fer neteja i moure a `web-data`.
+- `index.html`: la "plantilla" sobre la qual Dioxus posa el contingut HTML generat.
 
-Automatic tailwind is supported by checking for a file called `tailwind.css` in your app's manifest directory (next to Cargo.toml). To customize the file, use the dioxus.toml:
+## Desenvolupament
 
-```toml
-[application]
-tailwind_input = "my.css"
-tailwind_output = "assets/out.css" # also customize the location of the out file!
-```
-
-### Tailwind Manual Install
-
-To use tailwind plugins or manually customize tailwind, you can can install the Tailwind CLI and use it directly.
-
-### Tailwind
-1. Install npm: https://docs.npmjs.com/downloading-and-installing-node-js-and-npm
-2. Install the Tailwind CSS CLI: https://tailwindcss.com/docs/installation/tailwind-cli
-3. Run the following command in the root of the project to start the Tailwind CSS compiler:
-
-```bash
-npx @tailwindcss/cli -i ./input.css -o ./assets/tailwind.css --watch
+Heu de tenir instal·lada la [toolchain de Rust](https://rust-lang.org/download) i les [eines de Dioxus](https://dioxuslabs.com/learn/0.7/getting_started/). Per veure la web, podeu fer servir aquesta comanda:
+```sh
+dx serve
 ```
 
-### Serving Your App
+S'haurien d'autorecarregar els canvis al codi Rust, però en aquests moments no és possible amb el SCSS.
 
-Run the following command in the root of your project to start developing with the default platform:
-
-```bash
-dx serve --platform web
-```
-
-To run for a different platform, use the `--platform platform` flag. E.g.
-```bash
-dx serve --platform desktop
-```
-
+També s'inclou una Dockerfile per poder provar el desplegament al servidor.
