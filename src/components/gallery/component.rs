@@ -8,7 +8,7 @@ use web_data::flickr::{get_album, AlbumPhoto, FlickrAlbum};
 const GALLERY_SWIPE_JS: Asset = asset!("/assets/scripts/gallery-swipe.js");
 // Fa aparèixer les miniatures amb el mateix fos en cascada que els logos dels
 // patrocinadors, un cop la imatge s'ha carregat (`sponsor-reveal.js`).
-const GALLERY_REVEAL_JS: Asset = asset!("/assets/scripts/sponsor-reveal.js");
+use web_components::sponsor_grid::SPONSOR_REVEAL_JS as GALLERY_REVEAL_JS;
 
 /// Columnes del collage a cada amplada del contenidor (de més estret a més
 /// ample). Han de coincidir amb els punts de tall de `gallery.scss`

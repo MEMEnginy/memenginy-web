@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use dioxus::prelude::*;
 use dioxus_primitives::checkbox::CheckboxState;
 
-use crate::{
+use web_components::{
     button::{Button, ButtonSize},
     checkbox::Checkbox,
     input::Input,

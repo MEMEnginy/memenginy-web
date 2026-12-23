@@ -5,11 +5,13 @@ use dioxus::prelude::*;
 use super::not_found::NotFoundPage;
 use web_components::back_link::BackLink;
 use web_components::link_button::LinkButton;
-use web_components::news_post::{PostByline, PostCategory};
 use web_components::seo::{absolute_url, JsonLd, Seo, SITE_NAME};
 use web_components::title::Title;
 use web_data::news_post::{news_asset_url, render_post, Post, PostCta};
-use crate::Route;
+use crate::{
+    components::news_post::{PostByline, PostCategory},
+    Route,
+};
 
 /// Logo de la web, per a l'editor del JSON-LD.
 const LOGO: Asset = asset!("/assets/logo_gradient.svg");

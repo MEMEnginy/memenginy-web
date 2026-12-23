@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
+use crate::components::gallery::Gallery;
 use web_components::{
-    gallery::Gallery,
     link_button::LinkButton,
     seo::Seo,
     title::{SubsecTitle, Title},

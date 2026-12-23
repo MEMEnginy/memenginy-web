@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
-use web_components::{back_link::BackLink, gallery::FlickrGallery, seo::Seo, title::Title};
+use web_components::{back_link::BackLink, seo::Seo, title::Title};
 use web_data::flickr::FlickrAlbum;
-use crate::Route;
+use crate::{components::gallery::FlickrGallery, Route};
 
 /// Galeria completa de fotos de l'edició 2026. No és a la barra de
 /// navegació: s'hi arriba des de la previsualització de la pàgina d'inici.

@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use dioxus::prelude::*;
 
-use crate::back_link::{back_param, BackRoute};
-use crate::news_post::{PostByline, PostCategory};
+use web_components::back_link::{back_param, BackRoute};
+use super::{PostByline, PostCategory};
 use web_data::news_post::{news_asset_url, render_post_summary};
 
 /// Ruta que pot construir l'enllaç cap a un article de novetats.

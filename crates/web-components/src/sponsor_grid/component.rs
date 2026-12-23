@@ -3,7 +3,7 @@ use std::sync::OnceLock;
 use dioxus::prelude::*;
 
 // Fa aparèixer els logos un darrere l'altre la primera vegada que es veuen.
-const SPONSOR_REVEAL_JS: Asset = asset!("/assets/scripts/sponsor-reveal.js");
+pub const SPONSOR_REVEAL_JS: Asset = asset!("/assets/scripts/sponsor-reveal.js");
 
 /// Un logo de patrocinador.
 #[derive(Clone, PartialEq)]

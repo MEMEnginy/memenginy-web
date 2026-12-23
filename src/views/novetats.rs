@@ -1,10 +1,9 @@
 use dioxus::prelude::*;
 
-use web_components::news_post::PostGrid;
 use web_components::seo::Seo;
 use web_components::title::Title;
 use web_data::news_post::list_posts;
-use crate::Route;
+use crate::{components::news_post::PostGrid, Route};
 
 #[component]
 pub fn Novetats() -> Element {

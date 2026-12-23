@@ -15,6 +15,7 @@ mod canonical_host;
 mod legacy_redirects;
 #[cfg(feature = "server")]
 mod sitemap;
+mod components;
 mod views;
 
 use views::*;
@@ -22,10 +23,10 @@ use views::*;
 use web_components::back_link::{back_param, use_track_previous_route, BackRoute};
 use web_components::countdown::*;
 use web_components::footer::*;
-use web_components::gallery::{register_gallery_folders, FlickrGallery, GalleryFolder};
+use components::gallery::{register_gallery_folders, FlickrGallery, GalleryFolder};
 use web_components::link_button::LinkButton;
 use web_components::navbar::*;
-use web_components::news_post::{NewsPostRoute, PostGrid};
+use components::news_post::{NewsPostRoute, PostGrid};
 use web_components::seo::{
     absolute_url, JsonLd, Seo, DEFAULT_IMAGE, SITE_ALTERNATE_NAME, SITE_NAME, SITE_URL,
 };

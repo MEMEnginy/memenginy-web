@@ -11,4 +11,3 @@ jiff.workspace = true
 dioxus-primitives.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-web-data.workspace = true
