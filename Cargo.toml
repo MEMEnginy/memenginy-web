@@ -42,6 +42,7 @@ serde_json.workspace = true
 web-components.workspace = true
 web-data.workspace = true
 web-styles.workspace = true
+hub_frontend = { path = "../meme-de-front" }
 
 [features]
 default = ["web"]

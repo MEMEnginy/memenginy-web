@@ -20,6 +20,7 @@ mod views;
 
 use views::*;
 
+use hub_frontend::HubRoutes;
 use web_components::back_link::{back_param, use_track_previous_route, BackRoute};
 use web_components::countdown::*;
 use web_components::footer::*;
@@ -71,8 +72,10 @@ enum Route {
         Galeria { from: Option<String> },
         #[route("/faqs")]
         Faqs {},
-        #[route("/hub")]
-        Hub {},
+        #[layout(Hub)]
+            #[child("/hub")]
+            Hub { child: HubRoutes },
+        #[end_layout]
         // Qualsevol altra adreça (p. ex. `/a/b`): respon amb un 404 real.
         // Ha de ser l'última ruta.
         #[route("/:..segments")]
@@ -89,7 +92,7 @@ impl BackRoute for Route {
             Route::LEscola {} => Some("L’Escola"),
             Route::Novetats {} => Some("Novetats"),
             Route::Faqs {} => Some("FAQs"),
-            Route::Hub {} => Some("Hub"),
+            Route::Hub { child: _ } => Some("Hub"),
             Route::NewsPost { .. } | Route::Galeria { .. } | Route::PageNotFound { .. } => None,
         }
     }
@@ -202,7 +205,7 @@ fn Home() -> Element {
         "isAccessibleForFree": true,
         "offers": {
             "@type": "Offer",
-            "url": absolute_url(&Route::Hub {}.to_string()),
+            "url": absolute_url(&Route::hub_home().to_string()),
             "price": "0",
             "priceCurrency": "EUR",
             "availability": "https://schema.org/InStock",
@@ -240,7 +243,7 @@ fn Home() -> Element {
         Hero {
             title: "MEMEnginy27 tindrà lloc el proper 18 de març de 2027",
             image: HERO_IMG,
-            cta1: Cta { label: "Apunta't ara!", to: Route::Hub {}.into() },
+            cta1: Cta { label: "Apunta't ara!", to: Route::hub_home().into() },
             // Enllaç normal (no del router) perquè el navegador baixi fins a
             // `#formulari` en carregar la pàgina d'empreses.
             cta2: Cta {
@@ -253,10 +256,7 @@ fn Home() -> Element {
         section { class: "section",
             SubsecTitle { title: "Novetats",
                 // Així no perdem tota la pàgina d'inici mentre carreguen.
-                SuspenseBoundary {
-                    fallback: |_| rsx! {},
-                    LatestPosts {}
-                }
+                SuspenseBoundary { fallback: |_| rsx! {}, LatestPosts {} }
                 div { class: "news-more",
                     LinkButton { to: Route::Novetats {}, "Veure totes les novetats" }
                 }
@@ -266,23 +266,20 @@ fn Home() -> Element {
             SubsecTitle { title: "Galeria",
                 // Només les primeres files, la darrera esvaïda; el visor
                 // funciona igual que a la galeria completa.
-                FlickrGallery {
-                    album: FlickrAlbum::Meme2026,
-                    preview_rows: 2,
-                }
+                FlickrGallery { album: FlickrAlbum::Meme2026, preview_rows: 2 }
                 div { class: "gallery-more",
                     LinkButton {
                         // Perquè «←» de la galeria torni aquí.
-                        to: Route::Galeria { from: back_param(Route::Home {}) },
+                        to: Route::Galeria {
+                            from: back_param(Route::Home {}),
+                        },
                         "Veure tota la galeria"
                     }
                 }
             }
         }
         section { class: "section",
-            SubsecTitle { title: "Els nostres patrocinadors de 2026",
-                Sponsors2026 {}
-            }
+            SubsecTitle { title: "Els nostres patrocinadors de 2026", Sponsors2026 {} }
         }
     }
 }
@@ -314,6 +311,20 @@ fn LatestPosts() -> Element {
 /// Shared layout: the site navbar plus the routed page.
 #[component]
 fn AppLayout() -> Element {
+    // The navbar floats over the page. On the home page it sits on top of the
+    // hero; elsewhere we reserve space for it so content isn't covered.
+    let route = use_route::<Route>();
+    use_track_previous_route::<Route>();
+    let is_home = matches!(route, Route::Home {});
+    let on_hub = matches!(route, Route::Hub { .. });
+
+    // Remember the last visited Hub sub-route so leaving `/hub/...` and
+    // clicking "Hub" in the navbar returns to where the user left off.
+    let mut last_hub = use_hook(|| CopyValue::new(HubRoutes::home()));
+    if let Route::Hub { child } = &route {
+        last_hub.set(child.clone());
+    }
+
     // (label, route) for every top-level page, in display order.
     let pages = [
         ("Inici", Route::Home {}),
@@ -323,93 +334,112 @@ fn AppLayout() -> Element {
         ("L’Escola", Route::LEscola {}),
         ("Novetats", Route::Novetats {}),
         ("FAQs", Route::Faqs {}),
-        ("Hub", Route::Hub {}),
+        (
+            "Hub",
+            Route::Hub {
+                child: last_hub.cloned(),
+            },
+        ),
     ];
-
-    // The navbar floats over the page. On the home page it sits on top of the
-    // hero; elsewhere we reserve space for it so content isn't covered.
-    let route = use_route::<Route>();
-    use_track_previous_route::<Route>();
-    let is_home = matches!(route, Route::Home {});
-    let on_hub = matches!(route, Route::Hub {});
-
-    // Lazily mounts the Hub iframe the first time `/hub` is visited (see
-    // `views::hub`).
-    let hub_loaded = use_signal(|| false);
-    use_context_provider(|| HubLoaded(hub_loaded));
 
     rsx! {
         // Column that is at least as tall as the window, so that the footer
         // (pushed down by the growing `.app-layout__main`) never floats
         // mid-screen on short pages. See `main.scss`.
         div { class: "app-layout",
-        header { class: if is_home { "site-header site-header--hero" } else { "site-header" },
-        Navbar { aria_label: "Navegació principal",
-            // Top-level links go directly inside `Navbar`. `NavbarNav` +
-            // `NavbarContent` is only for dropdown menus and needs a
-            // `NavbarTrigger`; without one its content is never shown.
-            //
-            // `NavbarItem` already navigates via `to`, so no `on_select`
-            // handler is needed (pushing the route there navigates twice).
-            for (index , (label , route)) in pages.into_iter().enumerate() {
-                NavbarItem {
-                    key: "{label}",
-                    index,
-                    value: label,
-                    to: route.clone(),
-                    active_class: "active",
-                    // Always give the link an accessible name, since the
-                    // home link only shows an image.
-                    aria_label: label,
-                    if route == (Route::Home {}) {
-                        img {
-                            class: "dx-navbar-logo",
-                            src: LOGO,
-                            alt: "",
+            header { class: if is_home { "site-header site-header--hero" } else { "site-header" },
+                Navbar { aria_label: "Navegació principal",
+                    // Top-level links go directly inside `Navbar`. `NavbarNav` +
+                    // `NavbarContent` is only for dropdown menus and needs a
+                    // `NavbarTrigger`; without one its content is never shown.
+                    //
+                    // `NavbarItem` already navigates via `to`, so no `on_select`
+                    // handler is needed (pushing the route there navigates twice).
+                    for (index , (label , route)) in pages.into_iter().enumerate() {
+                        NavbarItem {
+                            key: "{label}",
+                            index,
+                            value: label,
+                            to: route.clone(),
+                            active_class: "active",
+                            // Always give the link an accessible name, since the
+                            // home link only shows an image.
+                            aria_label: label,
+                            if route == (Route::Home {}) {
+                                img {
+                                    class: "dx-navbar-logo",
+                                    src: LOGO,
+                                    alt: "Inici",
+                                }
+                            } else {
+                                span {
+                                    class: "dx-navbar-label",
+                                    "data-label": label,
+                                    {label}
+                                }
+                            }
                         }
-                    } else {
-                        span { class: "dx-navbar-label", "data-label": label, {label} }
+                    }
+                    // Compact countdown on the right (before the hamburger on mobile).
+                    // It's always rendered; CSS fades it in whenever the full-size
+                    // countdown isn't on screen (other pages, or scrolled past the hero).
+                    div { class: "dx-navbar-countdown",
+                        Countdown { target: &EVENT_START, compact: true }
                     }
                 }
             }
-            // Compact countdown on the right (before the hamburger on mobile).
-            // It's always rendered; CSS fades it in whenever the full-size
-            // countdown isn't on screen (other pages, or scrolled past the hero).
-            div { class: "dx-navbar-countdown",
-                Countdown { target: &EVENT_START, compact: true }
+
+            if !is_home {
+                div { class: "site-header-spacer", "aria-hidden": "true" }
             }
-        }
-        }
 
-        if !is_home {
-            div { class: "site-header-spacer", "aria-hidden": "true" }
-        }
+            // This is where the routed page renders. The wrapper is a plain block
+            // container, so the page lays out exactly as it would without it.
+            div { class: "app-layout__main", Outlet::<Route> {} }
 
-        // This is where the routed page renders. The wrapper is a plain block
-        // container, so the page lays out exactly as it would without it.
-        div { class: "app-layout__main",
-            Outlet::<Route> {}
-        }
-
-        if !on_hub {
-            Footer {
-                logo1: Logo { src: UAB_ESCOLA_LOGO, alt: UAB_LABEL },
-                logo2: Logo { src: CEEE_LOGO, alt: CEEE_LABEL },
-                copy: "© 2026 {UAB_LABEL}",
-                legal: Notice {
-                    label: "Avís legal",
-                    to: "https://www.uab.cat/web/la-uab/itineraris/avis-legal-1345668257191.html".into()
+            if !on_hub {
+                Footer {
+                    logo1: Logo {
+                        src: UAB_ESCOLA_LOGO,
+                        alt: UAB_LABEL,
                     },
-                gdpr: Notice {
-                    label: "Protecció de dades",
-                    to: "https://www.uab.cat/web/la-uab/itineraris/proteccio-de-dades-1345668257177.html".into()
+                    logo2: Logo {
+                        src: CEEE_LOGO,
+                        alt: CEEE_LABEL,
+                    },
+                    copy: "© 2026 {UAB_LABEL}",
+                    legal: Notice {
+                        label: "Avís legal",
+                        to: "https://www.uab.cat/web/la-uab/itineraris/avis-legal-1345668257191.html"
+                            .into(),
+                    },
+                    gdpr: Notice {
+                        label: "Protecció de dades",
+                        to: "https://www.uab.cat/web/la-uab/itineraris/proteccio-de-dades-1345668257177.html"
+                            .into(),
+                    },
                 }
             }
-        }
 
-        // The Hub iframe lives here, outside the `Outlet`, so it survives
-        // navigation.
-        HubHost { visible: on_hub }
+        }
+    }
+}
+
+#[component]
+fn Hub() -> Element {
+    rsx! {
+        Seo {
+            title: "MEMEnginy Hub: inscripció i entrevistes 1 a 1",
+            description: "El MEMEnginy Hub és la plataforma per apuntar-te a la MEMEnginy, completar el teu perfil i gestionar les entrevistes 1 a 1 amb empreses.",
+        }
+        Outlet::<Route> {}
+    }
+}
+
+impl Route {
+    fn hub_home() -> Self {
+        Self::Hub {
+            child: HubRoutes::Home {},
         }
     }
 }
@@ -430,7 +460,7 @@ fn ImportFont(
                 r#as: "font",
                 r#type: mime,
                 crossorigin: "anonymous",
-                href
+                href,
             }
         }
         document::Style {
