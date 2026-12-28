@@ -51,6 +51,11 @@ desktop = ["dioxus/desktop"]
 mobile = ["dioxus/mobile"]
 server = ["dioxus/server", "web-data/server"]
 
+# Dioxus 0.7 wants `wasm-streams` 0.4 and `hub-api` wants 0.5, but `wasm-bindgen`
+# rejects a build with both. Remove when Dioxus 0.8 launches.
+[patch.crates-io]
+wasm-streams = { path = "crates/wasm-streams-compat" }
+
 # Smaller release builds mean a smaller `.wasm` to download and compile before
 # the page becomes interactive.
 [profile.release]

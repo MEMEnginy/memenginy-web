@@ -1,0 +1,10 @@
+[package]
+name = "wasm-streams"
+# Must stay semver-compatible with 0.4 so `[patch.crates-io]` picks it up.
+version = "0.4.99"
+edition.workspace = true
+publish = false
+description = "Shim that serves wasm-streams 0.5 to dependents that ask for 0.4"
+
+[dependencies]
+upstream = { package = "wasm-streams", version = "0.5" }
