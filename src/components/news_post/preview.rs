@@ -75,12 +75,19 @@ pub fn PostPreview<R: NewsPostRoute>(slug: ReadSignal<String>, origin: R) -> Ele
 
 /// Una targeta per article, de més nou a més antic. `origin` és la pàgina on
 /// es mostra la graella (vegeu `PostPreview`).
+///
+/// Cada targeta té el seu propi `SuspenseBoundary`. Si en compartissin un amb
+/// la llista que les conté, aquest es tornaria a suspendre després d'haver-se
+/// mostrat, i en sortir de la pàgina abans que acabés de carregar, Dioxus 0.7
+/// alliberaria dues vegades els mateixos `ElementId` i trencaria la navegació.
 #[component]
 pub fn PostGrid<R: NewsPostRoute>(slugs: Arc<[String]>, origin: R) -> Element {
     rsx! {
         div { class: "news-grid",
             for slug in slugs.iter() {
-                PostPreview { key: "{slug}", slug: slug.clone(), origin: origin.clone() }
+                SuspenseBoundary { key: "{slug}", fallback: |_| rsx! {},
+                    PostPreview { slug: slug.clone(), origin: origin.clone() }
+                }
             }
         }
     }
