@@ -285,12 +285,26 @@ pub fn Gallery(
 ///
 /// Es carrega al servidor (SSR) i es hidrata al client. Mentre es carrega o
 /// si l'àlbum és buit no es dibuixa res; si falla, un missatge d'error.
+///
+/// Porta el seu propi `SuspenseBoundary`: sense, la càrrega suspendria tota
+/// l'aplicació, i si mentrestant es resol un altre `SuspenseBoundary` de la
+/// mateixa pàgina, Dioxus 0.7 modifica nodes que encara no són al DOM, peta i
+/// la navegació deixa de funcionar fins que es recarrega la pàgina.
 #[component]
 pub fn FlickrGallery(
     #[props(into)] album: FlickrAlbum,
     #[props(default = 0)] preview_rows: u8,
     #[props(default)] showcase: bool,
 ) -> Element {
+    rsx! {
+        SuspenseBoundary { fallback: |_| rsx! {},
+            FlickrGalleryLoader { album, preview_rows, showcase }
+        }
+    }
+}
+
+#[component]
+fn FlickrGalleryLoader(album: FlickrAlbum, preview_rows: u8, showcase: bool) -> Element {
     let photos = use_server_future(use_reactive!(|album| get_album(album)))?;
     let id = format!("gallery-flickr-{album}");
 
