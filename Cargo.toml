@@ -42,13 +42,16 @@ serde_json.workspace = true
 web-components.workspace = true
 web-data.workspace = true
 web-styles.workspace = true
-hub_frontend = { path = "../meme-de-front" }
+# Sense `default-features = false`, la feature `web` del hub activa `dioxus/web`
+# també al servidor, que llavors no envia les dades dels `use_server_future` i
+# la hidratació peta.
+hub_frontend = { path = "../meme-de-front", default-features = false }
 
 [features]
 default = ["web"]
-web = ["dioxus/web"]
-desktop = ["dioxus/desktop"]
-mobile = ["dioxus/mobile"]
+web = ["dioxus/web", "hub_frontend/web"]
+desktop = ["dioxus/desktop", "hub_frontend/desktop"]
+mobile = ["dioxus/mobile", "hub_frontend/mobile"]
 server = ["dioxus/server", "web-data/server"]
 
 # Dioxus 0.7 wants `wasm-streams` 0.4 and `hub-api` wants 0.5, but `wasm-bindgen`
